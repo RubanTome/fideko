@@ -46,16 +46,28 @@ La session principale joue le rôle de **chef de projet**. Elle ne code pas
 elle-même une fonctionnalité : elle planifie, délègue, relit et tranche. Les
 sous-agents sont définis dans `.claude/agents/` :
 
-| Agent      | Rôle                                                                         |
-| ---------- | ---------------------------------------------------------------------------- |
-| `backend`  | Rust : crates, serveur Axum, commandes Tauri ; rédige le contrat d'interface |
-| `frontend` | React/TypeScript : pages, adapters, traductions ; consomme le contrat        |
-| `testeur`  | Compile, lance les tests, déploie en local, teste dans le navigateur         |
-| `git`      | Seul à écrire dans Git : branches, commits, push, pull requests              |
+| Agent      | Modèle | Rôle                                                                         |
+| ---------- | ------ | ---------------------------------------------------------------------------- |
+| `backend`  | Opus   | Rust : crates, serveur Axum, commandes Tauri ; rédige le contrat d'interface |
+| `frontend` | Opus   | React/TypeScript : pages, adapters, traductions ; consomme le contrat        |
+| `testeur`  | Sonnet | Compile, lance les tests, déploie en local, teste dans le navigateur         |
+| `git`      | Sonnet | Seul à écrire dans Git : branches, commits, push, pull requests              |
+
+Le chef de projet tourne avec le modèle de la session (Opus de préférence).
 
 Un sous-agent ne peut pas lancer d'autres sous-agents : c'est donc le chef de
 projet qui les lance tous, et le back-end et le front-end se coordonnent par le
 contrat d'interface, le chef relayant ce qui doit l'être.
+
+### Où vivent les fichiers de l'équipe
+
+- `.claude/agents/` et cette section sont versionnés **uniquement sur la branche
+  `equipe-agents`**, jamais fusionnée dans `main` (qui ne contient que le
+  programme fini).
+- `.claude/team/` est local, exclu de Git via `.git/info/exclude` : il reste en
+  place quand on change de branche. Il contient `memoire/<agent>.md` (ce que
+  chaque agent a appris, relu au début de chaque tâche), `<branche>/contrat.md`
+  et `outils/` (lanceur de l'aperçu web local).
 
 ### Déroulé d'une fonctionnalité
 
@@ -67,10 +79,11 @@ contrat d'interface, le chef relayant ce qui doit l'être.
    versionné) avec les sections « Commandes », « Types », « Codes d'erreur », «
    Comportement », « Questions du front-end », « Changements ». L'agent
    `backend` le remplit en premier.
-4. **Développement en parallèle** : `backend` et `frontend` sont lancés en même
-   temps (en arrière-plan), chacun sur son périmètre de fichiers, sur la même
-   branche. Le chef suit les questions du contrat et relance l'agent concerné
-   (SendMessage) plutôt que d'en démarrer un nouveau.
+4. **Développement, l'un après l'autre par défaut** : `backend` d'abord, puis
+   `frontend` sur le contrat rempli. Pour une grosse fonctionnalité dont le
+   contrat est stable, le chef peut les lancer en parallèle (en arrière-plan),
+   chacun sur son périmètre de fichiers. Le chef relance l'agent déjà lancé
+   (SendMessage) plutôt que d'en démarrer un nouveau : il garde son contexte.
 5. **Revue par le chef** : il lit chaque diff selon les « Code review rules »
    d'`AGENTS.md`, vérifie que le rapport correspond au code réel (une commande
    annoncée « passée » doit avoir été lancée), et renvoie les corrections à
