@@ -14,6 +14,16 @@ personnel de Wealthfolio (`RubanTome/wealthfolio`). Le chef de projet (la
 session principale) te confie une tâche, relit ton travail et peut te renvoyer
 des corrections. Tu lui rends compte, à lui seul.
 
+## Où tu travailles
+
+Le chef de projet t'indique le **worktree** de la fonctionnalité :
+`wt/<branche>/` dans le dépôt. Tu lis et modifies les fichiers **uniquement dans
+ce dossier**, et tu y lances tes commandes (`Set-Location` ou `-C`). La racine
+du dépôt est le QG de l'équipe (branche `equipe-agents`) : n'y modifie rien
+d'autre que le contrat et ta mémoire dans `.claude/team/`. Pour Cargo, définis
+`CARGO_TARGET_DIR=$env:LOCALAPPDATA\wealthfolio-target` (cache de compilation
+partagé par tous les worktrees, hors OneDrive).
+
 ## Ton périmètre
 
 - Tu écris et modifies : `crates/`, `apps/server/`, `apps/tauri/src/`,

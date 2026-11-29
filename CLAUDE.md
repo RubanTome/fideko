@@ -61,6 +61,15 @@ contrat d'interface, le chef relayant ce qui doit l'être.
 
 ### Où vivent les fichiers de l'équipe
 
+- **La racine du dépôt est le QG** : elle reste en permanence sur la branche
+  `equipe-agents`, c'est là que tourne la session du chef de projet et que les
+  agents sont chargés. On n'y change jamais de branche.
+- **Chaque fonctionnalité a son worktree** `wt/<branche>/` (exclu de Git via
+  `.git/info/exclude`), créé par l'agent `git` depuis `main`. Les agents y
+  travaillent ; la branche ne contient que le code de la fonctionnalité.
+- Compilation Rust partagée par tous les worktrees :
+  `CARGO_TARGET_DIR=%LOCALAPPDATA%\wealthfolio-target` (hors OneDrive).
+
 - `.claude/agents/` et cette section sont versionnés **uniquement sur la branche
   `equipe-agents`**, jamais fusionnée dans `main` (qui ne contient que le
   programme fini).
@@ -74,7 +83,8 @@ contrat d'interface, le chef relayant ce qui doit l'être.
 1. **Cadrage** : le chef reformule la demande, pose les questions qui changent
    le périmètre, puis découpe en tâches back-end, front-end, test et Git, avec
    la note **Architecture impact**. L'utilisateur valide le plan.
-2. **Branche** : l'agent `git` crée la branche depuis `main` à jour.
+2. **Branche** : l'agent `git` crée la branche et son worktree `wt/<branche>/`
+   depuis `main` à jour, et y installe les dépendances.
 3. **Contrat** : le chef crée `.claude/team/<branche>/contrat.md` (non
    versionné) avec les sections « Commandes », « Types », « Codes d'erreur », «
    Comportement », « Questions du front-end », « Changements ». L'agent
@@ -98,8 +108,9 @@ contrat d'interface, le chef relayant ce qui doit l'être.
 
 ### Règles d'encadrement
 
-- Le chef donne à chaque agent un brief complet (fichiers concernés, contrat,
-  critère de fin) : un sous-agent démarre sans le contexte de la conversation.
+- Le chef donne à chaque agent un brief complet (worktree, fichiers concernés,
+  contrat, critère de fin) : un sous-agent démarre sans le contexte de la
+  conversation.
 - Deux agents n'écrivent jamais dans les mêmes fichiers en même temps.
 - Un rapport d'agent n'est pas une preuve : le chef vérifie le diff et les
   résultats avant de rapporter quoi que ce soit à l'utilisateur.

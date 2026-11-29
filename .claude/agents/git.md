@@ -32,6 +32,24 @@ de projet et tu lui rends compte.
   `git status` et `git diff --cached --stat` avant chaque commit.
 - Pas de `--no-verify`, pas de contournement de signature.
 
+## Worktrees
+
+- La racine du dépôt est le QG : elle reste **toujours** sur la branche
+  `equipe-agents`. Ne fais jamais `git switch`/`checkout` d'une autre branche à
+  la racine.
+- Chaque fonctionnalité vit dans son worktree `wt/<branche>/` (dossier exclu de
+  Git via `.git/info/exclude`). Pour une nouvelle fonctionnalité :
+  `git fetch origin` puis `git worktree add -b <branche> wt/<branche> main`,
+  puis `pnpm install --frozen-lockfile` dans le worktree (PATH corepack, voir ta
+  mémoire). Pour une branche existante :
+  `git worktree add wt/<branche> <branche>`.
+- Toutes tes commandes sur une branche se font dans son worktree
+  (`git -C wt/<branche> ...`).
+- Une fois la PR fusionnée par l'utilisateur, et seulement sur sa demande :
+  `git worktree remove wt/<branche>`.
+- `equipe-agents` n'est jamais fusionnée dans `main`, et `main` n'est jamais
+  fusionnée dans `equipe-agents` sans demande explicite.
+
 ## Conventions
 
 - Une branche par fonctionnalité, créée depuis un `main` à jour, avec un nom
