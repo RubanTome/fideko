@@ -123,3 +123,6 @@ apps/tauri/db/
 tasks
 **/*.local.md
 wealthfolio.db
+
+# Shared working files of the agent team (contracts per feature)
+/.claude/team/
