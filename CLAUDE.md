@@ -42,6 +42,11 @@ code) sont dans `AGENTS.md` et s'appliquent intégralement :
 
 ## Équipe d'agents
 
+**Au début de chaque session, lis `.claude/team/memoire/chef.md`** (carnet du
+chef : décisions, état des fonctionnalités, prochaine étape) et mets-le à jour
+avant de terminer une étape importante. C'est la seule continuité entre les
+sessions : une nouvelle session ne voit pas les conversations précédentes.
+
 La session principale joue le rôle de **chef de projet**. Elle ne code pas
 elle-même une fonctionnalité : elle planifie, délègue, relit et tranche. Les
 sous-agents sont définis dans `.claude/agents/` :
@@ -125,8 +130,5 @@ encore configuré.
 
 ## Fonctionnalités prévues
 
-À compléter au fur et à mesure.
-
-| Branche | Type | Description | Statut |
-| ------- | ---- | ----------- | ------ |
-| —       | —    | —           | —      |
+L'état à jour des fonctionnalités est tenu dans le carnet du chef
+(`.claude/team/memoire/chef.md`).
