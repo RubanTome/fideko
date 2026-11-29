@@ -1,0 +1,342 @@
+//! HTTP client for the IBKR Flex Web Service (version 3).
+//!
+//! The service is report-only: a Flex token can download the statements its owner
+//! configured and nothing else, so it cannot place orders or move money.
+//! Generation is asynchronous — `SendRequest` returns a reference code and
+//! `GetStatement` answers "in progress" until the report is ready.
+//!
+//! The token travels as a query parameter, as IBKR requires. It is therefore only
+//! ever sent to an `https://*.interactivebrokers.com` host, and request errors are
+//! stripped of their URL before they can reach a log or the UI.
+
+use std::time::Duration;
+
+use super::error::{IbkrFlexError, Result};
+use reqwest::Url;
+
+use super::parser::{
+    parse_service_response, parse_statement_document, FlexDocument, FlexServiceResponse,
+    FlexStatement,
+};
+
+pub const FLEX_SEND_REQUEST_URL: &str =
+    "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest";
+const FLEX_API_VERSION: &str = "3";
+/// IBKR rejects Flex requests that carry no user agent.
+const USER_AGENT: &str = "Wealthfolio";
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// `GetStatement` codes meaning "not ready yet, ask again".
+const RETRYABLE_CODES: &[&str] = &["1001", "1004", "1009", "1018", "1019", "1021"];
+/// Waits between `GetStatement` attempts, about two minutes in total.
+const POLL_DELAYS: &[Duration] = &[
+    Duration::from_secs(2),
+    Duration::from_secs(3),
+    Duration::from_secs(5),
+    Duration::from_secs(5),
+    Duration::from_secs(10),
+    Duration::from_secs(10),
+    Duration::from_secs(15),
+    Duration::from_secs(15),
+    Duration::from_secs(20),
+    Duration::from_secs(30),
+];
+
+/// Where the Flex service lives; tests point it at a local server.
+#[derive(Debug, Clone)]
+pub struct FlexEndpoint {
+    send_request_url: Url,
+    allow_insecure_local: bool,
+}
+
+impl Default for FlexEndpoint {
+    fn default() -> Self {
+        Self {
+            send_request_url: Url::parse(FLEX_SEND_REQUEST_URL)
+                .expect("the Flex SendRequest URL is a valid constant"),
+            allow_insecure_local: false,
+        }
+    }
+}
+
+impl FlexEndpoint {
+    #[cfg(test)]
+    fn local(base: &str) -> Self {
+        Self {
+            send_request_url: Url::parse(&format!("{base}/SendRequest")).unwrap(),
+            allow_insecure_local: true,
+        }
+    }
+
+    /// Only IBKR's own HTTPS hosts may receive the token.
+    fn is_trusted(&self, url: &Url) -> bool {
+        let Some(host) = url.host_str() else {
+            return false;
+        };
+        if self.allow_insecure_local {
+            return host == "127.0.0.1";
+        }
+        url.scheme() == "https"
+            && (host == "interactivebrokers.com" || host.ends_with(".interactivebrokers.com"))
+    }
+}
+
+pub struct FlexClient {
+    http: reqwest::Client,
+    endpoint: FlexEndpoint,
+    poll_delays: Vec<Duration>,
+}
+
+/// reqwest errors name the request URL, and therefore the token: only the kind is kept.
+fn request_error(_error: reqwest::Error) -> IbkrFlexError {
+    IbkrFlexError::Unreachable
+}
+
+/// Classify a refusal from the Flex service by its documented error code.
+fn refusal_error(code: Option<&str>) -> IbkrFlexError {
+    match code {
+        Some("1012") => IbkrFlexError::TokenExpired,
+        Some("1015") => IbkrFlexError::TokenInvalid,
+        Some("1014") => IbkrFlexError::QueryInvalid,
+        Some("1013") => IbkrFlexError::IpRestricted,
+        // Keep only a numeric code; the response text is not carried further.
+        Some(code)
+            if !code.is_empty() && code.len() <= 8 && code.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            IbkrFlexError::Refused(code.to_string())
+        }
+        _ => IbkrFlexError::BadResponse,
+    }
+}
+
+impl FlexClient {
+    pub fn new() -> Result<Self> {
+        Self::with_endpoint(FlexEndpoint::default(), POLL_DELAYS.to_vec())
+    }
+
+    fn with_endpoint(endpoint: FlexEndpoint, poll_delays: Vec<Duration>) -> Result<Self> {
+        let http = wealthfolio_http::client_builder()
+            .timeout(REQUEST_TIMEOUT)
+            // A redirect could carry the token to another host.
+            .redirect(reqwest::redirect::Policy::none())
+            .user_agent(USER_AGENT)
+            .build()
+            .map_err(|_| IbkrFlexError::Unreachable)?;
+        Ok(Self {
+            http,
+            endpoint,
+            poll_delays,
+        })
+    }
+
+    async fn get(&self, url: &Url, token: &str, query: &str) -> Result<String> {
+        if !self.endpoint.is_trusted(url) {
+            return Err(IbkrFlexError::UntrustedHost);
+        }
+        let response = self
+            .http
+            .get(url.clone())
+            .query(&[("t", token), ("q", query), ("v", FLEX_API_VERSION)])
+            .send()
+            .await
+            .map_err(request_error)?;
+        if !response.status().is_success() {
+            return Err(IbkrFlexError::BadResponse);
+        }
+        response.text().await.map_err(request_error)
+    }
+
+    /// Generate and download the Flex statement of `query_id`.
+    pub async fn fetch_statements(
+        &self,
+        token: &str,
+        query_id: &str,
+    ) -> Result<Vec<FlexStatement>> {
+        let accepted = self
+            .get(&self.endpoint.send_request_url, token, query_id)
+            .await?;
+        let (reference_code, statement_url) = match parse_service_response(&accepted)? {
+            FlexServiceResponse::Accepted {
+                reference_code,
+                url,
+            } => (reference_code, url),
+            FlexServiceResponse::Failed { code, .. } => return Err(refusal_error(code.as_deref())),
+        };
+        let statement_url = match statement_url {
+            Some(url) => Url::parse(&url).map_err(|_| IbkrFlexError::BadResponse)?,
+            None => self
+                .endpoint
+                .send_request_url
+                .join("GetStatement")
+                .map_err(|_| IbkrFlexError::BadResponse)?,
+        };
+
+        let mut delays = self.poll_delays.iter();
+        loop {
+            let body = self.get(&statement_url, token, &reference_code).await?;
+            match parse_statement_document(&body)? {
+                FlexDocument::Statements(statements) => return Ok(statements),
+                FlexDocument::Service(FlexServiceResponse::Failed { code, .. })
+                    if code
+                        .as_deref()
+                        .is_some_and(|code| RETRYABLE_CODES.contains(&code)) =>
+                {
+                    let Some(delay) = delays.next() else {
+                        return Err(IbkrFlexError::StillGenerating);
+                    };
+                    log::debug!("IBKR Flex statement not ready (code {code:?}); retrying");
+                    tokio::time::sleep(*delay).await;
+                }
+                FlexDocument::Service(FlexServiceResponse::Failed { code, .. }) => {
+                    return Err(refusal_error(code.as_deref()))
+                }
+                FlexDocument::Service(FlexServiceResponse::Accepted { .. }) => {
+                    return Err(IbkrFlexError::BadResponse)
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::{Arc, Mutex};
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    /// Serves the bodies `make_bodies` builds from the server's own base URL, in order,
+    /// and records each request line.
+    async fn serve(
+        make_bodies: impl FnOnce(&str) -> Vec<String>,
+    ) -> (String, Arc<Mutex<Vec<String>>>) {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let bodies = make_bodies(&base);
+        let requests = Arc::new(Mutex::new(Vec::new()));
+        let recorded = requests.clone();
+        tokio::spawn(async move {
+            for body in bodies {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let mut buffer = vec![0u8; 8192];
+                let read = socket.read(&mut buffer).await.unwrap();
+                let request = String::from_utf8_lossy(&buffer[..read]).to_string();
+                recorded
+                    .lock()
+                    .unwrap()
+                    .push(request.lines().next().unwrap_or_default().to_string());
+                let response = format!(
+                    "HTTP/1.1 200 OK
+Content-Type: text/xml
+Content-Length: {}
+Connection: close
+
+{}",
+                    body.len(),
+                    body
+                );
+                socket.write_all(response.as_bytes()).await.unwrap();
+            }
+        });
+        (base, requests)
+    }
+
+    fn accepted(base: &str) -> String {
+        format!(
+            "<FlexStatementResponse><Status>Success</Status><ReferenceCode>REF1</ReferenceCode><Url>{base}/GetStatement</Url></FlexStatementResponse>"
+        )
+    }
+
+    const STATEMENT: &str = r#"<FlexQueryResponse><FlexStatements count="1"><FlexStatement accountId="U1"><Trades><Trade symbol="AAPL"/></Trades></FlexStatement></FlexStatements></FlexQueryResponse>"#;
+    const IN_PROGRESS: &str = "<FlexStatementResponse><Status>Warn</Status><ErrorCode>1019</ErrorCode><ErrorMessage>Statement generation in progress.</ErrorMessage></FlexStatementResponse>";
+
+    fn client(base: &str, polls: usize) -> FlexClient {
+        FlexClient::with_endpoint(FlexEndpoint::local(base), vec![Duration::ZERO; polls]).unwrap()
+    }
+
+    #[tokio::test]
+    async fn requests_then_polls_until_the_statement_is_ready() {
+        let (base, requests) =
+            serve(|base| vec![accepted(base), IN_PROGRESS.into(), STATEMENT.into()]).await;
+        let statements = client(&base, 3)
+            .fetch_statements("secret-token", "42")
+            .await
+            .unwrap();
+        assert_eq!(statements.len(), 1);
+        assert_eq!(statements[0].account_id, "U1");
+
+        let requests = requests.lock().unwrap().clone();
+        assert_eq!(requests.len(), 3);
+        assert!(requests[0].starts_with("GET /SendRequest?t=secret-token&q=42&v=3 "));
+        assert!(requests[1].starts_with("GET /GetStatement?t=secret-token&q=REF1&v=3 "));
+    }
+
+    #[tokio::test]
+    async fn gives_up_when_the_statement_stays_in_progress() {
+        let (base, requests) =
+            serve(|base| vec![accepted(base), IN_PROGRESS.into(), IN_PROGRESS.into()]).await;
+        let error = client(&base, 1)
+            .fetch_statements("secret-token", "42")
+            .await
+            .unwrap_err();
+        assert!(matches!(error, IbkrFlexError::StillGenerating));
+        assert_eq!(requests.lock().unwrap().len(), 3);
+    }
+
+    #[tokio::test]
+    async fn refusal_is_classified_by_its_code() {
+        let (base, _) = serve(|_| {
+            vec!["<FlexStatementResponse><Status>Fail</Status><ErrorCode>1012</ErrorCode><ErrorMessage>Token has expired.</ErrorMessage></FlexStatementResponse>".into()]
+        })
+        .await;
+        let error = client(&base, 0)
+            .fetch_statements("secret-token", "42")
+            .await
+            .unwrap_err();
+        assert!(matches!(error, IbkrFlexError::TokenExpired));
+    }
+
+    #[tokio::test]
+    async fn connection_errors_do_not_leak_the_token() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        drop(listener);
+        let error = client(&base, 0)
+            .fetch_statements("secret-token", "42")
+            .await
+            .unwrap_err();
+        assert!(matches!(error, IbkrFlexError::Unreachable));
+        assert!(!format!("{error:?}").contains("secret-token"));
+    }
+
+    #[tokio::test]
+    async fn never_sends_the_token_to_a_foreign_download_address() {
+        let (base, requests) = serve(|_| {
+            vec!["<FlexStatementResponse><Status>Success</Status><ReferenceCode>R</ReferenceCode><Url>https://example.com/GetStatement</Url></FlexStatementResponse>".into()]
+        })
+        .await;
+        let error = client(&base, 0)
+            .fetch_statements("secret-token", "42")
+            .await
+            .unwrap_err();
+        assert!(matches!(error, IbkrFlexError::UntrustedHost));
+        assert_eq!(requests.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn only_ibkr_https_hosts_are_trusted() {
+        let endpoint = FlexEndpoint::default();
+        for (url, trusted) in [
+            (FLEX_SEND_REQUEST_URL, true),
+            ("https://gdcdyn.interactivebrokers.com/x", true),
+            ("http://ndcdyn.interactivebrokers.com/x", false),
+            ("https://interactivebrokers.com.evil.test/x", false),
+            ("https://evilinteractivebrokers.com/x", false),
+        ] {
+            assert_eq!(
+                endpoint.is_trusted(&Url::parse(url).unwrap()),
+                trusted,
+                "{url}"
+            );
+        }
+    }
+}

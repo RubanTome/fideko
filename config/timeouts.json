@@ -196,9 +196,13 @@
         "cloud_backup_action",
         "device_sync_trigger_cycle",
         "migrate_legacy_classifications",
-        "reset_team_sync"
+        "reset_team_sync",
+        "test_ibkr_flex_connection",
+        "sync_ibkr_flex"
       ],
       "paths": [
+        "/ibkr-flex/test",
+        "/ibkr-flex/sync",
         "/holdings",
         "/holdings/*",
         "/valuations",

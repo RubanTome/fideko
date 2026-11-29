@@ -429,7 +429,8 @@
       "ai_providers": "AI providers",
       "agent_access": "AI agent access",
       "addons": "Add-ons",
-      "about": "About"
+      "about": "About",
+      "ibkr_flex": "Interactive Brokers"
     },
     "subtitles": {
       "general": "Currency, exchange rates, and updates",
@@ -446,7 +447,8 @@
       "ai_providers": "Configure AI for portfolio insights",
       "agent_access": "MCP server and agent tokens",
       "addons": "Extend Wealthfolio with features",
-      "about": "Application information"
+      "about": "Application information",
+      "ibkr_flex": "Read-only import straight from IBKR"
     }
   },
   "timezone_title": "Timezone",
@@ -1957,6 +1959,83 @@
       "excludedByUser": "Excluded by you",
       "internalTransfer": "Internal transfer",
       "notExternal": "Not marked external"
+    }
+  },
+  "ibkr_flex": {
+    "description": "Import your trades, dividends and cash movements directly from Interactive Brokers with a read-only Flex token. No intermediary service is involved.",
+    "read_only_title": "Read-only access",
+    "read_only_description": "A Flex token can only download the reports you configure. It cannot place orders, move money or change your IBKR account. Wealthfolio keeps it in the secure credential store.",
+    "guide": {
+      "title": "Set up IBKR once",
+      "description": "In the IBKR Client Portal, under Performance & Reports → Flex Queries:",
+      "step1": "Create an Activity Flex Query in XML format with the Trades (Executions), Cash Transactions, Corporate Actions and Transfers sections.",
+      "step2": "Set the date format to yyyyMMdd and the period to Last 365 Calendar Days, save the query and note its Query ID.",
+      "step3": "Open the Flex Web Service configuration, activate it and generate a token. You can restrict it to your server's IP address.",
+      "step4": "Enter the token and the Query ID below, save, then test the connection.",
+      "step5": "Link each IBKR account to a Wealthfolio account. Set the start date after your last manual entry to avoid duplicates."
+    },
+    "credentials_title": "Flex Web Service",
+    "token_label": "Flex token",
+    "token_placeholder": "Paste your Flex token",
+    "token_saved_placeholder": "Token saved. Enter a new one to replace it.",
+    "token_help": "The token is never shown again after you save it.",
+    "query_id_label": "Flex Query ID",
+    "query_id_invalid": "The Query ID contains digits only.",
+    "start_date_label": "Import from",
+    "start_date_help": "Activities before this date are not imported. Leave it empty to import the whole statement period.",
+    "links_title": "Linked accounts",
+    "links_description": "Each IBKR account's activities are imported into the Wealthfolio account linked to it.",
+    "ibkr_account_label": "IBKR account ID",
+    "local_account_label": "Wealthfolio account",
+    "local_account_placeholder": "Choose an account",
+    "remove_link": "Remove link",
+    "add_link": "Add a link",
+    "links_invalid": "Each link needs an IBKR account ID (letters and digits) and a Wealthfolio account.",
+    "save": "Save",
+    "test": "Test connection",
+    "sync": "Sync now",
+    "delete_token": "Delete token",
+    "save_first": "Save your changes before testing or syncing.",
+    "sync_in_progress": "IBKR is generating your statement. This can take up to two minutes.",
+    "saved": "Interactive Brokers settings saved",
+    "token_deleted": "Flex token deleted",
+    "test_success": "The connection works",
+    "test_accounts_one": "{{count}} account found: {{accounts}}",
+    "test_accounts_other": "{{count}} accounts found: {{accounts}}",
+    "sync_done": "Sync complete",
+    "sync_partial": "Sync finished with errors",
+    "error_title": "Interactive Brokers",
+    "last_sync": {
+      "title": "Last sync",
+      "failed": "The last sync failed",
+      "imported_one": "{{count}} activity imported",
+      "imported_other": "{{count}} activities imported",
+      "needs_review_one": "{{count}} to review",
+      "needs_review_other": "{{count}} to review",
+      "before_start_one": "{{count}} before the start date",
+      "before_start_other": "{{count}} before the start date",
+      "skipped": "Not imported:",
+      "unlinked": "IBKR accounts in the statement without a link: {{accounts}}"
+    },
+    "errors": {
+      "token_missing": "Enter your Flex token first.",
+      "query_id_missing": "Enter your Flex Query ID first.",
+      "no_linked_account": "Link at least one IBKR account before syncing.",
+      "invalid_token_format": "This Flex token is not valid. Copy it again from the IBKR Client Portal.",
+      "invalid_query_id": "The Query ID contains digits only.",
+      "invalid_account_id": "An IBKR account ID contains only letters and digits, for example U1234567.",
+      "duplicate_link": "Each IBKR account can be linked to only one Wealthfolio account.",
+      "linked_account_not_found": "A linked Wealthfolio account no longer exists. Choose another account.",
+      "token_expired": "Your Flex token has expired. Generate a new one in the IBKR Client Portal.",
+      "token_invalid": "IBKR rejected the Flex token. Check that you copied it completely.",
+      "query_invalid": "IBKR rejected the Query ID. Check the number shown next to your Flex Query.",
+      "ip_restricted": "Your Flex token does not allow requests from this IP address.",
+      "refused": "IBKR refused the request. Try again later.",
+      "still_generating": "IBKR is still generating the statement. Try again in a few minutes.",
+      "unreachable": "IBKR could not be reached. Check your internet connection and try again.",
+      "bad_response": "IBKR sent an unexpected response. Try again later.",
+      "not_xml": "The Flex Query must use the XML format. Change its format in the IBKR Client Portal.",
+      "untrusted_host": "IBKR returned a download address outside interactivebrokers.com, so the token was not sent."
     }
   }
 }

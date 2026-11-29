@@ -7,6 +7,7 @@ use serde::Serialize;
 use std::error::Error as StdError;
 use thiserror::Error;
 use wealthfolio_ai::ProviderApiError;
+use wealthfolio_connect::ibkr_flex::IbkrFlexError;
 use wealthfolio_core::activities::ActivityError;
 use wealthfolio_core::errors::{DatabaseError, Error as CoreError, PublicError};
 use wealthfolio_core::profiles::ProfileError;
@@ -30,8 +31,20 @@ pub enum ApiError {
     Internal(String),
     #[error("{0}")]
     Provider(#[from] ProviderApiError),
+    /// Never carries a core error: those convert to `Core`.
+    #[error("{0}")]
+    IbkrFlex(IbkrFlexError),
     #[error("{0}")]
     Anyhow(#[from] anyhow::Error),
+}
+
+impl From<IbkrFlexError> for ApiError {
+    fn from(error: IbkrFlexError) -> Self {
+        match error {
+            IbkrFlexError::Core(error) => Self::Core(error),
+            error => Self::IbkrFlex(error),
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -90,6 +103,7 @@ impl IntoResponse for ApiError {
         let error = match &self {
             Self::Core(error) => error.public_error(),
             Self::Provider(error) => error.public_error(),
+            Self::IbkrFlex(error) => error.public_error(),
             Self::NotFound => PublicError::new("not_found", "The requested item was not found."),
             Self::NotImplemented(_) => {
                 PublicError::new("not_implemented", "This operation is unavailable.")
@@ -141,7 +155,9 @@ impl IntoResponse for ApiError {
             },
             ApiError::NotFound => StatusCode::NOT_FOUND,
             ApiError::NotImplemented(_) => StatusCode::NOT_IMPLEMENTED,
-            ApiError::BadRequest(_) | ApiError::Provider(_) => StatusCode::BAD_REQUEST,
+            ApiError::BadRequest(_) | ApiError::Provider(_) | ApiError::IbkrFlex(_) => {
+                StatusCode::BAD_REQUEST
+            }
             ApiError::Unauthorized(_) => StatusCode::UNAUTHORIZED,
             // An upstream rate limit reaches the app as a reviewed control code.
             ApiError::Forbidden(_) if error.error_code == "RATE_LIMITED" => {

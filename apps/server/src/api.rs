@@ -52,6 +52,7 @@ mod exchange_rates;
 mod goals;
 mod health;
 mod holdings;
+mod ibkr_flex;
 mod limits;
 mod market_data;
 mod net_worth;
@@ -194,6 +195,7 @@ fn app_router_with_profiles(
     #[allow(unused_mut)]
     let mut protected_api = Router::new()
         .merge(accounts::router())
+        .merge(ibkr_flex::router())
         .merge(portfolios::router())
         .merge(settings::router())
         .merge(data_exports::router())
