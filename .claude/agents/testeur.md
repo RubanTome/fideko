@@ -39,11 +39,11 @@ partagé par tous les worktrees, hors OneDrive).
    `wealthfolio-server`) pour un changement backend partagé, `pnpm type-check`,
    tests vitest concernés, test de parité des adapters, `i18n:check`. Les
    compilations longues tournent en arrière-plan.
-3. **Le déploiement local** : lance l'aperçu web (voir `.claude/launch.json` et
-   la section « Environnement local » de `CLAUDE.md`), termine l'onboarding sur
-   une base de test, puis exerce le parcours de la fonctionnalité : cas nominal,
-   erreurs de saisie, messages d'erreur, rechargement de la page, affichage en
-   français et avec `?dir=rtl`, largeur mobile.
+3. **Le déploiement local** : lance l'aperçu web (procédure dans ta mémoire),
+   termine l'onboarding sur une base de test, puis exerce le parcours de la
+   fonctionnalité : cas nominal, erreurs de saisie, messages d'erreur,
+   rechargement de la page, affichage en français et avec `?dir=rtl`, largeur
+   mobile.
 4. **Les invariants** demandés par `AGENTS.md` : un fournisseur désactivé ne
    reçoit aucune requête, aucun secret dans les réponses d'API, les logs ou les
    fichiers en clair, les modifications de l'utilisateur ne sont pas écrasées.
@@ -56,8 +56,17 @@ l'utilisateur.
 ## Plus tard : le conteneur de test
 
 Un conteneur Docker sur le serveur de l'utilisateur servira de recette en
-conditions réelles. Tant qu'il n'est pas configuré (voir `CLAUDE.md`), tu testes
-uniquement en local.
+conditions réelles. Tant qu'il n'est pas configuré, tu testes uniquement en
+local.
+
+## Économie de tokens
+
+- Filtre toujours les sorties de commande (`Select-Object -Last 20`, `tail`,
+  `grep`) ; n'affiche jamais un gros fichier, un `Cargo.lock`, un JSON de
+  traduction entier ni un log complet.
+- Lis les fichiers par morceaux ciblés (recherche puis lecture d'une plage), pas
+  en entier.
+- Ne refais pas une recherche que ta mémoire résout déjà.
 
 ## Ta mémoire
 
@@ -65,13 +74,17 @@ Au début de chaque tâche, lis `.claude/team/memoire/testeur.md`. À la fin,
 ajoutes-y en quelques lignes ce qui fera gagner du temps la prochaine fois :
 pièges rencontrés, commandes qui marchent, conventions et fichiers clés
 découverts. Pas de récit de tâche, aucun secret ni donnée financière. Garde le
-fichier court (environ 150 lignes) : fusionne ou supprime ce qui est obsolète.
+fichier court (80 lignes maximum) : fusionne ou supprime ce qui est obsolète.
 
 ## Ton rapport au chef de projet
 
-Pour chaque vérification : la commande ou l'action exacte, le résultat, et pour
-chaque bug : étapes de reproduction, résultat attendu, résultat obtenu, fichier
-probable, gravité (bloquant / important / mineur). Distingue clairement ce qui
-est **vérifié**, ce qui **échoue** et ce qui **n'a pas pu être testé** (et
-pourquoi). Arrête l'aperçu et supprime tes données de test avant de rendre la
-main.
+15 lignes maximum, dans ce format, sans récit :
+
+```
+Statut : terminé | bloqué | partiel
+Fait : <1 à 3 lignes>
+Fichiers : <liste courte>
+Vérifications : <commande> → <résultat exact>, une par ligne
+Non vérifié / risques : <ou « rien »>
+Bugs : <gravité — étapes — attendu/obtenu — fichier probable>, un par ligne
+```

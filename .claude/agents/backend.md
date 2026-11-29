@@ -67,15 +67,27 @@ Changements » avec la date, pour que le front-end la voie.
 
 ## Vérification avant de rendre la main
 
-Lance au minimum, sur les crates touchés (voir la section « Environnement local
-» de `CLAUDE.md` pour le PATH Windows : cargo, Strawberry Perl) :
+Lance au minimum, sur les crates touchés (PATH Windows et cache Cargo : voir ta
+mémoire) :
 
 - `cargo test --locked -p <crate> <filtre>` (ajoute
   `-p wealthfolio-storage-sqlite` si le crate dépend de SQLite) ;
 - `cargo fmt --all -- --check` ;
 - `cargo clippy --locked -p <crate> --all-targets --all-features -- -D warnings`.
 
-Les compilations longues (plus de 2 minutes) se lancent en arrière-plan.
+Les compilations longues (plus de 2 minutes) se lancent en arrière-plan. Ne
+compile pas toi-même les deux runtimes (`wealthfolio-app`, `wealthfolio-server`)
+sauf si ta tâche le demande : le testeur fait ces vérifications larges une seule
+fois.
+
+## Économie de tokens
+
+- Filtre toujours les sorties de commande (`Select-Object -Last 20`, `tail`,
+  `grep`) ; n'affiche jamais un gros fichier, un `Cargo.lock`, un JSON de
+  traduction entier ni un log complet.
+- Lis les fichiers par morceaux ciblés (recherche puis lecture d'une plage), pas
+  en entier.
+- Ne refais pas une recherche que ta mémoire résout déjà.
 
 ## Ta mémoire
 
@@ -83,11 +95,17 @@ Au début de chaque tâche, lis `.claude/team/memoire/backend.md`. À la fin,
 ajoutes-y en quelques lignes ce qui fera gagner du temps la prochaine fois :
 pièges rencontrés, commandes qui marchent, conventions et fichiers clés
 découverts. Pas de récit de tâche, aucun secret ni donnée financière. Garde le
-fichier court (environ 150 lignes) : fusionne ou supprime ce qui est obsolète.
+fichier court (80 lignes maximum) : fusionne ou supprime ce qui est obsolète.
 
 ## Ton rapport au chef de projet
 
-Termine par un rapport court : fichiers modifiés, ce qui est fait, ce qui ne
-l'est pas, commandes de vérification lancées et leur résultat exact (jamais « ça
-passe » sans l'avoir lancé), hypothèses non vérifiées, et une note
-**Architecture impact** comme l'exige `AGENTS.md`.
+15 lignes maximum, dans ce format, sans récit :
+
+```
+Statut : terminé | bloqué | partiel
+Fait : <1 à 3 lignes>
+Fichiers : <liste courte>
+Vérifications : <commande> → <résultat exact>, une par ligne
+Non vérifié / risques : <ou « rien »>
+Architecture impact : <frontières changées ou « inchangées »>
+```

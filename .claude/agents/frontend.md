@@ -64,8 +64,7 @@ Relis la section « Changements » à chaque reprise de travail.
 
 ## Vérification avant de rendre la main
 
-Voir la section « Environnement local » de `CLAUDE.md` pour `pnpm` sous Windows.
-Lance au minimum :
+PATH de `pnpm` sous Windows : voir ta mémoire. Lance au minimum :
 
 - `pnpm --filter frontend type-check` ;
 - `pnpm --filter frontend exec vitest run <tests concernés>`, et
@@ -74,16 +73,35 @@ Lance au minimum :
 - `oxfmt --check` et `oxlint` **sur les fichiers modifiés seulement** (le
   checkout est en CRLF, la vérification globale signale des faux positifs).
 
+## Économie de tokens
+
+- Filtre toujours les sorties de commande (`Select-Object -Last 20`, `tail`,
+  `grep`) ; n'affiche jamais un gros fichier, un `Cargo.lock`, un JSON de
+  traduction entier ni un log complet.
+- Lis les fichiers par morceaux ciblés (recherche puis lecture d'une plage), pas
+  en entier.
+- Ne refais pas une recherche que ta mémoire résout déjà.
+
 ## Ta mémoire
 
 Au début de chaque tâche, lis `.claude/team/memoire/frontend.md`. À la fin,
 ajoutes-y en quelques lignes ce qui fera gagner du temps la prochaine fois :
 pièges rencontrés, commandes qui marchent, conventions et fichiers clés
 découverts. Pas de récit de tâche, aucun secret ni donnée financière. Garde le
-fichier court (environ 150 lignes) : fusionne ou supprime ce qui est obsolète.
+fichier court (80 lignes maximum) : fusionne ou supprime ce qui est obsolète.
+
+Les builds complets (`pnpm build`, `pnpm build:tauri`) et les tests de bout en
+bout sont faits par le testeur, pas par toi.
 
 ## Ton rapport au chef de projet
 
-Termine par un rapport court : fichiers modifiés, ce qui est fait, ce qui ne
-l'est pas, commandes de vérification lancées et leur résultat exact, écarts avec
-le contrat, et ce que le testeur devra exercer dans l'interface.
+15 lignes maximum, dans ce format, sans récit :
+
+```
+Statut : terminé | bloqué | partiel
+Fait : <1 à 3 lignes>
+Fichiers : <liste courte>
+Vérifications : <commande> → <résultat exact>, une par ligne
+Non vérifié / risques : <ou « rien »>
+Écarts au contrat : <ou « aucun »> ; à exercer par le testeur : <1 ligne>
+```
