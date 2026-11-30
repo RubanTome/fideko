@@ -28,6 +28,7 @@ import {
 } from "@wealthfolio/ui/components/ui/select";
 import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
+import { Switch } from "@wealthfolio/ui/components/ui/switch";
 import { toast } from "@wealthfolio/ui/components/ui/use-toast";
 
 import {
@@ -59,6 +60,7 @@ interface Draft {
   queryId: string;
   startDate: string | null;
   links: DraftLink[];
+  autoSync: boolean;
 }
 
 function draftFrom(status: IbkrFlexStatus): Draft {
@@ -67,6 +69,7 @@ function draftFrom(status: IbkrFlexStatus): Draft {
     queryId: status.queryId ?? "",
     startDate: status.startDate,
     links: status.accountLinks.map((link) => ({ ...link })),
+    autoSync: status.autoSync,
   };
 }
 
@@ -189,6 +192,7 @@ export default function IbkrFlexSettingsPage() {
             ibkrAccountId: link.ibkrAccountId.trim().toUpperCase(),
             accountId: link.accountId,
           })),
+        autoSync: current.autoSync,
       }),
     onSuccess: (saved) => {
       queryClient.setQueryData([QueryKeys.IBKR_FLEX_STATUS], saved);
@@ -301,8 +305,10 @@ export default function IbkrFlexSettingsPage() {
   const linkedIds = new Set(draft.links.map((link) => link.ibkrAccountId.trim().toUpperCase()));
   const unlinkedFound =
     connectionTest?.ibkrAccountIds.filter((id) => !linkedIds.has(id.toUpperCase())) ?? [];
-  const canSync =
-    status.hasToken && Boolean(status.queryId) && status.accountLinks.length > 0 && !dirty;
+  const configured = status.hasToken && Boolean(status.queryId) && status.accountLinks.length > 0;
+  const canSync = configured && !dirty;
+  // Turning it off stays possible even when the saved setup is incomplete.
+  const autoSyncAllowed = configured || draft.autoSync;
 
   return (
     <div className="space-y-6">
@@ -449,6 +455,33 @@ export default function IbkrFlexSettingsPage() {
               </Button>
             ))}
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-2 pt-6">
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="ibkr-flex-auto-sync">{t("settings:ibkr_flex.auto_sync_label")}</Label>
+            <Switch
+              id="ibkr-flex-auto-sync"
+              checked={draft.autoSync}
+              onCheckedChange={(checked) => update({ autoSync: checked })}
+              disabled={busy || !autoSyncAllowed}
+              aria-describedby={
+                configured
+                  ? "ibkr-flex-auto-sync-help"
+                  : "ibkr-flex-auto-sync-help ibkr-flex-auto-sync-requires"
+              }
+            />
+          </div>
+          <p id="ibkr-flex-auto-sync-help" className="text-muted-foreground text-xs">
+            {t("settings:ibkr_flex.auto_sync_help")}
+          </p>
+          {!configured && (
+            <p id="ibkr-flex-auto-sync-requires" className="text-muted-foreground text-xs">
+              {t("settings:ibkr_flex.auto_sync_requires")}
+            </p>
+          )}
         </CardContent>
       </Card>
 

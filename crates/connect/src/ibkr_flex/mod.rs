@@ -14,6 +14,7 @@ pub use error::IbkrFlexError;
 pub use mapping::IBKR_FLEX_SOURCE_SYSTEM;
 pub use service::{
     IbkrAccountLink, IbkrAccountSyncResult, IbkrFlexConfigUpdate, IbkrFlexConnectionTest,
-    IbkrFlexService, IbkrFlexStatus, IbkrFlexSyncResult, IbkrSkippedRecords,
-    IBKR_FLEX_CONFIG_SETTING_KEY, IBKR_FLEX_TOKEN_SECRET_KEY,
+    IbkrFlexService, IbkrFlexStatus, IbkrFlexSyncResult, IbkrScheduledSync, IbkrSkippedRecords,
+    IBKR_FLEX_CONFIG_SETTING_KEY, IBKR_FLEX_SYNC_INITIAL_DELAY, IBKR_FLEX_SYNC_INTERVAL,
+    IBKR_FLEX_TOKEN_SECRET_KEY,
 };

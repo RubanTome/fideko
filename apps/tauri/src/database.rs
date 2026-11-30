@@ -1227,6 +1227,8 @@ fn start_workers(
         }));
     }
 
+    workers.push(crate::scheduler::spawn_ibkr_flex_sync(Arc::clone(context)));
+
     #[cfg(desktop)]
     {
         let mcp_handle = handle.clone();

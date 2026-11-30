@@ -1964,6 +1964,9 @@
     "remove_link": "紐付けを削除",
     "add_link": "紐付けを追加",
     "links_invalid": "各紐付けには IBKR 口座 ID(英数字)と Wealthfolio の口座が必要です。",
+    "auto_sync_label": "自動同期",
+    "auto_sync_help": "アプリまたはサーバーの実行中は4時間ごと、および起動時に1回同期します。IBKRの新しい取引は、通常IBKRが日次明細書を作成した翌日に表示されます。",
+    "auto_sync_requires": "自動同期を有効にするには、Flexトークン、Query ID、および少なくとも1つの口座リンクを保存してください。",
     "save": "保存",
     "test": "接続をテスト",
     "sync": "今すぐ同期",
@@ -2008,7 +2011,8 @@
       "unreachable": "IBKR に接続できません。インターネット接続を確認して、もう一度お試しください。",
       "bad_response": "IBKR から予期しない応答がありました。後でもう一度お試しください。",
       "not_xml": "Flex Query は XML 形式にする必要があります。IBKR Client Portal で形式を変更してください。",
-      "untrusted_host": "IBKR が interactivebrokers.com 以外のダウンロード先を返したため、トークンは送信されませんでした。"
+      "untrusted_host": "IBKR が interactivebrokers.com 以外のダウンロード先を返したため、トークンは送信されませんでした。",
+      "sync_in_progress": "すでに同期が実行中です。完了するまで待ってから、もう一度お試しください。"
     }
   }
 }

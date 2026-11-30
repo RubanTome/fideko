@@ -2043,6 +2043,9 @@
     "remove_link": "Remover vínculo",
     "add_link": "Adicionar vínculo",
     "links_invalid": "Cada vínculo precisa de um ID de conta IBKR (letras e dígitos) e de uma conta do Wealthfolio.",
+    "auto_sync_label": "Sincronização automática",
+    "auto_sync_help": "Sincroniza a cada 4 horas enquanto o aplicativo ou o servidor estiver em execução, e uma vez ao iniciar. Novas operações da IBKR costumam aparecer no dia seguinte, depois que a IBKR gera o extrato de fim de dia.",
+    "auto_sync_requires": "Salve um token Flex, um Query ID e pelo menos um vínculo de conta para ativar a sincronização automática.",
     "save": "Salvar",
     "test": "Testar conexão",
     "sync": "Sincronizar agora",
@@ -2091,7 +2094,8 @@
       "unreachable": "Não foi possível acessar a IBKR. Verifique sua conexão com a internet e tente novamente.",
       "bad_response": "A IBKR enviou uma resposta inesperada. Tente novamente mais tarde.",
       "not_xml": "A Flex Query precisa usar o formato XML. Altere o formato no Client Portal da IBKR.",
-      "untrusted_host": "A IBKR retornou um endereço de download fora de interactivebrokers.com, então o token não foi enviado."
+      "untrusted_host": "A IBKR retornou um endereço de download fora de interactivebrokers.com, então o token não foi enviado.",
+      "sync_in_progress": "Já há uma sincronização em andamento. Aguarde a conclusão e tente novamente."
     }
   }
 }

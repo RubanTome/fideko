@@ -61,7 +61,7 @@ impl Default for FlexEndpoint {
 
 impl FlexEndpoint {
     #[cfg(test)]
-    fn local(base: &str) -> Self {
+    pub(super) fn local(base: &str) -> Self {
         Self {
             send_request_url: Url::parse(&format!("{base}/SendRequest")).unwrap(),
             allow_insecure_local: true,
@@ -110,8 +110,8 @@ fn refusal_error(code: Option<&str>) -> IbkrFlexError {
 }
 
 impl FlexClient {
-    pub fn new() -> Result<Self> {
-        Self::with_endpoint(FlexEndpoint::default(), POLL_DELAYS.to_vec())
+    pub fn new(endpoint: FlexEndpoint) -> Result<Self> {
+        Self::with_endpoint(endpoint, POLL_DELAYS.to_vec())
     }
 
     fn with_endpoint(endpoint: FlexEndpoint, poll_delays: Vec<Duration>) -> Result<Self> {

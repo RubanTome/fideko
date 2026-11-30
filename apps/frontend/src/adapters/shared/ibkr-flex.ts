@@ -38,6 +38,8 @@ export interface IbkrFlexStatus {
   startDate: string | null;
   accountLinks: IbkrAccountLink[];
   lastSync: IbkrFlexSyncResult | null;
+  /** Sync on a schedule while the app or server runs. */
+  autoSync: boolean;
 }
 
 export interface IbkrFlexConfigUpdate {
@@ -46,6 +48,7 @@ export interface IbkrFlexConfigUpdate {
   queryId: string | null;
   startDate: string | null;
   accountLinks: IbkrAccountLink[];
+  autoSync: boolean;
 }
 
 export interface IbkrFlexConnectionTest {

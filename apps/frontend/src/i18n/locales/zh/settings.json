@@ -1964,6 +1964,9 @@
     "remove_link": "移除关联",
     "add_link": "添加关联",
     "links_invalid": "每个关联都需要 IBKR 账户 ID(字母和数字)和一个 Wealthfolio 账户。",
+    "auto_sync_label": "自动同步",
+    "auto_sync_help": "在应用或服务器运行期间每 4 小时同步一次，并在启动时同步一次。IBKR 的新交易通常在次日出现，即 IBKR 生成日终对账单之后。",
+    "auto_sync_requires": "请保存 Flex 令牌、Query ID 以及至少一个账户关联，以启用自动同步。",
     "save": "保存",
     "test": "测试连接",
     "sync": "立即同步",
@@ -2008,7 +2011,8 @@
       "unreachable": "无法连接 IBKR。请检查网络连接后重试。",
       "bad_response": "IBKR 返回了意外的响应。请稍后再试。",
       "not_xml": "Flex Query 必须使用 XML 格式。请在 IBKR Client Portal 中更改格式。",
-      "untrusted_host": "IBKR 返回的下载地址不在 interactivebrokers.com 内,因此未发送令牌。"
+      "untrusted_host": "IBKR 返回的下载地址不在 interactivebrokers.com 内,因此未发送令牌。",
+      "sync_in_progress": "已有同步正在进行。请等待其完成后重试。"
     }
   }
 }

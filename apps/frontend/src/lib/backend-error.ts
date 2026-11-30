@@ -54,6 +54,7 @@ const ERROR_KEYS: Record<string, string> = {
   IBKR_BAD_RESPONSE: "settings:ibkr_flex.errors.bad_response",
   IBKR_NOT_XML: "settings:ibkr_flex.errors.not_xml",
   IBKR_UNTRUSTED_HOST: "settings:ibkr_flex.errors.untrusted_host",
+  IBKR_SYNC_IN_PROGRESS: "settings:ibkr_flex.errors.sync_in_progress",
 };
 
 /** Retains a code, never the server's arbitrary message, cause, or parameters. */

@@ -1991,6 +1991,9 @@
     "remove_link": "移除連結",
     "add_link": "新增連結",
     "links_invalid": "每個連結都需要 IBKR 帳戶 ID(字母和數字)和一個 Wealthfolio 帳戶。",
+    "auto_sync_label": "自動同步",
+    "auto_sync_help": "在應用程式或伺服器執行期間每 4 小時同步一次，並在啟動時同步一次。IBKR 的新交易通常會在隔天出現，也就是 IBKR 產生日終對帳單之後。",
+    "auto_sync_requires": "請儲存 Flex 權杖、Query ID 以及至少一個帳戶連結，以啟用自動同步。",
     "save": "儲存",
     "test": "測試連線",
     "sync": "立即同步",
@@ -2035,7 +2038,8 @@
       "unreachable": "無法連線 IBKR。請檢查網路連線後重試。",
       "bad_response": "IBKR 傳回了非預期的回應。請稍後再試。",
       "not_xml": "Flex Query 必須使用 XML 格式。請在 IBKR Client Portal 中變更格式。",
-      "untrusted_host": "IBKR 傳回的下載位址不在 interactivebrokers.com 內,因此未傳送權杖。"
+      "untrusted_host": "IBKR 傳回的下載位址不在 interactivebrokers.com 內,因此未傳送權杖。",
+      "sync_in_progress": "已有同步正在進行。請等待完成後再試一次。"
     }
   }
 }

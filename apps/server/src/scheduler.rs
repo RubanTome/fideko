@@ -1,6 +1,8 @@
 //! Background scheduler for periodic broker sync.
 //!
-//! Runs a fixed 4-hour interval sync for the Docker/Web server.
+//! Runs a fixed 4-hour interval sync for the Docker/Web server: Wealthfolio
+//! Connect when `connect-sync` is compiled, and the IBKR Flex import (always
+//! compiled, off until the user enables it).
 
 use std::sync::Arc;
 
@@ -56,6 +58,26 @@ pub fn start_broker_sync_scheduler(state: Arc<AppState>) {
 #[cfg(not(feature = "connect-sync"))]
 pub fn start_broker_sync_scheduler(_state: Arc<AppState>) {
     info!("Broker sync scheduler disabled: connect-sync feature is not compiled");
+}
+
+/// Starts the IBKR Flex scheduler (first pass shortly after startup, then every 4 hours).
+/// The service makes no request while automatic sync is off or unconfigured.
+pub fn start_ibkr_flex_scheduler(state: Arc<AppState>) {
+    let service = state.ibkr_flex_service.clone();
+    let worker = tokio::spawn(async move {
+        service
+            .run_periodic_sync(
+                wealthfolio_connect::ibkr_flex::IBKR_FLEX_SYNC_INITIAL_DELAY,
+                wealthfolio_connect::ibkr_flex::IBKR_FLEX_SYNC_INTERVAL,
+                || true,
+            )
+            .await;
+    });
+    state
+        .workers
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .push(worker);
 }
 
 /// Runs a single scheduled sync operation.
@@ -179,6 +201,9 @@ pub fn start_background_workers(state: Arc<AppState>) {
 
     // Start background broker sync scheduler (4-hour interval)
     start_broker_sync_scheduler(state.clone());
+
+    // IBKR Flex import, independent of Wealthfolio Connect (4-hour interval).
+    start_ibkr_flex_scheduler(state.clone());
 
     // Periodic market data sync plus portfolio update (6h interval, 2min
     // initial delay): the coordinator rebuilds whatever the sync made stale.

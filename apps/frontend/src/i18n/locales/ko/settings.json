@@ -1964,6 +1964,9 @@
     "remove_link": "연결 삭제",
     "add_link": "연결 추가",
     "links_invalid": "각 연결에는 IBKR 계좌 ID(영문자와 숫자)와 Wealthfolio 계좌가 필요합니다.",
+    "auto_sync_label": "자동 동기화",
+    "auto_sync_help": "앱 또는 서버가 실행 중인 동안 4시간마다, 그리고 시작 시 한 번 동기화합니다. 새 IBKR 거래는 보통 IBKR가 일일 마감 명세서를 생성한 다음 날에 표시됩니다.",
+    "auto_sync_requires": "자동 동기화를 켜려면 Flex 토큰, Query ID 및 계좌 연결을 하나 이상 저장하세요.",
     "save": "저장",
     "test": "연결 테스트",
     "sync": "지금 동기화",
@@ -2008,7 +2011,8 @@
       "unreachable": "IBKR에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
       "bad_response": "IBKR에서 예상하지 못한 응답을 보냈습니다. 나중에 다시 시도하세요.",
       "not_xml": "Flex Query는 XML 형식이어야 합니다. IBKR Client Portal에서 형식을 변경하세요.",
-      "untrusted_host": "IBKR가 interactivebrokers.com 외부의 다운로드 주소를 반환하여 토큰을 보내지 않았습니다."
+      "untrusted_host": "IBKR가 interactivebrokers.com 외부의 다운로드 주소를 반환하여 토큰을 보내지 않았습니다.",
+      "sync_in_progress": "이미 동기화가 진행 중입니다. 완료될 때까지 기다린 후 다시 시도하세요."
     }
   }
 }

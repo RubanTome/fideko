@@ -44,6 +44,8 @@ pub enum IbkrFlexError {
     NotXml,
     #[error("IBKR returned a download address outside interactivebrokers.com")]
     UntrustedHost,
+    #[error("An IBKR Flex sync is already running")]
+    SyncInProgress,
     #[error(transparent)]
     Core(#[from] wealthfolio_core::Error),
 }
@@ -73,6 +75,7 @@ impl IbkrFlexError {
             Self::BadResponse => "IBKR_BAD_RESPONSE",
             Self::NotXml => "IBKR_NOT_XML",
             Self::UntrustedHost => "IBKR_UNTRUSTED_HOST",
+            Self::SyncInProgress => "IBKR_SYNC_IN_PROGRESS",
         }
         .to_string()
     }

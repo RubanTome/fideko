@@ -2043,6 +2043,9 @@
     "remove_link": "Supprimer la liaison",
     "add_link": "Ajouter une liaison",
     "links_invalid": "Chaque liaison nécessite un identifiant de compte IBKR (lettres et chiffres) et un compte Wealthfolio.",
+    "auto_sync_label": "Synchronisation automatique",
+    "auto_sync_help": "Synchronise toutes les 4 heures tant que l’application ou le serveur tourne, et une fois au démarrage. Les nouvelles opérations IBKR apparaissent en général le lendemain, une fois le relevé de fin de journée produit par IBKR.",
+    "auto_sync_requires": "Enregistrez un jeton Flex, un Query ID et au moins une liaison de compte pour activer la synchronisation automatique.",
     "save": "Enregistrer",
     "test": "Tester la connexion",
     "sync": "Synchroniser maintenant",
@@ -2091,7 +2094,8 @@
       "unreachable": "Impossible de joindre IBKR. Vérifiez votre connexion Internet et réessayez.",
       "bad_response": "IBKR a envoyé une réponse inattendue. Réessayez plus tard.",
       "not_xml": "La Flex Query doit utiliser le format XML. Modifiez son format dans le Client Portal d’IBKR.",
-      "untrusted_host": "IBKR a renvoyé une adresse de téléchargement hors d’interactivebrokers.com ; le jeton n’a pas été envoyé."
+      "untrusted_host": "IBKR a renvoyé une adresse de téléchargement hors d’interactivebrokers.com ; le jeton n’a pas été envoyé.",
+      "sync_in_progress": "Une synchronisation est déjà en cours. Attendez qu’elle se termine, puis réessayez."
     }
   }
 }

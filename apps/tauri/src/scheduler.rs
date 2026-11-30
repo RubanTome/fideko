@@ -1,6 +1,8 @@
 //! Startup sync for broker data.
 //!
-//! Syncs broker data once on app startup. After that, user manually triggers sync.
+//! Syncs Wealthfolio Connect broker data once on app startup; after that, the user
+//! triggers it. The IBKR Flex import runs shortly after startup and then every
+//! 4 hours while the profile stays open, once the user enables it.
 
 #[cfg(feature = "connect-sync")]
 use std::sync::Arc;
@@ -93,3 +95,21 @@ pub async fn run_startup_sync(handle: &AppHandle, context: &Arc<ServiceContext>)
 
 #[cfg(not(feature = "connect-sync"))]
 pub async fn run_startup_sync(_handle: &AppHandle, _context: &std::sync::Arc<ServiceContext>) {}
+
+/// Scheduled IBKR Flex import for this profile, independent of Wealthfolio Connect.
+/// The handle joins the profile's workers, so teardown aborts it; the loop also
+/// stops on its own once the context is no longer active.
+pub fn spawn_ibkr_flex_sync(
+    context: std::sync::Arc<ServiceContext>,
+) -> tauri::async_runtime::JoinHandle<()> {
+    tauri::async_runtime::spawn(async move {
+        context
+            .ibkr_flex_service()
+            .run_periodic_sync(
+                wealthfolio_connect::ibkr_flex::IBKR_FLEX_SYNC_INITIAL_DELAY,
+                wealthfolio_connect::ibkr_flex::IBKR_FLEX_SYNC_INTERVAL,
+                || context.is_active(),
+            )
+            .await;
+    })
+}
