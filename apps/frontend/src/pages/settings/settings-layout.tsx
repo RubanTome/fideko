@@ -97,6 +97,12 @@ export default function SettingsLayout() {
             icon: <Icons.CloudSync2 className="text-info size-6" />,
           },
           {
+            title: t("settings:nav.items.ibkr_flex"),
+            href: "interactive-brokers",
+            subtitle: t("settings:nav.subtitles.ibkr_flex"),
+            icon: <Icons.Building className="size-5" />,
+          },
+          {
             title: t("settings:nav.items.market_data"),
             href: "market-data",
             subtitle: t("settings:nav.subtitles.market_data"),

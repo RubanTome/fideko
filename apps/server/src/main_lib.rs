@@ -10,6 +10,7 @@ use tracing::warn;
 use tracing_subscriber::prelude::*;
 use tracing_subscriber::{fmt, EnvFilter};
 use wealthfolio_ai::{AiProviderService, AiProviderServiceTrait, ChatConfig, ChatService};
+use wealthfolio_connect::ibkr_flex::{IbkrFlexService, PortfolioLedger};
 use wealthfolio_connect::{
     BrokerSyncService, BrokerSyncServiceTrait, CoreImportRunRepositoryAdapter,
     ImportRunRepositoryTrait, TokenLifecycleState,
@@ -122,6 +123,7 @@ pub struct AppState {
     pub asset_logo_service: Arc<dyn AssetLogoServiceTrait + Send + Sync>,
     pub addon_service: Arc<dyn AddonServiceTrait + Send + Sync>,
     pub connect_sync_service: Arc<dyn BrokerSyncServiceTrait + Send + Sync>,
+    pub ibkr_flex_service: Arc<IbkrFlexService>,
     pub ai_provider_service: Arc<dyn AiProviderServiceTrait + Send + Sync>,
     pub ai_chat_service: Arc<ChatService<ServerAiEnvironment>>,
     pub data_root: String,
@@ -990,6 +992,20 @@ async fn initialize_profile_state(
         .with_quote_store(market_data_repository.clone()),
     );
 
+    let ibkr_flex_ledger = Arc::new(PortfolioLedger::new(
+        activity_service.clone(),
+        asset_service.clone(),
+        snapshot_service.clone(),
+        portfolio_coordinator.clone(),
+    ));
+    let ibkr_flex_service = Arc::new(IbkrFlexService::new(
+        secret_store.clone(),
+        settings_service.clone(),
+        account_service.clone(),
+        connect_sync_service.clone(),
+        ibkr_flex_ledger,
+    ));
+
     // Determine data root directory (parent of DB path)
     let data_root = data_root_path.to_string_lossy().to_string();
 
@@ -1214,6 +1230,7 @@ async fn initialize_profile_state(
         asset_logo_service,
         addon_service,
         connect_sync_service,
+        ibkr_flex_service,
         ai_provider_service,
         ai_chat_service,
         data_root,
