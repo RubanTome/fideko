@@ -370,10 +370,13 @@ export {
 export type {
   IbkrAccountLink,
   IbkrAccountSyncResult,
+  IbkrCashDifference,
   IbkrFlexConfigUpdate,
   IbkrFlexConnectionTest,
   IbkrFlexStatus,
   IbkrFlexSyncResult,
+  IbkrPositionDifference,
+  IbkrReconciliation,
   IbkrSkippedRecords,
 } from "../shared/ibkr-flex";
 

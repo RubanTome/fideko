@@ -11,21 +11,31 @@
 //!
 //! Only one sync runs at a time per service: IBKR throttles Flex requests, and two
 //! concurrent syncs would download the statement twice and race on `last_sync`.
+//!
+//! History longer than IBKR's 365-day limit is fetched in consecutive `fd`/`td`
+//! windows; later syncs start a few days before the last synced date. After the
+//! import, each account is reconciled against the statement's Cash Report and
+//! Open Positions.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Days, NaiveDate, Utc};
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use wealthfolio_core::accounts::AccountServiceTrait;
 use wealthfolio_core::secrets::SecretStore;
 use wealthfolio_core::settings::SettingsServiceTrait;
 
-use super::client::{FlexClient, FlexEndpoint};
+use super::client::{FlexClient, FlexEndpoint, FlexPeriod, MAX_PERIOD_DAYS};
 use super::error::{IbkrFlexError, Result};
-use super::mapping::{map_cash_transaction, map_trade, record_date, MappedRecord};
+use super::ledger::{position_key, AccountBook, CancelledTrade, IbkrLedger};
+use super::mapping::{
+    decimal, is_trade_cancellation, map_cash_transaction, map_corporate_action, map_trade,
+    map_transaction_tax, map_transfer, parse_flex_datetime, record_date, MappedRecord,
+};
 use super::parser::{FlexRecord, FlexStatement};
 use crate::broker::{AccountUniversalActivity, BrokerSyncServiceTrait};
 
@@ -37,6 +47,9 @@ pub const IBKR_FLEX_CONFIG_SETTING_KEY: &str = "ibkr_flex_config";
 pub const IBKR_FLEX_SYNC_INTERVAL: Duration = Duration::from_secs(4 * 60 * 60);
 /// Delay before the first scheduled sync, so startup work settles first.
 pub const IBKR_FLEX_SYNC_INITIAL_DELAY: Duration = Duration::from_secs(90);
+/// Days an incremental sync re-reads before the last synced date, for records IBKR
+/// books late; identifiers already prevent duplicates.
+const INCREMENTAL_OVERLAP_DAYS: u64 = 7;
 
 /// Links an IBKR account (`U1234567`) to a local account.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -64,8 +77,53 @@ pub struct IbkrAccountSyncResult {
     /// Records dated before the configured start date.
     pub before_start_date: usize,
     pub skipped: Vec<IbkrSkippedRecords>,
+    /// Previously imported activities removed because IBKR cancelled their trade.
+    #[serde(default)]
+    pub activities_removed: usize,
     /// Public error code when this account's import failed.
     pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum IbkrReconciliationStatus {
+    Matched,
+    Mismatched,
+    /// A section was missing from the statement, or Wealthfolio's figures could not be read.
+    Unverified,
+}
+
+/// One currency's ending cash, in decimal strings.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IbkrCashReconciliation {
+    pub currency: String,
+    pub ibkr: String,
+    pub wealthfolio: String,
+    /// Wealthfolio minus IBKR.
+    pub difference: String,
+}
+
+/// One position whose quantity differs, in decimal strings.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IbkrPositionReconciliation {
+    pub symbol: String,
+    pub ibkr: String,
+    pub wealthfolio: String,
+    /// Wealthfolio minus IBKR.
+    pub difference: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IbkrReconciliation {
+    pub ibkr_account_id: String,
+    pub status: IbkrReconciliationStatus,
+    /// Every currency either side holds.
+    pub cash: Vec<IbkrCashReconciliation>,
+    /// Only the positions that differ.
+    pub positions: Vec<IbkrPositionReconciliation>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -76,6 +134,9 @@ pub struct IbkrFlexSyncResult {
     /// IBKR accounts in the statement that are not linked to a local account.
     pub unlinked_ibkr_account_ids: Vec<String>,
     pub error: Option<String>,
+    /// One entry per imported linked account; absent in results stored before it existed.
+    #[serde(default)]
+    pub reconciliation: Vec<IbkrReconciliation>,
 }
 
 /// Persisted configuration (never contains the token).
@@ -90,6 +151,10 @@ struct StoredConfig {
     /// Absent in configurations stored before scheduled sync existed.
     #[serde(default)]
     auto_sync: bool,
+    /// Last day fully imported; the next sync starts a few days before it.
+    /// Cleared when the start date changes.
+    #[serde(default)]
+    synced_through: Option<NaiveDate>,
 }
 
 /// What the UI sees; `has_token` replaces the token itself.
@@ -143,6 +208,7 @@ pub struct IbkrFlexService {
     settings_service: Arc<dyn SettingsServiceTrait>,
     account_service: Arc<dyn AccountServiceTrait>,
     sync_service: Arc<dyn BrokerSyncServiceTrait>,
+    ledger: Arc<dyn IbkrLedger>,
     endpoint: FlexEndpoint,
     sync_running: AtomicBool,
 }
@@ -182,6 +248,20 @@ fn normalize_ibkr_account_id(id: &str) -> Result<String> {
 struct AccountBatch {
     result: IbkrAccountSyncResult,
     activities: Vec<AccountUniversalActivity>,
+    /// Trades IBKR cancelled, to remove if an earlier sync imported them.
+    cancelled: Vec<CancelledTrade>,
+    cash_report: Option<Vec<FlexRecord>>,
+    open_positions: Option<Vec<FlexRecord>>,
+}
+
+/// The activity IDs a trade's records may have been imported under.
+fn trade_activity_ids(account_id: &str, source_id: &str) -> Vec<String> {
+    let id = format!("ibkr-{account_id}-{source_id}");
+    ["out", "in", "commission", "tax"]
+        .iter()
+        .map(|suffix| format!("{id}-{suffix}"))
+        .chain([id.clone()])
+        .collect()
 }
 
 fn map_statement(
@@ -189,44 +269,371 @@ fn map_statement(
     link: &IbkrAccountLink,
     start_date: Option<NaiveDate>,
 ) -> AccountBatch {
+    let account_id = statement.account_id.as_str();
     let mut batch = AccountBatch {
         result: IbkrAccountSyncResult {
             ibkr_account_id: link.ibkr_account_id.clone(),
             account_id: link.account_id.clone(),
             ..Default::default()
         },
+        cash_report: statement.cash_report.clone(),
+        open_positions: statement.open_positions.clone(),
         ..Default::default()
     };
-    let mut skipped: BTreeMap<String, usize> = statement
-        .unsupported_records
-        .iter()
-        .map(|(section, count)| (section.clone(), *count))
-        .collect();
-
-    type Mapper = fn(&FlexRecord, &str) -> MappedRecord;
-    let sources: [(&[FlexRecord], Mapper); 2] = [
-        (&statement.trades, map_trade),
-        (&statement.cash_transactions, map_cash_transaction),
-    ];
-    for (records, mapper) in sources {
-        for record in records {
-            if let (Some(start), Some(date)) = (start_date, record_date(record)) {
-                if date < start {
-                    batch.result.before_start_date += 1;
-                    continue;
-                }
-            }
-            match mapper(record, &statement.account_id) {
-                MappedRecord::Activity(activity) => batch.activities.push(*activity),
-                MappedRecord::Skipped(label) => *skipped.entry(label).or_default() += 1,
-            }
+    let mut skipped: BTreeMap<String, usize> = BTreeMap::new();
+    let mut before_start = 0;
+    let mut in_range = |record: &FlexRecord| match (start_date, record_date(record)) {
+        (Some(start), Some(date)) if date < start => {
+            before_start += 1;
+            false
+        }
+        _ => true,
+    };
+    fn push(
+        mapped: MappedRecord,
+        activities: &mut Vec<AccountUniversalActivity>,
+        skipped: &mut BTreeMap<String, usize>,
+    ) {
+        match mapped {
+            MappedRecord::Activity(activity) => activities.push(*activity),
+            MappedRecord::Skipped(label) => *skipped.entry(label).or_default() += 1,
         }
     }
+
+    // Cancellations: the cancelled trade is dropped here, and removed later if an
+    // earlier sync imported it.
+    let cancellations: Vec<&FlexRecord> = statement
+        .trades
+        .iter()
+        .filter(|record| is_trade_cancellation(record))
+        .collect();
+    let cancelled_trade_ids: HashSet<&str> = cancellations
+        .iter()
+        .filter_map(|record| record.get("origTradeID"))
+        .collect();
+    let cancelled_transaction_ids: HashSet<&str> = cancellations
+        .iter()
+        .filter_map(|record| record.get("origTransactionID"))
+        .collect();
+    let is_cancelled = |record: &FlexRecord| {
+        !is_trade_cancellation(record)
+            && (record
+                .get("tradeID")
+                .is_some_and(|id| cancelled_trade_ids.contains(id))
+                || record
+                    .get("transactionID")
+                    .is_some_and(|id| cancelled_transaction_ids.contains(id)))
+    };
+    for cancellation in &cancellations {
+        let trade_id = cancellation.get("origTradeID");
+        let mut activity_ids: Vec<String> = cancellation
+            .get("origTransactionID")
+            .map(|id| trade_activity_ids(account_id, id))
+            .unwrap_or_default();
+        for original in statement.trades.iter().filter(|record| {
+            !is_trade_cancellation(record)
+                && trade_id.is_some()
+                && record.get("tradeID") == trade_id
+        }) {
+            if let Some(source_id) = original.get("transactionID").or(original.get("tradeID")) {
+                activity_ids.extend(trade_activity_ids(account_id, source_id));
+            }
+        }
+        if trade_id.is_some() || !activity_ids.is_empty() {
+            batch.cancelled.push(CancelledTrade {
+                activity_ids,
+                trade_id: trade_id.map(str::to_string),
+            });
+        }
+    }
+
+    for record in &statement.trades {
+        if is_cancelled(record) {
+            *skipped.entry("Cancelled trade".into()).or_default() += 1;
+            continue;
+        }
+        if !in_range(record) {
+            continue;
+        }
+        for mapped in map_trade(record, account_id) {
+            push(mapped, &mut batch.activities, &mut skipped);
+        }
+    }
+    for record in &statement.cash_transactions {
+        if in_range(record) {
+            push(
+                map_cash_transaction(record, account_id),
+                &mut batch.activities,
+                &mut skipped,
+            );
+        }
+    }
+
+    // Transaction Fees: a trade's `taxes` already counts them.
+    let trade_ids: HashSet<&str> = statement
+        .trades
+        .iter()
+        .filter_map(|record| record.get("tradeID"))
+        .collect();
+    let taxed_trade_ids: HashSet<&str> = statement
+        .trades
+        .iter()
+        .filter(|record| decimal(record, "taxes").is_some_and(|taxes| !taxes.is_zero()))
+        .filter_map(|record| record.get("tradeID"))
+        .collect();
+    for record in &statement.transaction_taxes {
+        match record.get("tradeID") {
+            Some(trade_id) if taxed_trade_ids.contains(trade_id) => continue,
+            // Its trade may have counted it in an earlier statement: never count twice.
+            Some(trade_id) if !trade_ids.contains(trade_id) => {
+                *skipped
+                    .entry("Transaction tax of a trade outside the statement".into())
+                    .or_default() += 1;
+                continue;
+            }
+            _ => {}
+        }
+        if in_range(record) {
+            push(
+                map_transaction_tax(record, account_id),
+                &mut batch.activities,
+                &mut skipped,
+            );
+        }
+    }
+
+    // Corporate actions, one action (all its rows) at a time.
+    let mut actions: Vec<(String, Vec<&FlexRecord>)> = Vec::new();
+    for (index, record) in statement.corporate_actions.iter().enumerate() {
+        let key = record
+            .get("actionID")
+            .or(record.get("transactionID"))
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("row{index}"));
+        match actions.iter_mut().find(|(existing, _)| *existing == key) {
+            Some((_, rows)) => rows.push(record),
+            None => actions.push((key, vec![record])),
+        }
+    }
+    for (key, rows) in &actions {
+        if !rows.first().is_some_and(|first| in_range(first)) {
+            continue;
+        }
+        for mapped in map_corporate_action(rows, account_id, key) {
+            push(mapped, &mut batch.activities, &mut skipped);
+        }
+    }
+
+    for record in &statement.transfers {
+        if in_range(record) {
+            push(
+                map_transfer(record, account_id),
+                &mut batch.activities,
+                &mut skipped,
+            );
+        }
+    }
+
+    batch.result.before_start_date = before_start;
     batch.result.skipped = skipped
         .into_iter()
         .map(|(label, count)| IbkrSkippedRecords { label, count })
         .collect();
     batch
+}
+
+/// One statement per account: the windows of a long history are concatenated, and
+/// the reconciliation sections come from the latest window.
+fn merge_statements(statements: Vec<FlexStatement>) -> Vec<FlexStatement> {
+    let mut merged: Vec<FlexStatement> = Vec::new();
+    for statement in statements {
+        let key = statement.account_id.trim().to_ascii_uppercase();
+        let Some(existing) = merged
+            .iter_mut()
+            .find(|existing| existing.account_id.trim().eq_ignore_ascii_case(&key))
+        else {
+            merged.push(statement);
+            continue;
+        };
+        existing.from_date = match (existing.from_date.take(), statement.from_date) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        let later = match (&existing.to_date, &statement.to_date) {
+            (Some(a), Some(b)) => b >= a,
+            _ => true,
+        };
+        if later {
+            existing.to_date = statement.to_date.or(existing.to_date.take());
+            if statement.cash_report.is_some() {
+                existing.cash_report = statement.cash_report;
+            }
+            if statement.open_positions.is_some() {
+                existing.open_positions = statement.open_positions;
+            }
+        }
+        existing.trades.extend(statement.trades);
+        existing
+            .cash_transactions
+            .extend(statement.cash_transactions);
+        existing
+            .corporate_actions
+            .extend(statement.corporate_actions);
+        existing.transfers.extend(statement.transfers);
+        existing
+            .transaction_taxes
+            .extend(statement.transaction_taxes);
+    }
+    merged
+}
+
+/// The `fd`/`td` windows of one sync, oldest first, each at most `MAX_PERIOD_DAYS`
+/// long. `[None]` (the query's own period) when there is neither a start date nor
+/// an earlier sync to start from.
+fn plan_windows(
+    start_date: Option<NaiveDate>,
+    synced_through: Option<NaiveDate>,
+    today: NaiveDate,
+) -> Vec<Option<FlexPeriod>> {
+    let resume =
+        synced_through.and_then(|day| day.checked_sub_days(Days::new(INCREMENTAL_OVERLAP_DAYS)));
+    let from = match (start_date, resume) {
+        (Some(start), Some(resume)) => Some(start.max(resume)),
+        (start, resume) => start.or(resume),
+    };
+    let Some(mut from) = from.map(|from| from.min(today)) else {
+        return vec![None];
+    };
+    let mut windows = Vec::new();
+    loop {
+        let to = from
+            .checked_add_days(Days::new(MAX_PERIOD_DAYS - 1))
+            .map_or(today, |end| end.min(today));
+        windows.push(Some(FlexPeriod { from, to }));
+        match to.checked_add_days(Days::new(1)) {
+            Some(next) if to < today => from = next,
+            _ => return windows,
+        }
+    }
+}
+
+fn decimal_text(value: Decimal) -> String {
+    value.normalize().to_string()
+}
+
+/// Compare the statement's Cash Report and Open Positions with Wealthfolio's figures.
+/// Cash is compared to the cent, quantities to 1e-6.
+fn reconcile(
+    ibkr_account_id: &str,
+    cash_report: Option<&[FlexRecord]>,
+    open_positions: Option<&[FlexRecord]>,
+    book: Option<&AccountBook>,
+) -> IbkrReconciliation {
+    let mut reconciliation = IbkrReconciliation {
+        ibkr_account_id: ibkr_account_id.to_string(),
+        status: IbkrReconciliationStatus::Unverified,
+        cash: Vec::new(),
+        positions: Vec::new(),
+    };
+    let Some(book) = book else {
+        return reconciliation;
+    };
+    let mut differs = false;
+
+    if let Some(rows) = cash_report {
+        // One row per currency; the per-currency total (`Currency`) wins over
+        // any other level IBKR may add. `BASE_SUMMARY` is not a currency.
+        let mut ibkr: BTreeMap<String, (bool, Decimal)> = BTreeMap::new();
+        for row in rows {
+            let (Some(currency), Some(ending)) = (row.get("currency"), decimal(row, "endingCash"))
+            else {
+                continue;
+            };
+            if currency.len() != 3 || !currency.chars().all(|c| c.is_ascii_alphabetic()) {
+                continue;
+            }
+            let is_total = row
+                .get("levelOfDetail")
+                .is_none_or(|level| level.eq_ignore_ascii_case("Currency"));
+            let entry = ibkr
+                .entry(currency.to_ascii_uppercase())
+                .or_insert((is_total, ending));
+            if is_total && !entry.0 {
+                *entry = (true, ending);
+            }
+        }
+        let currencies: BTreeSet<&String> = ibkr.keys().chain(book.cash.keys()).collect();
+        for currency in currencies {
+            let theirs = ibkr
+                .get(currency)
+                .map(|(_, amount)| *amount)
+                .unwrap_or_default()
+                .round_dp(2);
+            let ours = book
+                .cash
+                .get(currency)
+                .copied()
+                .unwrap_or_default()
+                .round_dp(2);
+            if theirs.is_zero() && ours.is_zero() {
+                continue;
+            }
+            let difference = ours - theirs;
+            differs |= !difference.is_zero();
+            reconciliation.cash.push(IbkrCashReconciliation {
+                currency: currency.clone(),
+                ibkr: decimal_text(theirs),
+                wealthfolio: decimal_text(ours),
+                difference: decimal_text(difference),
+            });
+        }
+    }
+
+    if let Some(rows) = open_positions {
+        let mut ibkr: BTreeMap<String, Decimal> = BTreeMap::new();
+        for row in rows {
+            let lot = row
+                .get("levelOfDetail")
+                .is_some_and(|level| level.eq_ignore_ascii_case("LOT"));
+            let cash = row
+                .get("assetCategory")
+                .is_some_and(|category| category.eq_ignore_ascii_case("CASH"));
+            if lot || cash {
+                continue;
+            }
+            if let (Some(symbol), Some(quantity)) = (row.get("symbol"), decimal(row, "position")) {
+                *ibkr.entry(position_key(symbol)).or_default() += quantity;
+            }
+        }
+        let symbols: BTreeSet<&String> = ibkr.keys().chain(book.positions.keys()).collect();
+        for symbol in symbols {
+            let theirs = ibkr.get(symbol).copied().unwrap_or_default().round_dp(6);
+            let ours = book
+                .positions
+                .get(symbol)
+                .copied()
+                .unwrap_or_default()
+                .round_dp(6);
+            if theirs != ours {
+                reconciliation.positions.push(IbkrPositionReconciliation {
+                    symbol: symbol.clone(),
+                    ibkr: decimal_text(theirs),
+                    wealthfolio: decimal_text(ours),
+                    difference: decimal_text(ours - theirs),
+                });
+            }
+        }
+        differs |= !reconciliation.positions.is_empty();
+    }
+
+    reconciliation.status = if cash_report.is_none() || open_positions.is_none() {
+        IbkrReconciliationStatus::Unverified
+    } else if differs {
+        IbkrReconciliationStatus::Mismatched
+    } else {
+        IbkrReconciliationStatus::Matched
+    };
+    reconciliation
 }
 
 /// Pair each statement with its linked account; report statements with no link.
@@ -258,12 +665,14 @@ impl IbkrFlexService {
         settings_service: Arc<dyn SettingsServiceTrait>,
         account_service: Arc<dyn AccountServiceTrait>,
         sync_service: Arc<dyn BrokerSyncServiceTrait>,
+        ledger: Arc<dyn IbkrLedger>,
     ) -> Self {
         Self {
             secret_store,
             settings_service,
             account_service,
             sync_service,
+            ledger,
             endpoint: FlexEndpoint::default(),
             sync_running: AtomicBool::new(false),
         }
@@ -365,6 +774,10 @@ impl IbkrFlexService {
 
         let mut config = self.load_config()?;
         config.query_id = query_id;
+        if config.start_date != update.start_date {
+            // A new start date means a new history to fetch.
+            config.synced_through = None;
+        }
         config.start_date = update.start_date;
         config.account_links = account_links;
         config.auto_sync = update.auto_sync;
@@ -388,17 +801,25 @@ impl IbkrFlexService {
         Ok((token, query_id))
     }
 
-    async fn fetch(&self, config: &StoredConfig) -> Result<Vec<FlexStatement>> {
+    /// Download the statements of `windows` in order, through one rate-limited client.
+    async fn fetch(
+        &self,
+        config: &StoredConfig,
+        windows: &[Option<FlexPeriod>],
+    ) -> Result<Vec<FlexStatement>> {
         let (token, query_id) = self.credentials(config)?;
-        FlexClient::new(self.endpoint.clone())?
-            .fetch_statements(&token, &query_id)
-            .await
+        let client = FlexClient::new(self.endpoint.clone())?;
+        let mut statements = Vec::new();
+        for window in windows {
+            statements.extend(client.fetch_statements(&token, &query_id, *window).await?);
+        }
+        Ok(statements)
     }
 
     /// Download the statement once to check the token and list its accounts. Writes nothing.
     pub async fn test_connection(&self) -> Result<IbkrFlexConnectionTest> {
         let config = self.load_config()?;
-        let statements = self.fetch(&config).await?;
+        let statements = self.fetch(&config, &[None]).await?;
         let mut ibkr_account_ids: Vec<String> = statements
             .iter()
             .map(|statement| statement.account_id.trim().to_ascii_uppercase())
@@ -496,23 +917,41 @@ impl IbkrFlexService {
             return Err(IbkrFlexError::NoLinkedAccount);
         }
 
-        let statements = match self.fetch(&config).await {
-            Ok(statements) => statements,
+        let today = Utc::now().date_naive();
+        let windows = plan_windows(config.start_date, config.synced_through, today);
+        let statements = match self.fetch(&config, &windows).await {
+            Ok(statements) => merge_statements(statements),
             Err(error) => {
-                self.record_last_sync(IbkrFlexSyncResult {
-                    synced_at: Utc::now(),
-                    accounts: Vec::new(),
-                    unlinked_ibkr_account_ids: Vec::new(),
-                    error: Some(error.code()),
-                })
+                self.record_last_sync(
+                    IbkrFlexSyncResult {
+                        synced_at: Utc::now(),
+                        accounts: Vec::new(),
+                        unlinked_ibkr_account_ids: Vec::new(),
+                        error: Some(error.code()),
+                        reconciliation: Vec::new(),
+                    },
+                    None,
+                )
                 .await?;
                 return Err(error);
             }
+        };
+        // The day the downloaded history reaches.
+        let reached = if windows.iter().any(Option::is_some) {
+            Some(today)
+        } else {
+            statements
+                .iter()
+                .filter_map(|statement| statement.to_date.as_deref())
+                .filter_map(parse_flex_datetime)
+                .map(|datetime| datetime.date())
+                .max()
         };
 
         let (batches, unlinked_ibkr_account_ids) =
             plan_batches(&statements, &config.account_links, config.start_date);
         let mut accounts = Vec::with_capacity(batches.len());
+        let mut reconciliation = Vec::with_capacity(batches.len());
         for batch in batches {
             let mut result = batch.result;
             match self
@@ -530,24 +969,84 @@ impl IbkrFlexService {
                     result.error = Some(error.public_error().error_code);
                 }
             }
+            if result.error.is_none() && !batch.cancelled.is_empty() {
+                match self
+                    .ledger
+                    .remove_cancelled_trades(&result.account_id, &batch.cancelled)
+                    .await
+                {
+                    Ok(removed) => {
+                        result.activities_removed = removed.removed;
+                        if removed.kept_user_modified > 0 {
+                            result.skipped.push(IbkrSkippedRecords {
+                                label: "Cancelled trade kept because it was edited".into(),
+                                count: removed.kept_user_modified,
+                            });
+                        }
+                    }
+                    Err(error) => {
+                        log::warn!("IBKR Flex could not remove cancelled trades for one account");
+                        result.error = Some(error.public_error().error_code);
+                    }
+                }
+            }
+
+            let book = if result.error.is_none() {
+                match self.ledger.account_book(&result.account_id).await {
+                    Ok(book) => Some(book),
+                    Err(_) => {
+                        log::warn!("IBKR Flex could not read one account's balances to reconcile");
+                        None
+                    }
+                }
+            } else {
+                None
+            };
+            let checked = reconcile(
+                &result.ibkr_account_id,
+                batch.cash_report.as_deref(),
+                batch.open_positions.as_deref(),
+                book.as_ref(),
+            );
+            if checked.status == IbkrReconciliationStatus::Mismatched {
+                log::info!("IBKR Flex reconciliation found differences for one account");
+            }
+            reconciliation.push(checked);
             accounts.push(result);
         }
 
+        let complete = accounts.iter().all(|account| account.error.is_none());
         let result = IbkrFlexSyncResult {
             synced_at: Utc::now(),
             accounts,
             unlinked_ibkr_account_ids,
             error: None,
+            reconciliation,
         };
-        self.record_last_sync(result.clone()).await?;
+        let synced_through = reached.filter(|_| complete);
+        self.record_last_sync(
+            result.clone(),
+            synced_through.map(|day| (config.start_date, day)),
+        )
+        .await?;
         Ok(result)
     }
 
     /// Store a sync result over the configuration as it is *now*: the download can
-    /// take minutes, and edits saved meanwhile must survive.
-    async fn record_last_sync(&self, result: IbkrFlexSyncResult) -> Result<()> {
+    /// take minutes, and edits saved meanwhile must survive. The synced day is kept
+    /// only if the start date it was fetched from is still the configured one.
+    async fn record_last_sync(
+        &self,
+        result: IbkrFlexSyncResult,
+        synced_through: Option<(Option<NaiveDate>, NaiveDate)>,
+    ) -> Result<()> {
         let mut config = self.load_config()?;
         config.last_sync = Some(result);
+        if let Some((start_date, day)) = synced_through {
+            if config.start_date == start_date {
+                config.synced_through = Some(day);
+            }
+        }
         self.save_config(&config).await
     }
 }
@@ -586,9 +1085,18 @@ mod tests {
                 FlexRecord::from_pairs([
                     ("assetCategory", "CASH"),
                     ("symbol", "EUR.USD"),
+                    ("currency", "USD"),
                     ("dateTime", "20260116;100000"),
                     ("quantity", "100"),
+                    ("tradePrice", "1.1"),
                     ("transactionID", "3"),
+                ]),
+                FlexRecord::from_pairs([
+                    ("assetCategory", "FUT"),
+                    ("symbol", "ESH6"),
+                    ("dateTime", "20260117;100000"),
+                    ("quantity", "1"),
+                    ("transactionID", "5"),
                 ]),
             ],
             cash_transactions: vec![FlexRecord::from_pairs([
@@ -599,7 +1107,6 @@ mod tests {
                 ("dateTime", "20260210"),
                 ("transactionID", "4"),
             ])],
-            unsupported_records: [("CorporateActions".to_string(), 2)].into_iter().collect(),
             ..Default::default()
         }
     }
@@ -623,26 +1130,23 @@ mod tests {
             .iter()
             .filter_map(|activity| activity.id.as_deref())
             .collect();
-        assert_eq!(ids, vec!["ibkr-U1-2", "ibkr-U1-4"]);
+        assert_eq!(
+            ids,
+            vec!["ibkr-U1-2", "ibkr-U1-3-out", "ibkr-U1-3-in", "ibkr-U1-4"]
+        );
         assert_eq!(
             batch.result.skipped,
-            vec![
-                IbkrSkippedRecords {
-                    label: "CorporateActions".into(),
-                    count: 2
-                },
-                IbkrSkippedRecords {
-                    label: "Trade (CASH)".into(),
-                    count: 1
-                },
-            ]
+            vec![IbkrSkippedRecords {
+                label: "Trade (FUT)".into(),
+                count: 1
+            }]
         );
     }
 
     #[test]
     fn without_start_date_everything_is_imported() {
         let (batches, _) = plan_batches(&[statement("U1")], &[link("U1", "a")], None);
-        assert_eq!(batches[0].activities.len(), 3);
+        assert_eq!(batches[0].activities.len(), 5);
         assert_eq!(batches[0].result.before_start_date, 0);
     }
 
@@ -668,6 +1172,221 @@ mod tests {
         assert!(!json.to_lowercase().contains("token"));
     }
 
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate {
+        NaiveDate::from_ymd_opt(y, m, d).unwrap()
+    }
+
+    #[test]
+    fn long_histories_are_split_into_windows_of_at_most_365_days() {
+        let today = day(2026, 12, 4);
+        let windows: Vec<FlexPeriod> = plan_windows(Some(day(2023, 1, 1)), None, today)
+            .into_iter()
+            .map(Option::unwrap)
+            .collect();
+        assert_eq!(windows.len(), 4);
+        assert_eq!(windows[0].from, day(2023, 1, 1));
+        assert_eq!(windows.last().unwrap().to, today);
+        for window in &windows {
+            assert!((window.to - window.from).num_days() < MAX_PERIOD_DAYS as i64);
+        }
+        for pair in windows.windows(2) {
+            assert_eq!(pair[0].to.succ_opt(), Some(pair[1].from));
+        }
+
+        // Incremental: a week before the last synced day, never before the start date.
+        assert_eq!(
+            plan_windows(Some(day(2023, 1, 1)), Some(day(2026, 12, 1)), today),
+            vec![Some(FlexPeriod {
+                from: day(2026, 11, 24),
+                to: today
+            })]
+        );
+        assert_eq!(
+            plan_windows(Some(day(2026, 11, 30)), Some(day(2026, 12, 1)), today)[0]
+                .unwrap()
+                .from,
+            day(2026, 11, 30)
+        );
+        // Nothing to start from: the query's own period.
+        assert_eq!(plan_windows(None, None, today), vec![None]);
+    }
+
+    fn trade(pairs: &[(&'static str, &'static str)]) -> FlexRecord {
+        let base = [
+            ("symbol", "AAPL"),
+            ("currency", "USD"),
+            ("dateTime", "20260115;100000"),
+            ("tradePrice", "200"),
+        ];
+        FlexRecord::from_pairs(base.into_iter().chain(pairs.iter().copied()))
+    }
+
+    #[test]
+    fn a_cancelled_trade_in_the_statement_is_not_imported() {
+        let statement = FlexStatement {
+            account_id: "U1".into(),
+            trades: vec![
+                trade(&[
+                    ("quantity", "5"),
+                    ("buySell", "BUY"),
+                    ("tradeID", "70"),
+                    ("transactionID", "71"),
+                ]),
+                trade(&[
+                    ("quantity", "-5"),
+                    ("buySell", "BUY (Ca.)"),
+                    ("tradeID", "72"),
+                    ("transactionID", "73"),
+                    ("origTradeID", "70"),
+                ]),
+                trade(&[("quantity", "4"), ("buySell", "BUY"), ("tradeID", "74")]),
+            ],
+            ..Default::default()
+        };
+        let batch = map_statement(&statement, &link("U1", "a"), None);
+        let ids: Vec<_> = batch
+            .activities
+            .iter()
+            .filter_map(|activity| activity.id.as_deref())
+            .collect();
+        assert_eq!(ids, vec!["ibkr-U1-74"]);
+        assert_eq!(batch.cancelled.len(), 1);
+        assert_eq!(batch.cancelled[0].trade_id.as_deref(), Some("70"));
+        assert!(batch.cancelled[0]
+            .activity_ids
+            .contains(&"ibkr-U1-71".to_string()));
+        let labels: Vec<_> = batch
+            .result
+            .skipped
+            .iter()
+            .map(|s| (s.label.as_str(), s.count))
+            .collect();
+        assert_eq!(
+            labels,
+            vec![("Cancelled trade", 1), ("Trade cancellation", 1)]
+        );
+    }
+
+    #[test]
+    fn transaction_fees_already_in_a_trade_are_not_counted_twice() {
+        let tax = |trade_id: &'static str, amount: &'static str| {
+            FlexRecord::from_pairs([
+                ("currency", "EUR"),
+                ("date", "20260115"),
+                ("taxDescription", "FTT"),
+                ("taxAmount", amount),
+                ("tradeID", trade_id),
+            ])
+        };
+        let statement = FlexStatement {
+            account_id: "U1".into(),
+            trades: vec![
+                trade(&[("quantity", "1"), ("tradeID", "1"), ("taxes", "-0.6")]),
+                trade(&[("quantity", "1"), ("tradeID", "2"), ("taxes", "0")]),
+            ],
+            transaction_taxes: vec![
+                tax("1", "-0.6"),
+                tax("2", "-0.25"),
+                tax("99", "-1"),
+                FlexRecord::from_pairs([
+                    ("currency", "EUR"),
+                    ("date", "20260116"),
+                    ("taxAmount", "-0.1"),
+                    ("transactionID", "555"),
+                ]),
+            ],
+            ..Default::default()
+        };
+        let batch = map_statement(&statement, &link("U1", "a"), None);
+        let taxes: Vec<_> = batch
+            .activities
+            .iter()
+            .filter(|activity| activity.activity_type.as_deref() == Some("TAX"))
+            .map(|activity| (activity.id.as_deref().unwrap(), activity.amount))
+            .collect();
+        assert_eq!(
+            taxes,
+            vec![("ibkr-U1-2-FTT", Some(0.25)), ("ibkr-U1-555", Some(0.1))]
+        );
+        // The trade with taxes carries them as its fee.
+        assert_eq!(batch.activities[0].fee, Some(0.6));
+        assert_eq!(
+            batch.result.skipped,
+            vec![IbkrSkippedRecords {
+                label: "Transaction tax of a trade outside the statement".into(),
+                count: 1
+            }]
+        );
+    }
+
+    #[test]
+    fn reconciliation_is_unverified_without_its_sections() {
+        let book = AccountBook::default();
+        let cash = vec![FlexRecord::from_pairs([
+            ("currency", "EUR"),
+            ("endingCash", "0"),
+        ])];
+        assert_eq!(
+            reconcile("U1", Some(&cash), None, Some(&book)).status,
+            IbkrReconciliationStatus::Unverified
+        );
+        assert_eq!(
+            reconcile("U1", None, Some(&[]), Some(&book)).status,
+            IbkrReconciliationStatus::Unverified
+        );
+        assert_eq!(
+            reconcile("U1", Some(&cash), Some(&[]), None).status,
+            IbkrReconciliationStatus::Unverified
+        );
+        assert_eq!(
+            reconcile("U1", Some(&cash), Some(&[]), Some(&book)).status,
+            IbkrReconciliationStatus::Matched
+        );
+    }
+
+    #[test]
+    fn reconciliation_compares_cash_to_the_cent_without_float_errors() {
+        // 0.1 + 0.2 in binary floating point is not 0.3; in decimals it is.
+        let book = AccountBook {
+            cash: [(
+                "USD".to_string(),
+                Decimal::new(1, 1) + Decimal::new(2, 1) + Decimal::new(1000, 0),
+            )]
+            .into_iter()
+            .collect(),
+            positions: [("AAPL260116C00200000".to_string(), Decimal::from(-1))]
+                .into_iter()
+                .collect(),
+        };
+        let cash = vec![FlexRecord::from_pairs([
+            ("currency", "USD"),
+            ("levelOfDetail", "Currency"),
+            ("endingCash", "1,000.30"),
+        ])];
+        let positions = vec![FlexRecord::from_pairs([
+            ("assetCategory", "OPT"),
+            ("symbol", "AAPL  260116C00200000"),
+            ("position", "-1"),
+        ])];
+        let reconciliation = reconcile("U1", Some(&cash), Some(&positions), Some(&book));
+        assert_eq!(reconciliation.status, IbkrReconciliationStatus::Matched);
+        assert_eq!(reconciliation.cash[0].difference, "0");
+        assert!(reconciliation.positions.is_empty());
+    }
+
+    #[test]
+    fn older_sync_results_read_without_reconciliation() {
+        let result: IbkrFlexSyncResult = serde_json::from_str(
+            r#"{"syncedAt":"2026-11-28T10:00:00Z","accounts":[{"ibkrAccountId":"U1","accountId":"a","activitiesUpserted":1,"assetsCreated":0,"needsReview":0,"beforeStartDate":0,"skipped":[],"error":null}],"unlinkedIbkrAccountIds":[],"error":null}"#,
+        )
+        .unwrap();
+        assert!(result.reconciliation.is_empty());
+        assert_eq!(result.accounts[0].activities_removed, 0);
+        let json = serde_json::to_value(reconcile("U1", None, None, None)).unwrap();
+        assert_eq!(json["status"], "unverified");
+        assert_eq!(json["ibkrAccountId"], "U1");
+    }
+
     mod syncing {
         use super::super::*;
         use super::link;
@@ -678,6 +1397,7 @@ mod tests {
         use crate::broker_ingest::{
             BrokerSyncState, ImportRun, ImportRunMode, ImportRunStatus, ImportRunSummary,
         };
+        use crate::ibkr_flex::ledger::RemovedTrades;
         use crate::platform::Platform;
         use async_trait::async_trait;
         use std::collections::HashMap;
@@ -945,10 +1665,45 @@ mod tests {
             }
         }
 
+        /// Records the cancellations it is asked to remove; reports `book` as
+        /// Wealthfolio's figures.
+        #[derive(Default)]
+        struct FakeLedger {
+            cancelled: Mutex<Vec<CancelledTrade>>,
+            book: AccountBook,
+        }
+
+        #[async_trait]
+        impl IbkrLedger for FakeLedger {
+            async fn remove_cancelled_trades(
+                &self,
+                _: &str,
+                cancelled: &[CancelledTrade],
+            ) -> CoreResult<RemovedTrades> {
+                self.cancelled.lock().unwrap().extend_from_slice(cancelled);
+                Ok(RemovedTrades {
+                    removed: cancelled.len(),
+                    kept_user_modified: 0,
+                })
+            }
+            async fn account_book(&self, _: &str) -> CoreResult<AccountBook> {
+                Ok(self.book.clone())
+            }
+        }
+
         fn service(
             endpoint: FlexEndpoint,
             settings: Arc<MemorySettings>,
             token: Option<&str>,
+        ) -> IbkrFlexService {
+            service_with(endpoint, settings, token, Arc::new(FakeLedger::default()))
+        }
+
+        fn service_with(
+            endpoint: FlexEndpoint,
+            settings: Arc<MemorySettings>,
+            token: Option<&str>,
+            ledger: Arc<FakeLedger>,
         ) -> IbkrFlexService {
             let secrets = Arc::new(MemorySecrets::default());
             if let Some(token) = token {
@@ -956,8 +1711,138 @@ mod tests {
                     .set_secret(IBKR_FLEX_TOKEN_SECRET_KEY, token)
                     .unwrap();
             }
-            IbkrFlexService::new(secrets, settings, Arc::new(Accounts), Arc::new(Importer))
-                .with_endpoint(endpoint)
+            IbkrFlexService::new(
+                secrets,
+                settings,
+                Arc::new(Accounts),
+                Arc::new(Importer),
+                ledger,
+            )
+            .with_endpoint(endpoint)
+        }
+
+        /// The window of a long history, with a cancellation of a trade imported
+        /// by an earlier sync, and the reconciliation sections.
+        fn history_statement(from: &str, to: &str, last: bool, trade_day: &str) -> String {
+            let body = if last {
+                r#"<Trades>
+  <Trade accountId="U1" currency="USD" assetCategory="STK" symbol="AAPL" transactionID="900" tradeID="800" dateTime="20261201;100000" quantity="-2" tradePrice="210" taxes="0" ibCommission="-1" ibCommissionCurrency="USD" buySell="SELL (Ca.)" origTradeID="700" origTransactionID="600" levelOfDetail="EXECUTION" />
+</Trades>
+<CashReport>
+  <CashReportCurrency accountId="U1" currency="BASE_SUMMARY" levelOfDetail="BaseCurrency" endingCash="9214.37" />
+  <CashReportCurrency accountId="U1" currency="EUR" levelOfDetail="Currency" endingCash="8500.12" />
+  <CashReportCurrency accountId="U1" currency="USD" levelOfDetail="Currency" endingCash="780" />
+</CashReport>
+<OpenPositions>
+  <OpenPosition accountId="U1" assetCategory="STK" symbol="AAPL" position="10" levelOfDetail="SUMMARY" />
+  <OpenPosition accountId="U1" assetCategory="STK" symbol="AAPL" position="10" levelOfDetail="LOT" />
+  <OpenPosition accountId="U1" assetCategory="STK" symbol="VWCE" position="3" levelOfDetail="SUMMARY" />
+</OpenPositions>"#
+                    .to_string()
+            } else {
+                format!(
+                    r#"<Trades>
+  <Trade accountId="U1" currency="USD" assetCategory="STK" symbol="AAPL" transactionID="100" tradeID="50" dateTime="{trade_day};100000" quantity="10" tradePrice="185" ibCommission="-1" ibCommissionCurrency="USD" buySell="BUY" levelOfDetail="EXECUTION" />
+</Trades>"#
+                )
+            };
+            format!(
+                r#"<FlexQueryResponse queryName="wf" type="AF"><FlexStatements count="1"><FlexStatement accountId="U1" fromDate="{from}" toDate="{to}">{body}</FlexStatement></FlexStatements></FlexQueryResponse>"#
+            )
+        }
+
+        #[tokio::test]
+        async fn long_history_is_fetched_in_windows_then_reconciled() {
+            let today = Utc::now().date_naive();
+            let start = today.checked_sub_days(Days::new(500)).unwrap();
+            let trade_day = today
+                .checked_sub_days(Days::new(400))
+                .unwrap()
+                .format("%Y%m%d")
+                .to_string();
+            let settings = Arc::new(MemorySettings::default());
+            settings.put(&StoredConfig {
+                start_date: Some(start),
+                ..configured(false)
+            });
+            let (endpoint, requests) = serve(
+                |base| {
+                    vec![
+                        accepted(base),
+                        history_statement("20240101", "20241230", false, &trade_day),
+                        accepted(base),
+                        history_statement("20241231", "20261204", true, &trade_day),
+                    ]
+                },
+                Box::new(|_| {}),
+            )
+            .await;
+            let ledger = Arc::new(FakeLedger {
+                book: AccountBook {
+                    cash: [
+                        ("EUR".to_string(), Decimal::new(850012, 2)),
+                        ("USD".to_string(), Decimal::new(77999, 2)),
+                    ]
+                    .into_iter()
+                    .collect(),
+                    positions: [("AAPL".to_string(), Decimal::from(10))]
+                        .into_iter()
+                        .collect(),
+                },
+                ..Default::default()
+            });
+            let service = service_with(endpoint, settings.clone(), Some("token"), ledger.clone());
+
+            let result = service.sync().await.unwrap();
+            // Two windows of at most 365 days: two requests and two downloads.
+            assert_eq!(*requests.lock().unwrap(), 4);
+            assert_eq!(result.accounts[0].activities_upserted, 1);
+            assert_eq!(result.accounts[0].activities_removed, 1);
+
+            // The cancelled trade was imported earlier: its IDs and trade ID are sent for removal.
+            let cancelled = ledger.cancelled.lock().unwrap().clone();
+            assert_eq!(cancelled.len(), 1);
+            assert_eq!(cancelled[0].trade_id.as_deref(), Some("700"));
+            assert!(cancelled[0]
+                .activity_ids
+                .contains(&"ibkr-U1-600".to_string()));
+
+            let reconciliation = &result.reconciliation[0];
+            assert_eq!(reconciliation.status, IbkrReconciliationStatus::Mismatched);
+            assert_eq!(
+                reconciliation.cash,
+                vec![
+                    IbkrCashReconciliation {
+                        currency: "EUR".into(),
+                        ibkr: "8500.12".into(),
+                        wealthfolio: "8500.12".into(),
+                        difference: "0".into(),
+                    },
+                    IbkrCashReconciliation {
+                        currency: "USD".into(),
+                        ibkr: "780".into(),
+                        wealthfolio: "779.99".into(),
+                        difference: "-0.01".into(),
+                    },
+                ]
+            );
+            assert_eq!(
+                reconciliation.positions,
+                vec![IbkrPositionReconciliation {
+                    symbol: "VWCE".into(),
+                    ibkr: "3".into(),
+                    wealthfolio: "0".into(),
+                    difference: "-3".into(),
+                }]
+            );
+
+            // The next sync only reads the last days again.
+            let stored = settings.config();
+            assert_eq!(stored.synced_through, Some(today));
+            assert_eq!(
+                plan_windows(stored.start_date, stored.synced_through, today).len(),
+                1
+            );
         }
 
         #[tokio::test]

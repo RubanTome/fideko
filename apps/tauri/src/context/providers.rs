@@ -6,7 +6,7 @@ use log::{error, warn};
 use std::sync::{Arc, RwLock};
 use tokio::sync::mpsc;
 use wealthfolio_ai::{AiProviderService, ChatConfig, ChatService};
-use wealthfolio_connect::ibkr_flex::IbkrFlexService;
+use wealthfolio_connect::ibkr_flex::{IbkrFlexService, PortfolioLedger};
 use wealthfolio_connect::{
     BrokerSyncService, CoreImportRunRepositoryAdapter, ImportRunRepositoryTrait,
 };
@@ -674,11 +674,18 @@ async fn build_context(
         .with_quote_store(market_data_repo.clone()),
     );
 
+    let ibkr_flex_ledger = Arc::new(PortfolioLedger::new(
+        activity_service.clone(),
+        asset_service.clone(),
+        snapshot_service.clone(),
+        portfolio_coordinator.clone(),
+    ));
     let ibkr_flex_service = Arc::new(IbkrFlexService::new(
         secret_store.clone(),
         settings_service.clone(),
         account_service.clone(),
         sync_service.clone(),
+        ibkr_flex_ledger,
     ));
 
     let connect_service = Arc::new(ConnectService::new(

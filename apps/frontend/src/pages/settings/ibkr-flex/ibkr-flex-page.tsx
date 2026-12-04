@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 
-import { useDateFormatting } from "@wealthfolio/ui";
+import { useAmountFormatting, useDateFormatting, useNumberFormatting } from "@wealthfolio/ui";
 import { Alert, AlertDescription, AlertTitle } from "@wealthfolio/ui/components/ui/alert";
 import { Badge } from "@wealthfolio/ui/components/ui/badge";
 import { Button } from "@wealthfolio/ui/components/ui/button";
@@ -29,6 +29,14 @@ import {
 import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
 import { Switch } from "@wealthfolio/ui/components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@wealthfolio/ui/components/ui/table";
 import { toast } from "@wealthfolio/ui/components/ui/use-toast";
 
 import {
@@ -41,6 +49,7 @@ import {
   type IbkrFlexConnectionTest,
   type IbkrFlexStatus,
   type IbkrFlexSyncResult,
+  type IbkrReconciliation,
 } from "@/adapters";
 import { useAccounts } from "@/hooks/use-accounts";
 import { backendErrorText } from "@/lib/backend-error";
@@ -93,6 +102,129 @@ function SetupGuide() {
   );
 }
 
+function ReconciliationDetails({
+  reconciliation,
+}: {
+  reconciliation: IbkrReconciliation | undefined;
+}) {
+  const { t } = useTranslation();
+  const { formatDecimalAmount, currencyFractionDigits } = useAmountFormatting();
+  const { formatDecimal } = useNumberFormatting();
+  if (!reconciliation) return null;
+  const { status, cash, positions } = reconciliation;
+
+  // Values are exact decimal strings; Intl formats them without going through a float.
+  const formatCash = (value: string, currency: string) => {
+    const digits = currencyFractionDigits(currency);
+    return formatDecimalAmount(value, currency, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: Math.max(digits, 2),
+    });
+  };
+  const formatUnits = (value: string) => formatDecimal(value, { maximumFractionDigits: 6 });
+  const differs = (difference: string) => Number(difference) !== 0;
+
+  return (
+    <div className="space-y-2">
+      {status === "matched" && (
+        <p className="text-success flex items-center gap-1.5">
+          <Icons.CheckCircle className="size-4 shrink-0" />
+          {t("settings:ibkr_flex.reconciliation.matched")}
+        </p>
+      )}
+      {status === "mismatched" && (
+        <p className="text-destructive flex items-center gap-1.5">
+          <Icons.AlertCircle className="size-4 shrink-0" />
+          {t("settings:ibkr_flex.reconciliation.mismatched")}
+        </p>
+      )}
+      {status === "unverified" && (
+        <div className="text-warning space-y-1">
+          <p className="flex items-center gap-1.5 font-medium">
+            <Icons.AlertTriangle className="size-4 shrink-0" />
+            {t("settings:ibkr_flex.reconciliation.unverified")}
+          </p>
+          <p className="text-muted-foreground">
+            {t("settings:ibkr_flex.reconciliation.unverified_help")}
+          </p>
+        </div>
+      )}
+      {status !== "matched" && cash.length > 0 && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("settings:ibkr_flex.reconciliation.currency")}</TableHead>
+              <TableHead className="text-end">
+                {t("settings:ibkr_flex.reconciliation.ibkr")}
+              </TableHead>
+              <TableHead className="text-end">
+                {t("settings:ibkr_flex.reconciliation.wealthfolio")}
+              </TableHead>
+              <TableHead className="text-end">
+                {t("settings:ibkr_flex.reconciliation.difference")}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {cash.map((row) => (
+              <TableRow key={row.currency}>
+                <TableCell>
+                  <bdi>{row.currency}</bdi>
+                </TableCell>
+                <TableCell className="text-end tabular-nums">
+                  {formatCash(row.ibkr, row.currency)}
+                </TableCell>
+                <TableCell className="text-end tabular-nums">
+                  {formatCash(row.wealthfolio, row.currency)}
+                </TableCell>
+                <TableCell
+                  className={`text-end tabular-nums ${differs(row.difference) ? "text-destructive" : ""}`}
+                >
+                  {formatCash(row.difference, row.currency)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+      {status !== "matched" && positions.length > 0 && (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("settings:ibkr_flex.reconciliation.symbol")}</TableHead>
+              <TableHead className="text-end">
+                {t("settings:ibkr_flex.reconciliation.ibkr")}
+              </TableHead>
+              <TableHead className="text-end">
+                {t("settings:ibkr_flex.reconciliation.wealthfolio")}
+              </TableHead>
+              <TableHead className="text-end">
+                {t("settings:ibkr_flex.reconciliation.difference")}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {positions.map((row) => (
+              <TableRow key={row.symbol}>
+                <TableCell>
+                  <bdi>{row.symbol}</bdi>
+                </TableCell>
+                <TableCell className="text-end tabular-nums">{formatUnits(row.ibkr)}</TableCell>
+                <TableCell className="text-end tabular-nums">
+                  {formatUnits(row.wealthfolio)}
+                </TableCell>
+                <TableCell className="text-destructive text-end tabular-nums">
+                  {formatUnits(row.difference)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </div>
+  );
+}
+
 function LastSyncCard({
   lastSync,
   accountName,
@@ -102,6 +234,9 @@ function LastSyncCard({
 }) {
   const { t } = useTranslation();
   const { formatDateTime } = useDateFormatting();
+  const reconciliations = new Map(
+    lastSync.reconciliation.map((entry) => [entry.ibkrAccountId, entry]),
+  );
 
   return (
     <Card>
@@ -133,6 +268,8 @@ function LastSyncCard({
                   ` · ${t("settings:ibkr_flex.last_sync.needs_review", { count: account.needsReview })}`}
                 {account.beforeStartDate > 0 &&
                   ` · ${t("settings:ibkr_flex.last_sync.before_start", { count: account.beforeStartDate })}`}
+                {account.activitiesRemoved > 0 &&
+                  ` · ${t("settings:ibkr_flex.last_sync.removed", { count: account.activitiesRemoved })}`}
               </p>
             )}
             {account.skipped.length > 0 && (
@@ -145,6 +282,7 @@ function LastSyncCard({
                 ))}
               </div>
             )}
+            <ReconciliationDetails reconciliation={reconciliations.get(account.ibkrAccountId)} />
           </div>
         ))}
         {lastSync.unlinkedIbkrAccountIds.length > 0 && (
@@ -507,7 +645,7 @@ export default function IbkrFlexSettingsPage() {
           ) : (
             <Icons.Refresh className="me-2 size-4" />
           )}
-          {t("settings:ibkr_flex.sync")}
+          {syncMutation.isPending ? t("settings:ibkr_flex.syncing") : t("settings:ibkr_flex.sync")}
         </Button>
         {status.hasToken && (
           <Button
@@ -524,7 +662,11 @@ export default function IbkrFlexSettingsPage() {
         <p className="text-muted-foreground text-xs">{t("settings:ibkr_flex.save_first")}</p>
       )}
       {syncMutation.isPending && (
-        <p className="text-muted-foreground text-sm">{t("settings:ibkr_flex.sync_in_progress")}</p>
+        <Alert role="status">
+          <Icons.Spinner className="size-4 animate-spin" />
+          <AlertTitle>{t("settings:ibkr_flex.syncing")}</AlertTitle>
+          <AlertDescription>{t("settings:ibkr_flex.sync_in_progress")}</AlertDescription>
+        </Alert>
       )}
 
       {status.lastSync && <LastSyncCard lastSync={status.lastSync} accountName={accountName} />}

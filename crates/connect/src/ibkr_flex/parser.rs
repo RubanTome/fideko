@@ -50,15 +50,17 @@ pub struct FlexStatement {
     pub to_date: Option<String>,
     pub trades: Vec<FlexRecord>,
     pub cash_transactions: Vec<FlexRecord>,
-    /// Records of sections this version does not import, counted by section name.
-    pub unsupported_records: HashMap<String, usize>,
+    /// `<CorporateActions>`: splits, mergers, spin-offs, symbol changes.
+    pub corporate_actions: Vec<FlexRecord>,
+    /// `<Transfers>`: securities and cash moved in or out of the account.
+    pub transfers: Vec<FlexRecord>,
+    /// `<TransactionTaxes>` (Transaction Fees in the Activity Statement).
+    pub transaction_taxes: Vec<FlexRecord>,
+    /// `<CashReport>` rows, or `None` when the query does not include the section.
+    pub cash_report: Option<Vec<FlexRecord>>,
+    /// `<OpenPositions>` rows, or `None` when the query does not include the section.
+    pub open_positions: Option<Vec<FlexRecord>>,
 }
-
-/// Sections whose records are reported as not imported rather than silently dropped.
-const UNSUPPORTED_SECTIONS: &[(&str, &str)] = &[
-    ("CorporateActions", "CorporateAction"),
-    ("Transfers", "Transfer"),
-];
 
 /// Answer to a `SendRequest` call, or to a `GetStatement` call that is not ready.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -149,19 +151,22 @@ pub fn parse_statement_document(xml: &str) -> Result<FlexDocument> {
                     .map(FlexRecord::from_node)
                     .collect()
             };
-            let unsupported_records = UNSUPPORTED_SECTIONS
-                .iter()
-                .filter_map(|(section, record)| {
-                    let count = records(section, record).len();
-                    (count > 0).then(|| (section.to_string(), count))
-                })
-                .collect();
+            // Reconciliation needs to tell "section absent" from "section empty".
+            let optional_records = |section: &str, record: &str| -> Option<Vec<FlexRecord>> {
+                node.children()
+                    .any(|child| child.has_tag_name(section))
+                    .then(|| records(section, record))
+            };
             Some(FlexStatement {
                 from_date: node.attribute("fromDate").map(str::to_string),
                 to_date: node.attribute("toDate").map(str::to_string),
                 trades: records("Trades", "Trade"),
                 cash_transactions: records("CashTransactions", "CashTransaction"),
-                unsupported_records,
+                corporate_actions: records("CorporateActions", "CorporateAction"),
+                transfers: records("Transfers", "Transfer"),
+                transaction_taxes: records("TransactionTaxes", "TransactionTax"),
+                cash_report: optional_records("CashReport", "CashReportCurrency"),
+                open_positions: optional_records("OpenPositions", "OpenPosition"),
                 account_id,
             })
         })
@@ -248,8 +253,39 @@ mod tests {
         assert_eq!(first.trades.len(), 2);
         assert_eq!(first.trades[1].get("quantity"), Some("-5"));
         assert_eq!(first.cash_transactions[0].get("type"), Some("Dividends"));
-        assert_eq!(first.unsupported_records.get("CorporateActions"), Some(&1));
+        assert_eq!(first.corporate_actions[0].get("type"), Some("FS"));
+        assert_eq!(first.cash_report, None);
         assert!(statements[1].trades.is_empty());
+    }
+
+    #[test]
+    fn tells_an_empty_reconciliation_section_from_an_absent_one() {
+        let xml = r#"<FlexQueryResponse><FlexStatements count="1">
+    <FlexStatement accountId="U1" fromDate="20260101" toDate="20261127">
+      <CashReport>
+        <CashReportCurrency accountId="U1" currency="BASE_SUMMARY" levelOfDetail="BaseCurrency" endingCash="1000.5" />
+        <CashReportCurrency accountId="U1" currency="EUR" levelOfDetail="Currency" endingCash="1000.5" />
+      </CashReport>
+      <OpenPositions />
+      <TransactionTaxes>
+        <TransactionTax accountId="U1" currency="EUR" taxAmount="-0.12" tradeID="5" />
+      </TransactionTaxes>
+      <Transfers>
+        <Transfer accountId="U1" type="ACATS" direction="IN" symbol="AAPL" quantity="10" />
+      </Transfers>
+    </FlexStatement>
+  </FlexStatements></FlexQueryResponse>"#;
+        let FlexDocument::Statements(statements) = parse_statement_document(xml).unwrap() else {
+            panic!("expected statements");
+        };
+        let statement = &statements[0];
+        assert_eq!(statement.cash_report.as_ref().map(Vec::len), Some(2));
+        assert_eq!(statement.open_positions, Some(Vec::new()));
+        assert_eq!(
+            statement.transaction_taxes[0].get("taxAmount"),
+            Some("-0.12")
+        );
+        assert_eq!(statement.transfers[0].get("direction"), Some("IN"));
     }
 
     #[test]

@@ -49,6 +49,7 @@ const ERROR_KEYS: Record<string, string> = {
   IBKR_QUERY_INVALID: "settings:ibkr_flex.errors.query_invalid",
   IBKR_IP_RESTRICTED: "settings:ibkr_flex.errors.ip_restricted",
   IBKR_REFUSED: "settings:ibkr_flex.errors.refused",
+  IBKR_PERIOD_REFUSED: "settings:ibkr_flex.errors.period_refused",
   IBKR_STILL_GENERATING: "settings:ibkr_flex.errors.still_generating",
   IBKR_UNREACHABLE: "settings:ibkr_flex.errors.unreachable",
   IBKR_BAD_RESPONSE: "settings:ibkr_flex.errors.bad_response",

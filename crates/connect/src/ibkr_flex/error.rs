@@ -46,6 +46,8 @@ pub enum IbkrFlexError {
     UntrustedHost,
     #[error("An IBKR Flex sync is already running")]
     SyncInProgress,
+    #[error("IBKR refused the requested statement period")]
+    PeriodRefused,
     #[error(transparent)]
     Core(#[from] wealthfolio_core::Error),
 }
@@ -76,6 +78,7 @@ impl IbkrFlexError {
             Self::NotXml => "IBKR_NOT_XML",
             Self::UntrustedHost => "IBKR_UNTRUSTED_HOST",
             Self::SyncInProgress => "IBKR_SYNC_IN_PROGRESS",
+            Self::PeriodRefused => "IBKR_PERIOD_REFUSED",
         }
         .to_string()
     }

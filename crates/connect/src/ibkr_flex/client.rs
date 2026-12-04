@@ -9,9 +9,12 @@
 //! ever sent to an `https://*.interactivebrokers.com` host, and request errors are
 //! stripped of their URL before they can reach a log or the UI.
 
-use std::time::Duration;
+use std::collections::VecDeque;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use super::error::{IbkrFlexError, Result};
+use chrono::NaiveDate;
 use reqwest::Url;
 
 use super::parser::{
@@ -41,6 +44,78 @@ const POLL_DELAYS: &[Duration] = &[
     Duration::from_secs(20),
     Duration::from_secs(30),
 ];
+/// IBKR's Flex limits: at least one second between requests, at most ten a minute.
+const MIN_REQUEST_GAP: Duration = Duration::from_secs(1);
+const MAX_REQUESTS_PER_MINUTE: usize = 10;
+const RATE_WINDOW: Duration = Duration::from_secs(60);
+/// Longest period one statement request may cover (`fd`/`td`).
+pub const MAX_PERIOD_DAYS: u64 = 365;
+
+/// An explicit statement period, sent as `fd`/`td` (`yyyyMMdd`) instead of the
+/// period saved in the Flex Query.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FlexPeriod {
+    pub from: NaiveDate,
+    pub to: NaiveDate,
+}
+
+/// Keeps requests within IBKR's limits; shared by every request of one client.
+#[derive(Debug)]
+struct RateLimiter {
+    min_gap: Duration,
+    per_window: usize,
+    window: Duration,
+    sent: Mutex<VecDeque<Instant>>,
+}
+
+impl RateLimiter {
+    fn new(min_gap: Duration, per_window: usize, window: Duration) -> Self {
+        Self {
+            min_gap,
+            per_window,
+            window,
+            sent: Mutex::new(VecDeque::new()),
+        }
+    }
+
+    /// How long to wait at `now` before the next request, given the requests sent.
+    fn delay(&self, sent: &VecDeque<Instant>, now: Instant) -> Duration {
+        let after_last = sent
+            .back()
+            .map(|last| (*last + self.min_gap).saturating_duration_since(now))
+            .unwrap_or_default();
+        let recent: Vec<&Instant> = sent
+            .iter()
+            .filter(|at| now.saturating_duration_since(**at) < self.window)
+            .collect();
+        let for_window = if recent.len() >= self.per_window {
+            let oldest_counted = recent[recent.len() - self.per_window];
+            (*oldest_counted + self.window).saturating_duration_since(now)
+        } else {
+            Duration::ZERO
+        };
+        after_last.max(for_window)
+    }
+
+    async fn acquire(&self) {
+        let delay = {
+            let sent = self.sent.lock().unwrap_or_else(|p| p.into_inner());
+            self.delay(&sent, Instant::now())
+        };
+        if !delay.is_zero() {
+            tokio::time::sleep(delay).await;
+        }
+        let mut sent = self.sent.lock().unwrap_or_else(|p| p.into_inner());
+        let now = Instant::now();
+        sent.push_back(now);
+        while sent
+            .front()
+            .is_some_and(|at| now.saturating_duration_since(*at) >= self.window)
+        {
+            sent.pop_front();
+        }
+    }
+}
 
 /// Where the Flex service lives; tests point it at a local server.
 #[derive(Debug, Clone)]
@@ -85,6 +160,7 @@ pub struct FlexClient {
     http: reqwest::Client,
     endpoint: FlexEndpoint,
     poll_delays: Vec<Duration>,
+    limiter: RateLimiter,
 }
 
 /// reqwest errors name the request URL, and therefore the token: only the kind is kept.
@@ -109,11 +185,28 @@ fn refusal_error(code: Option<&str>) -> IbkrFlexError {
     }
 }
 
+/// A refusal of a request that named a period: unless IBKR blamed the token, the
+/// query or the address, the period is what it refused.
+fn period_refusal_error(code: Option<&str>) -> IbkrFlexError {
+    match refusal_error(code) {
+        IbkrFlexError::Refused(_) | IbkrFlexError::BadResponse => IbkrFlexError::PeriodRefused,
+        other => other,
+    }
+}
+
 impl FlexClient {
     pub fn new(endpoint: FlexEndpoint) -> Result<Self> {
-        Self::with_endpoint(endpoint, POLL_DELAYS.to_vec())
+        // The local test server has no limits to respect.
+        let rate_limited = !endpoint.allow_insecure_local;
+        let mut client = Self::with_endpoint(endpoint, POLL_DELAYS.to_vec())?;
+        if rate_limited {
+            client.limiter =
+                RateLimiter::new(MIN_REQUEST_GAP, MAX_REQUESTS_PER_MINUTE, RATE_WINDOW);
+        }
+        Ok(client)
     }
 
+    /// Without rate limiting: tests poll a local server.
     fn with_endpoint(endpoint: FlexEndpoint, poll_delays: Vec<Duration>) -> Result<Self> {
         let http = wealthfolio_http::client_builder()
             .timeout(REQUEST_TIMEOUT)
@@ -126,17 +219,34 @@ impl FlexClient {
             http,
             endpoint,
             poll_delays,
+            limiter: RateLimiter::new(Duration::ZERO, usize::MAX, RATE_WINDOW),
         })
     }
 
-    async fn get(&self, url: &Url, token: &str, query: &str) -> Result<String> {
+    async fn get(
+        &self,
+        url: &Url,
+        token: &str,
+        query: &str,
+        period: Option<FlexPeriod>,
+    ) -> Result<String> {
         if !self.endpoint.is_trusted(url) {
             return Err(IbkrFlexError::UntrustedHost);
         }
+        let mut params = vec![
+            ("t", token.to_string()),
+            ("q", query.to_string()),
+            ("v", FLEX_API_VERSION.to_string()),
+        ];
+        if let Some(period) = period {
+            params.push(("fd", period.from.format("%Y%m%d").to_string()));
+            params.push(("td", period.to.format("%Y%m%d").to_string()));
+        }
+        self.limiter.acquire().await;
         let response = self
             .http
             .get(url.clone())
-            .query(&[("t", token), ("q", query), ("v", FLEX_API_VERSION)])
+            .query(&params)
             .send()
             .await
             .map_err(request_error)?;
@@ -146,20 +256,25 @@ impl FlexClient {
         response.text().await.map_err(request_error)
     }
 
-    /// Generate and download the Flex statement of `query_id`.
+    /// Generate and download the Flex statement of `query_id`, over `period` when
+    /// given (at most [`MAX_PERIOD_DAYS`]) or the query's own period otherwise.
     pub async fn fetch_statements(
         &self,
         token: &str,
         query_id: &str,
+        period: Option<FlexPeriod>,
     ) -> Result<Vec<FlexStatement>> {
         let accepted = self
-            .get(&self.endpoint.send_request_url, token, query_id)
+            .get(&self.endpoint.send_request_url, token, query_id, period)
             .await?;
         let (reference_code, statement_url) = match parse_service_response(&accepted)? {
             FlexServiceResponse::Accepted {
                 reference_code,
                 url,
             } => (reference_code, url),
+            FlexServiceResponse::Failed { code, .. } if period.is_some() => {
+                return Err(period_refusal_error(code.as_deref()))
+            }
             FlexServiceResponse::Failed { code, .. } => return Err(refusal_error(code.as_deref())),
         };
         let statement_url = match statement_url {
@@ -173,7 +288,9 @@ impl FlexClient {
 
         let mut delays = self.poll_delays.iter();
         loop {
-            let body = self.get(&statement_url, token, &reference_code).await?;
+            let body = self
+                .get(&statement_url, token, &reference_code, None)
+                .await?;
             match parse_statement_document(&body)? {
                 FlexDocument::Statements(statements) => return Ok(statements),
                 FlexDocument::Service(FlexServiceResponse::Failed { code, .. })
@@ -258,7 +375,7 @@ Connection: close
         let (base, requests) =
             serve(|base| vec![accepted(base), IN_PROGRESS.into(), STATEMENT.into()]).await;
         let statements = client(&base, 3)
-            .fetch_statements("secret-token", "42")
+            .fetch_statements("secret-token", "42", None)
             .await
             .unwrap();
         assert_eq!(statements.len(), 1);
@@ -275,7 +392,7 @@ Connection: close
         let (base, requests) =
             serve(|base| vec![accepted(base), IN_PROGRESS.into(), IN_PROGRESS.into()]).await;
         let error = client(&base, 1)
-            .fetch_statements("secret-token", "42")
+            .fetch_statements("secret-token", "42", None)
             .await
             .unwrap_err();
         assert!(matches!(error, IbkrFlexError::StillGenerating));
@@ -289,7 +406,7 @@ Connection: close
         })
         .await;
         let error = client(&base, 0)
-            .fetch_statements("secret-token", "42")
+            .fetch_statements("secret-token", "42", None)
             .await
             .unwrap_err();
         assert!(matches!(error, IbkrFlexError::TokenExpired));
@@ -301,7 +418,7 @@ Connection: close
         let base = format!("http://{}", listener.local_addr().unwrap());
         drop(listener);
         let error = client(&base, 0)
-            .fetch_statements("secret-token", "42")
+            .fetch_statements("secret-token", "42", None)
             .await
             .unwrap_err();
         assert!(matches!(error, IbkrFlexError::Unreachable));
@@ -315,11 +432,72 @@ Connection: close
         })
         .await;
         let error = client(&base, 0)
-            .fetch_statements("secret-token", "42")
+            .fetch_statements("secret-token", "42", None)
             .await
             .unwrap_err();
         assert!(matches!(error, IbkrFlexError::UntrustedHost));
         assert_eq!(requests.lock().unwrap().len(), 1);
+    }
+
+    fn period() -> FlexPeriod {
+        FlexPeriod {
+            from: NaiveDate::from_ymd_opt(2024, 1, 1).unwrap(),
+            to: NaiveDate::from_ymd_opt(2024, 12, 30).unwrap(),
+        }
+    }
+
+    #[tokio::test]
+    async fn sends_the_period_as_fd_and_td() {
+        let (base, requests) = serve(|base| vec![accepted(base), STATEMENT.into()]).await;
+        client(&base, 0)
+            .fetch_statements("secret-token", "42", Some(period()))
+            .await
+            .unwrap();
+        let requests = requests.lock().unwrap().clone();
+        assert!(requests[0]
+            .starts_with("GET /SendRequest?t=secret-token&q=42&v=3&fd=20240101&td=20241230 "));
+        // The download itself names no period.
+        assert!(requests[1].starts_with("GET /GetStatement?t=secret-token&q=REF1&v=3 "));
+    }
+
+    #[tokio::test]
+    async fn a_refused_period_is_reported_as_such() {
+        let (base, _) = serve(|_| {
+            vec!["<FlexStatementResponse><Status>Fail</Status><ErrorCode>1003</ErrorCode><ErrorMessage>Statement is not available.</ErrorMessage></FlexStatementResponse>".into()]
+        })
+        .await;
+        let error = client(&base, 0)
+            .fetch_statements("secret-token", "42", Some(period()))
+            .await
+            .unwrap_err();
+        assert!(matches!(error, IbkrFlexError::PeriodRefused));
+        assert_eq!(error.code(), "IBKR_PERIOD_REFUSED");
+    }
+
+    #[test]
+    fn rate_limiter_keeps_a_gap_and_ten_requests_a_minute() {
+        let limiter = RateLimiter::new(MIN_REQUEST_GAP, MAX_REQUESTS_PER_MINUTE, RATE_WINDOW);
+        let start = Instant::now();
+        let mut sent = VecDeque::new();
+        assert_eq!(limiter.delay(&sent, start), Duration::ZERO);
+
+        sent.push_back(start);
+        assert_eq!(
+            limiter.delay(&sent, start + Duration::from_millis(300)),
+            Duration::from_millis(700)
+        );
+
+        // Ten requests two seconds apart: the eleventh waits for the first to age out.
+        sent.clear();
+        for i in 0..10 {
+            sent.push_back(start + Duration::from_secs(2 * i));
+        }
+        let now = start + Duration::from_secs(20);
+        assert_eq!(limiter.delay(&sent, now), Duration::from_secs(40));
+        assert_eq!(
+            limiter.delay(&sent, start + Duration::from_secs(60)),
+            Duration::ZERO
+        );
     }
 
     #[test]

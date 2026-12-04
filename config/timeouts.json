@@ -29,14 +29,16 @@
         "device_sync_generate_snapshot_now",
         "complete_pairing_with_transfer",
         "export_database_backup",
-        "install_app_update"
+        "install_app_update",
+        "sync_ibkr_flex"
       ],
       "paths": [
         "/cloud-backups/capture",
         "/cloud-backups/*/package",
         "/utilities/database/backups/*/export",
         "/connect/device/generate-snapshot",
-        "/sync/pairing/complete-with-transfer"
+        "/sync/pairing/complete-with-transfer",
+        "/ibkr-flex/sync"
       ]
     },
     {
@@ -197,12 +199,10 @@
         "device_sync_trigger_cycle",
         "migrate_legacy_classifications",
         "reset_team_sync",
-        "test_ibkr_flex_connection",
-        "sync_ibkr_flex"
+        "test_ibkr_flex_connection"
       ],
       "paths": [
         "/ibkr-flex/test",
-        "/ibkr-flex/sync",
         "/holdings",
         "/holdings/*",
         "/valuations",
