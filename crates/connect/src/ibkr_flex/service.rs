@@ -370,29 +370,36 @@ fn map_statement(
         }
     }
 
-    // Transaction Fees: a trade's `taxes` already counts them.
-    let trade_ids: HashSet<&str> = statement
-        .trades
-        .iter()
-        .filter_map(|record| record.get("tradeID"))
-        .collect();
-    let taxed_trade_ids: HashSet<&str> = statement
-        .trades
-        .iter()
-        .filter(|record| decimal(record, "taxes").is_some_and(|taxes| !taxes.is_zero()))
-        .filter_map(|record| record.get("tradeID"))
-        .collect();
+    // Transaction Fees: a trade's `taxes` already counts them. A tax names its
+    // trade by ID, but some (the French daily tax) carry an ID no trade has: those
+    // are matched by instrument and day. Only a matching trade with `taxes` set
+    // makes the row a double count; overlapping windows keep a tax's trade in the
+    // same statement.
     for record in &statement.transaction_taxes {
-        match tax_trade_id(record) {
-            Some(trade_id) if taxed_trade_ids.contains(trade_id) => continue,
-            // Its trade may have counted it in an earlier statement: never count twice.
-            Some(trade_id) if !trade_ids.contains(trade_id) => {
-                *skipped
-                    .entry("Transaction tax of a trade outside the statement".into())
-                    .or_default() += 1;
-                continue;
-            }
-            _ => {}
+        let trade_id = tax_trade_id(record);
+        let by_id = trade_id.and_then(|id| {
+            statement.trades.iter().find(|trade| {
+                trade.get("tradeID") == Some(id) || trade.get("transactionID") == Some(id)
+            })
+        });
+        let instrument = |trade: &FlexRecord| match (record.get("conid"), trade.get("conid")) {
+            (Some(tax), Some(trade)) => tax == trade,
+            _ => record.get("symbol").is_some() && record.get("symbol") == trade.get("symbol"),
+        };
+        let day = record_date(record);
+        let already_taxed =
+            |trade: &&FlexRecord| decimal(trade, "taxes").is_some_and(|taxes| !taxes.is_zero());
+        let counted = match by_id {
+            Some(trade) => already_taxed(&trade),
+            None => statement.trades.iter().any(|trade| {
+                instrument(trade)
+                    && day.is_some()
+                    && record_date(trade) == day
+                    && already_taxed(&trade)
+            }),
+        };
+        if counted {
+            continue;
         }
         if in_range(record) {
             push(
@@ -1294,7 +1301,17 @@ mod tests {
             transaction_taxes: vec![
                 tax("1", "-0.6"),
                 tax("2", "-0.25"),
+                // No trade has this ID: a tax of its own.
                 tax("99", "-1"),
+                // Unknown ID, but same instrument and day as the taxed trade 1.
+                FlexRecord::from_pairs([
+                    ("currency", "EUR"),
+                    ("symbol", "AAPL"),
+                    ("date", "20260115"),
+                    ("taxDescription", "FTT"),
+                    ("taxAmount", "-0.6"),
+                    ("tradeId", "0"),
+                ]),
                 FlexRecord::from_pairs([
                     ("currency", "EUR"),
                     ("date", "20260116"),
@@ -1313,17 +1330,15 @@ mod tests {
             .collect();
         assert_eq!(
             taxes,
-            vec![("ibkr-U1-2-FTT", Some(0.25)), ("ibkr-U1-555", Some(0.1))]
+            vec![
+                ("ibkr-U1-2-FTT", Some(0.25)),
+                ("ibkr-U1-99-FTT", Some(1.0)),
+                ("ibkr-U1-555", Some(0.1))
+            ]
         );
         // The trade with taxes carries them as its fee.
         assert_eq!(batch.activities[0].fee, Some(0.6));
-        assert_eq!(
-            batch.result.skipped,
-            vec![IbkrSkippedRecords {
-                label: "Transaction tax of a trade outside the statement".into(),
-                count: 1
-            }]
-        );
+        assert!(batch.result.skipped.is_empty());
     }
 
     #[test]
