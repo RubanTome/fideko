@@ -273,7 +273,16 @@ impl FlexClient {
                 url,
             } => (reference_code, url),
             FlexServiceResponse::Failed { code, .. } if period.is_some() => {
-                return Err(period_refusal_error(code.as_deref()))
+                // Dates and IBKR's numeric code only: no token, account or amount.
+                if let Some(period) = period {
+                    log::warn!(
+                        "IBKR Flex refused period {}..{} (code {:?})",
+                        period.from.format("%Y%m%d"),
+                        period.to.format("%Y%m%d"),
+                        code.as_deref().filter(|code| code.len() <= 8)
+                    );
+                }
+                return Err(period_refusal_error(code.as_deref()));
             }
             FlexServiceResponse::Failed { code, .. } => return Err(refusal_error(code.as_deref())),
         };

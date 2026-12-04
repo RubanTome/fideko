@@ -17,10 +17,10 @@ use crate::broker::{
     AccountUniversalActivitySymbolType, FlowMetadata, MappingMetadata,
 };
 use wealthfolio_core::activities::{
-    ACTIVITY_SUBTYPE_CONVERSION_IN, ACTIVITY_SUBTYPE_CONVERSION_OUT, ACTIVITY_TYPE_ADJUSTMENT,
-    ACTIVITY_TYPE_BUY, ACTIVITY_TYPE_CREDIT, ACTIVITY_TYPE_DEPOSIT, ACTIVITY_TYPE_DIVIDEND,
-    ACTIVITY_TYPE_FEE, ACTIVITY_TYPE_INTEREST, ACTIVITY_TYPE_SELL, ACTIVITY_TYPE_SPLIT,
-    ACTIVITY_TYPE_TAX, ACTIVITY_TYPE_TRANSFER_IN, ACTIVITY_TYPE_TRANSFER_OUT,
+    ACTIVITY_SUBTYPE_CONVERSION_IN, ACTIVITY_SUBTYPE_CONVERSION_OUT, ACTIVITY_SUBTYPE_REFUND,
+    ACTIVITY_TYPE_ADJUSTMENT, ACTIVITY_TYPE_BUY, ACTIVITY_TYPE_CREDIT, ACTIVITY_TYPE_DEPOSIT,
+    ACTIVITY_TYPE_DIVIDEND, ACTIVITY_TYPE_FEE, ACTIVITY_TYPE_INTEREST, ACTIVITY_TYPE_SELL,
+    ACTIVITY_TYPE_SPLIT, ACTIVITY_TYPE_TAX, ACTIVITY_TYPE_TRANSFER_IN, ACTIVITY_TYPE_TRANSFER_OUT,
     ACTIVITY_TYPE_WITHDRAWAL,
 };
 
@@ -530,6 +530,22 @@ pub fn map_cash_transaction(record: &FlexRecord, account_id: &str) -> MappedReco
         _ => return skipped(raw_type),
     };
 
+    // A sign opposite to the usual direction is a reversal or refund. Importing it
+    // with the usual type would move cash the wrong way: a refunded fee becomes a
+    // credit, a reversed dividend or interest a fee. Both are left for review.
+    let reversed = match activity_type {
+        ACTIVITY_TYPE_DIVIDEND | ACTIVITY_TYPE_INTEREST => amount < 0.0,
+        ACTIVITY_TYPE_TAX | ACTIVITY_TYPE_FEE => amount > 0.0,
+        _ => false,
+    };
+    let (activity_type, subtype) = match activity_type {
+        ACTIVITY_TYPE_TAX | ACTIVITY_TYPE_FEE if reversed => {
+            (ACTIVITY_TYPE_CREDIT, Some(ACTIVITY_SUBTYPE_REFUND))
+        }
+        ACTIVITY_TYPE_DIVIDEND | ACTIVITY_TYPE_INTEREST if reversed => (ACTIVITY_TYPE_FEE, None),
+        other => (other, None),
+    };
+
     let source_id = ["transactionID"].iter().find_map(|field| record.get(field));
     let (Some(id), Some(date)) = (
         record_identity(record, account_id, &["transactionID"]),
@@ -548,16 +564,11 @@ pub fn map_cash_transaction(record: &FlexRecord, account_id: &str) -> MappedReco
         date,
     );
     activity.amount = Some(amount.abs());
+    activity.subtype = subtype.map(str::to_string);
     if with_symbol {
         activity.symbol = security_symbol(record);
     }
 
-    // A sign opposite to the usual direction is a reversal or refund: import it, but ask for review.
-    let reversed = match activity_type {
-        ACTIVITY_TYPE_DIVIDEND | ACTIVITY_TYPE_INTEREST => amount < 0.0,
-        ACTIVITY_TYPE_TAX | ACTIVITY_TYPE_FEE => amount > 0.0,
-        _ => false,
-    };
     if reversed || (with_symbol && activity.symbol.is_none()) {
         activity.needs_review = true;
     }
@@ -584,7 +595,7 @@ pub fn map_transaction_tax(record: &FlexRecord, account_id: &str) -> MappedRecor
     };
     // Without its own transaction ID, a tax is identified by its trade and kind.
     let source_id = record.get("transactionID").map(str::to_string).or_else(|| {
-        let trade_id = record.get("tradeID")?;
+        let trade_id = tax_trade_id(record)?;
         let kind: String = record
             .get("taxDescription")
             .or(record.get("code"))
@@ -615,6 +626,12 @@ pub fn map_transaction_tax(record: &FlexRecord, account_id: &str) -> MappedRecor
     activity.amount = float(amount.abs());
     activity.needs_review = amount > Decimal::ZERO;
     MappedRecord::Activity(Box::new(activity))
+}
+
+/// The trade a `<TransactionTax>` belongs to: IBKR spells it `tradeId` in this
+/// section, unlike `tradeID` in `<Trade>`.
+pub fn tax_trade_id(record: &FlexRecord) -> Option<&str> {
+    record.get("tradeId").or_else(|| record.get("tradeID"))
 }
 
 /// Map one `<Transfer>` record (ACATS, ATON, FOP, internal…): securities or cash
@@ -1028,7 +1045,8 @@ mod tests {
             ("date", "20260210"),
             ("taxDescription", "French Daily Trade Charge Tax"),
             ("taxAmount", "-2.41"),
-            ("tradeID", "66"),
+            // IBKR spells it `tradeId` in this section.
+            ("tradeId", "66"),
         ]);
         let mapped = activity(map_transaction_tax(&tax, "U1"));
         assert_eq!(mapped.activity_type.as_deref(), Some(ACTIVITY_TYPE_TAX));
@@ -1396,10 +1414,31 @@ mod tests {
         );
 
         let fee_refund = activity(map_cash_transaction(&record("Other Fees", "3"), "U1"));
-        assert_eq!(fee_refund.activity_type.as_deref(), Some(ACTIVITY_TYPE_FEE));
+        // A refunded fee brings cash back: a credit, not a second fee.
+        assert_eq!(
+            fee_refund.activity_type.as_deref(),
+            Some(ACTIVITY_TYPE_CREDIT)
+        );
+        assert_eq!(fee_refund.subtype.as_deref(), Some(ACTIVITY_SUBTYPE_REFUND));
+        assert_eq!(fee_refund.amount, Some(3.0));
         assert!(fee_refund.needs_review);
 
+        let tax_refund = activity(map_cash_transaction(
+            &record("Withholding Tax", "0.5"),
+            "U1",
+        ));
+        assert_eq!(
+            tax_refund.activity_type.as_deref(),
+            Some(ACTIVITY_TYPE_CREDIT)
+        );
+
+        // A reversed dividend takes cash away: a fee, not a second dividend.
         let dividend_reversal = activity(map_cash_transaction(&record("Dividends", "-4"), "U1"));
+        assert_eq!(
+            dividend_reversal.activity_type.as_deref(),
+            Some(ACTIVITY_TYPE_FEE)
+        );
+        assert_eq!(dividend_reversal.amount, Some(4.0));
         assert!(dividend_reversal.needs_review);
     }
 

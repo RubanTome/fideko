@@ -34,7 +34,8 @@ use super::error::{IbkrFlexError, Result};
 use super::ledger::{position_key, AccountBook, CancelledTrade, IbkrLedger};
 use super::mapping::{
     decimal, is_trade_cancellation, map_cash_transaction, map_corporate_action, map_trade,
-    map_transaction_tax, map_transfer, parse_flex_datetime, record_date, MappedRecord,
+    map_transaction_tax, map_transfer, parse_flex_datetime, record_date, tax_trade_id,
+    MappedRecord,
 };
 use super::parser::{FlexRecord, FlexStatement};
 use crate::broker::{AccountUniversalActivity, BrokerSyncServiceTrait};
@@ -382,7 +383,7 @@ fn map_statement(
         .filter_map(|record| record.get("tradeID"))
         .collect();
     for record in &statement.transaction_taxes {
-        match record.get("tradeID") {
+        match tax_trade_id(record) {
             Some(trade_id) if taxed_trade_ids.contains(trade_id) => continue,
             // Its trade may have counted it in an earlier statement: never count twice.
             Some(trade_id) if !trade_ids.contains(trade_id) => {
@@ -485,6 +486,11 @@ fn merge_statements(statements: Vec<FlexStatement>) -> Vec<FlexStatement> {
             .extend(statement.transaction_taxes);
     }
     merged
+}
+
+/// The last day a Flex statement can cover: the day before `today`.
+fn last_statement_day(today: NaiveDate) -> NaiveDate {
+    today.pred_opt().unwrap_or(today)
 }
 
 /// The `fd`/`td` windows of one sync, oldest first, each at most `MAX_PERIOD_DAYS`
@@ -917,7 +923,8 @@ impl IbkrFlexService {
             return Err(IbkrFlexError::NoLinkedAccount);
         }
 
-        let today = Utc::now().date_naive();
+        // IBKR builds Flex statements after the close: today is not available yet.
+        let today = last_statement_day(Utc::now().date_naive());
         let windows = plan_windows(config.start_date, config.synced_through, today);
         let statements = match self.fetch(&config, &windows).await {
             Ok(statements) => merge_statements(statements),
@@ -1838,6 +1845,7 @@ mod tests {
 
             // The next sync only reads the last days again.
             let stored = settings.config();
+            let today = last_statement_day(today);
             assert_eq!(stored.synced_through, Some(today));
             assert_eq!(
                 plan_windows(stored.start_date, stored.synced_through, today).len(),
