@@ -163,8 +163,23 @@ pub struct FlexClient {
     limiter: RateLimiter,
 }
 
-/// reqwest errors name the request URL, and therefore the token: only the kind is kept.
-fn request_error(_error: reqwest::Error) -> IbkrFlexError {
+/// reqwest errors name the request URL, and therefore the token: the URL is
+/// stripped before the cause is logged, and only the kind is returned.
+fn request_error(error: reqwest::Error) -> IbkrFlexError {
+    let error = error.without_url();
+    let mut cause = error.to_string();
+    let mut source = std::error::Error::source(&error);
+    while let Some(inner) = source {
+        cause.push_str(": ");
+        cause.push_str(&inner.to_string());
+        source = inner.source();
+    }
+    log::warn!(
+        "IBKR Flex request failed (timeout: {}, connect: {}, body: {}): {cause}",
+        error.is_timeout(),
+        error.is_connect(),
+        error.is_body() || error.is_decode()
+    );
     IbkrFlexError::Unreachable
 }
 
@@ -251,6 +266,7 @@ impl FlexClient {
             .await
             .map_err(request_error)?;
         if !response.status().is_success() {
+            log::warn!("IBKR Flex answered HTTP {}", response.status().as_u16());
             return Err(IbkrFlexError::BadResponse);
         }
         response.text().await.map_err(request_error)
