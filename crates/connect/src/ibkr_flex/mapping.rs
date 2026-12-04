@@ -352,6 +352,18 @@ pub fn map_trade(record: &FlexRecord, account_id: &str) -> Vec<MappedRecord> {
         activity.needs_review |= charges < Decimal::ZERO;
         activity.fee = float(charges.abs());
     }
+    // The cash that moved, from IBKR's own `proceeds`: fractional shares settle
+    // below the cent, so units × the rounded `tradePrice`, rounded to cents,
+    // drifts from the account by fractions of a cent per trade.
+    if let Some(proceeds) = nonzero_decimal(record, "proceeds") {
+        let charges = charges.unwrap_or_default();
+        let total = if activity_type == ACTIVITY_TYPE_BUY {
+            proceeds.abs() + charges
+        } else {
+            proceeds.abs() - charges
+        };
+        activity.amount = float(total);
+    }
 
     let mut mapped = Vec::with_capacity(2);
     if let (false, Some(commission)) = (
@@ -1258,6 +1270,40 @@ mod tests {
             Some("XETR")
         );
         assert_eq!(symbol.currency.and_then(|c| c.code).as_deref(), Some("EUR"));
+    }
+
+    #[test]
+    fn fractional_trade_cash_comes_from_ibkr_proceeds_not_rounded_price() {
+        // 0.6103 × 77.04 = 47.017512, which a cent-rounded total would make 47.02.
+        let buy = FlexRecord::from_pairs([
+            ("symbol", "CIBR"),
+            ("currency", "USD"),
+            ("dateTime", "20251010;153000"),
+            ("quantity", "0.6103"),
+            ("tradePrice", "77.04"),
+            ("proceeds", "-47.017512"),
+            ("ibCommission", "-0.470188547"),
+            ("ibCommissionCurrency", "USD"),
+            ("buySell", "BUY"),
+            ("transactionID", "1"),
+        ]);
+        let mapped = activity(one(map_trade(&buy, "U1")));
+        assert_eq!(mapped.amount, Some(47.487700547));
+        assert_eq!(mapped.fee, Some(0.470188547));
+
+        let sell = FlexRecord::from_pairs([
+            ("symbol", "CIBR"),
+            ("currency", "USD"),
+            ("dateTime", "20251011;153000"),
+            ("quantity", "-0.6103"),
+            ("tradePrice", "78"),
+            ("proceeds", "47.6034"),
+            ("ibCommission", "-0.35"),
+            ("buySell", "SELL"),
+            ("transactionID", "2"),
+        ]);
+        let mapped = activity(one(map_trade(&sell, "U1")));
+        assert_eq!(mapped.amount, Some(47.2534));
     }
 
     #[test]
