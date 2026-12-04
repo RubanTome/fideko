@@ -17,10 +17,11 @@ use crate::broker::{
     AccountUniversalActivitySymbolType, FlowMetadata, MappingMetadata,
 };
 use wealthfolio_core::activities::{
-    ACTIVITY_SUBTYPE_CONVERSION_IN, ACTIVITY_SUBTYPE_CONVERSION_OUT, ACTIVITY_SUBTYPE_REFUND,
-    ACTIVITY_TYPE_ADJUSTMENT, ACTIVITY_TYPE_BUY, ACTIVITY_TYPE_CREDIT, ACTIVITY_TYPE_DEPOSIT,
-    ACTIVITY_TYPE_DIVIDEND, ACTIVITY_TYPE_FEE, ACTIVITY_TYPE_INTEREST, ACTIVITY_TYPE_SELL,
-    ACTIVITY_TYPE_SPLIT, ACTIVITY_TYPE_TAX, ACTIVITY_TYPE_TRANSFER_IN, ACTIVITY_TYPE_TRANSFER_OUT,
+    ACTIVITY_SUBTYPE_CONVERSION_IN, ACTIVITY_SUBTYPE_CONVERSION_OUT,
+    ACTIVITY_SUBTYPE_DIVIDEND_IN_KIND, ACTIVITY_SUBTYPE_REFUND, ACTIVITY_TYPE_ADJUSTMENT,
+    ACTIVITY_TYPE_BUY, ACTIVITY_TYPE_CREDIT, ACTIVITY_TYPE_DEPOSIT, ACTIVITY_TYPE_DIVIDEND,
+    ACTIVITY_TYPE_FEE, ACTIVITY_TYPE_INTEREST, ACTIVITY_TYPE_SELL, ACTIVITY_TYPE_SPLIT,
+    ACTIVITY_TYPE_TAX, ACTIVITY_TYPE_TRANSFER_IN, ACTIVITY_TYPE_TRANSFER_OUT,
     ACTIVITY_TYPE_WITHDRAWAL,
 };
 
@@ -881,7 +882,18 @@ pub fn map_corporate_action(
             };
             let units = quantity(record);
             let cash = proceeds(record).or_else(|| nonzero_decimal(record, "amount"));
+            let value = nonzero_decimal(record, "value");
+            // A stock dividend (`SD`) pays the dividend in shares: income at IBKR's
+            // value, not a transfer, which would count as money entering the account.
+            let stock_dividend = record
+                .get("type")
+                .is_some_and(|kind| kind.eq_ignore_ascii_case("SD"));
             let activity_type = match (units, cash) {
+                (Some(units), None)
+                    if stock_dividend && units > Decimal::ZERO && value.is_some() =>
+                {
+                    ACTIVITY_TYPE_DIVIDEND
+                }
                 (Some(units), Some(cash)) if units < Decimal::ZERO && cash > Decimal::ZERO => {
                     ACTIVITY_TYPE_SELL
                 }
@@ -903,7 +915,11 @@ pub fn map_corporate_action(
                 record.get("type").unwrap_or("Corporate action"),
                 date,
             );
-            activity.needs_review = true;
+            activity.needs_review = activity_type != ACTIVITY_TYPE_DIVIDEND;
+            if activity_type == ACTIVITY_TYPE_DIVIDEND {
+                activity.subtype = Some(ACTIVITY_SUBTYPE_DIVIDEND_IN_KIND.to_string());
+                activity.amount = value.and_then(|value| float(value.abs()));
+            }
             match units {
                 Some(units) => {
                     let Some(symbol) = security_symbol(record) else {
@@ -1164,6 +1180,27 @@ mod tests {
         assert_eq!(spin_off.units, Some(5.0));
         assert_eq!(spin_off.price, Some(58.0));
         assert!(spin_off.needs_review);
+    }
+
+    #[test]
+    fn stock_dividend_is_income_in_shares_not_a_transfer() {
+        let records = corporate_actions(
+            r#"<CorporateAction accountId="U1" currency="EUR" assetCategory="STK" symbol="AI" conid="29612135" listingExchange="SBF" description="AI(FR0000120073) STOCK DIVIDEND 1 FOR 10 (AI, AIR LIQUIDE SA, FR0000120073)" dateTime="20260605;202500" reportDate="20260608" quantity="0.0587" amount="0" proceeds="0" value="9.707806" type="SD" actionID="7001" transactionID="7002" levelOfDetail="DETAIL" />"#,
+        );
+        let refs: Vec<&FlexRecord> = records.iter().collect();
+        let mapped = activity(one(map_corporate_action(&refs, "U1", "7001")));
+        assert_eq!(
+            mapped.activity_type.as_deref(),
+            Some(ACTIVITY_TYPE_DIVIDEND)
+        );
+        assert_eq!(
+            mapped.subtype.as_deref(),
+            Some(ACTIVITY_SUBTYPE_DIVIDEND_IN_KIND)
+        );
+        assert_eq!(mapped.units, Some(0.0587));
+        assert_eq!(mapped.amount, Some(9.707806));
+        assert_eq!(mapped.price, Some(165.38));
+        assert!(!mapped.needs_review);
     }
 
     #[test]
