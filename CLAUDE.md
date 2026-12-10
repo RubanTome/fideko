@@ -1,52 +1,46 @@
 # CLAUDE.md
 
-Les règles techniques du projet (architecture, commandes, validation, revue de
-code) sont dans `AGENTS.md` et s'appliquent intégralement :
+The project's technical rules (architecture, commands, validation, code review)
+live in `AGENTS.md` and apply in full:
 
 @AGENTS.md
 
-## Contexte du fork
+## Project context
 
-- Ce dépôt est un **fork personnel** de Wealthfolio : `RubanTome/wealthfolio`
-  (remote `origin`).
-- Le projet original (`afadil/wealthfolio`) est l'upstream. **Ne jamais ouvrir
-  de pull request, d'issue ni pousser quoi que ce soit vers le dépôt original.**
-- Objectif : adapter Wealthfolio à mon usage en ajoutant, retirant et modifiant
-  certaines fonctionnalités. La liste sera précisée au fil des demandes (voir «
-  Fonctionnalités prévues » ci-dessous).
+- Fideko is the user's personal continuation of Wealthfolio, hosted at
+  `RubanTome/fideko` (remote `origin`, public, no longer a GitHub fork).
+- The original project (`afadil/wealthfolio`) is upstream. **Never open a pull
+  request or issue on it, and never push anything to it.**
+- Goal: adapt the app to the user's needs by adding, removing and changing
+  features.
+- **Everything in the repository and on GitHub is in English**: code, comments,
+  commits, pull requests, documentation, branch names. The user chats in
+  French; answer in French.
 
-## Workflow Git
+## Git workflow
 
-- `main` est la branche d'intégration : c'est là que tout est fusionné et qu'on
-  retrouve la version complète dont j'ai besoin.
-- **Ne jamais développer directement sur `main`.** Pour chaque fonctionnalité
-  demandée, créer une branche dédiée depuis un `main` à jour. Seule exception :
-  le fichier `CLAUDE.md` lui-même peut être commité sur `main`.
-- **Une branche par fonctionnalité**, avec un nom court qui décrit la
-  fonctionnalité (ex. ajout d'un graphe → branche `graphe`).
-- Quand la fonctionnalité est prête et validée par moi, elle est fusionnée dans
-  `main` (via une PR sur mon fork).
-- Messages de commit au format Conventional Commits, comme l'historique existant
+- `main` is the integration branch: everything is merged there.
+- **Never develop directly on `main`.** Each feature gets its own branch from an
+  up-to-date `main`, with a short English name describing it (e.g. `chart`).
+  Only exception: a commit touching nothing but `CLAUDE.md` may go on `main`.
+- Commit messages follow Conventional Commits, like the existing history
   (`feat(scope): ...`, `fix(scope): ...`).
-- Les pull requests ciblent **uniquement `main` de mon fork**. Toujours préciser
-  le dépôt et la base explicitement, car `gh` peut proposer l'upstream par
-  défaut sur un fork :
+- Pull requests target **only `main` of `RubanTome/fideko`**; always pass the
+  repository and base explicitly:
 
   ```sh
-  gh pr create --repo RubanTome/wealthfolio --base main --head <branche>
+  gh pr create --repo RubanTome/fideko --base main --head <branch>
   ```
 
-- Vérifier avant chaque `gh pr create` / `gh pr ...` que la cible est bien
-  `RubanTome/wealthfolio`. En cas de doute, demander.
-- Ne pas fusionner (merge) les PR moi-même sans accord explicite.
+- Never merge a pull request without the user's explicit approval.
 
-## Équipe d'agents
+## Agent team
 
-- La session principale est le **chef de projet**. Au début de chaque session,
-  il lit `.claude/team/memoire/chef.md` (état, décisions, prochaine étape) ; il
-  lit `.claude/equipe.md` (déroulé, règles d'économie de tokens) seulement quand
-  il lance ou encadre l'équipe.
-- La racine du dépôt reste **toujours** sur la branche `equipe-agents` : on n'y
-  change jamais de branche. Chaque fonctionnalité vit dans `wt/<branche>/`.
-- Les sous-agents (`.claude/agents/`) n'ont besoin d'aucun de ces deux fichiers
-  : leur fiche, leur mémoire et le contrat suffisent.
+- The main session is the **project lead**. At the start of each session it
+  reads `.claude/team/memory/lead.md` (state, decisions, next step); it reads
+  `.claude/team.md` (workflow, token-saving rules) only when it runs or
+  supervises the team.
+- The repository root **always** stays on the `team-agents` branch: never
+  switch branches there. Each feature lives in `wt/<branch>/`.
+- Subagents (`.claude/agents/`) need neither file: their own definition, their
+  memory and the contract are enough.
