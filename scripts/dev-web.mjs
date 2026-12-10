@@ -131,5 +131,10 @@ process.on("SIGTERM", () => shutdownAndExit(143));
 process.env.WF_ENABLE_VITE_PROXY = "true";
 spawnNamed("server", "cargo", ["run", "--manifest-path", "apps/server/Cargo.toml"]);
 if (!process.argv.includes("--server-only")) {
-  spawnNamed("vite", "pnpm", ["--filter", "frontend", "dev"]);
+  // pnpm is a .cmd shim on Windows, which Node can only start through a shell.
+  if (process.platform === "win32") {
+    spawnNamed("vite", "pnpm --filter frontend dev", [], { shell: true });
+  } else {
+    spawnNamed("vite", "pnpm", ["--filter", "frontend", "dev"]);
+  }
 }
