@@ -6,7 +6,11 @@ const children = new Set();
 let stopping = false;
 
 function spawnPnpm(args) {
-  const child = spawn("pnpm", args, { stdio: "inherit" });
+  // pnpm is a .cmd shim on Windows, which Node can only start through a shell.
+  const child =
+    process.platform === "win32"
+      ? spawn(["pnpm", ...args].join(" "), { stdio: "inherit", shell: true })
+      : spawn("pnpm", args, { stdio: "inherit" });
   children.add(child);
   child.once("exit", () => children.delete(child));
   return child;
