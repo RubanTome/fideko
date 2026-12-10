@@ -6,6 +6,22 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["run", "dev:web"],
       "port": 1430
+    },
+    {
+      "name": "web-server-windows",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/dev-web.mjs", "--server-only"],
+      "port": 8088
+    },
+    {
+      "name": "web-vite-windows",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:PATH = \"$env:LOCALAPPDATA\\corepack-shims;$env:PATH\"; $env:WF_ENABLE_VITE_PROXY = 'true'; $env:BUILD_TARGET = 'web'; Set-Location apps/frontend; pnpm exec vite build --config vite.addon-sandbox.config.ts; if ($?) { pnpm exec vite }"
+      ],
+      "port": 1430
     }
   ]
 }
