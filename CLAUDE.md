@@ -1,68 +1,45 @@
 # CLAUDE.md
 
-Les règles techniques du projet (architecture, commandes, validation, revue de
-code) sont dans `AGENTS.md` et s'appliquent intégralement :
+The project's technical rules (architecture, commands, validation, code review)
+live in `AGENTS.md` and apply in full:
 
 @AGENTS.md
 
-## Contexte du fork
+## Project context
 
-- Ce dépôt est un **fork personnel** de Wealthfolio : `RubanTome/wealthfolio`
-  (remote `origin`).
-- Le projet original (`afadil/wealthfolio`) est l'upstream. **Ne jamais ouvrir
-  de pull request, d'issue ni pousser quoi que ce soit vers le dépôt original.**
-- Objectif : adapter Wealthfolio à mon usage en ajoutant, retirant et modifiant
-  certaines fonctionnalités. La liste sera précisée au fil des demandes (voir «
-  Fonctionnalités prévues » ci-dessous).
+- Fideko is a personal continuation of Wealthfolio, hosted at
+  `RubanTome/fideko` (remote `origin`).
+- The original project (`afadil/wealthfolio`) is upstream. **Never open a pull
+  request or issue on it, and never push anything to it.**
+- Goal: adapt the app to the owner's needs by adding, removing and changing
+  features (see "Planned features" below).
+- **Everything in the repository and on GitHub is in English**: code, comments,
+  commits, pull requests, documentation, branch names.
 
-## Workflow Git
+## Git workflow
 
-- `main` est la branche d'intégration : c'est là que tout est fusionné et qu'on
-  retrouve la version complète dont j'ai besoin.
-- **Ne jamais développer directement sur `main`.** Pour chaque fonctionnalité
-  demandée, créer une branche dédiée depuis un `main` à jour. Seule exception :
-  le fichier `CLAUDE.md` lui-même peut être commité sur `main`.
-- **Une branche par fonctionnalité**, avec un nom court qui décrit la
-  fonctionnalité (ex. ajout d'un graphe → branche `graphe`).
-- Quand la fonctionnalité est prête et validée par moi, elle est fusionnée dans
-  `main` (via une PR sur mon fork).
-- Messages de commit au format Conventional Commits, comme l'historique existant
+- `main` is the integration branch: everything is merged there.
+- **Never develop directly on `main`.** Each feature gets its own branch from an
+  up-to-date `main`, with a short English name describing it (e.g. `chart`).
+  Only exception: a commit touching nothing but `CLAUDE.md` may go on `main`.
+- When a feature is ready and approved by the owner, it is merged into `main`
+  through a pull request.
+- Commit messages follow Conventional Commits, like the existing history
   (`feat(scope): ...`, `fix(scope): ...`).
-- Les pull requests ciblent **uniquement `main` de mon fork**. Toujours préciser
-  le dépôt et la base explicitement, car `gh` peut proposer l'upstream par
-  défaut sur un fork :
+- Pull requests target **only `main` of `RubanTome/fideko`**; always pass the
+  repository and base explicitly:
 
   ```sh
-  gh pr create --repo RubanTome/wealthfolio --base main --head <branche>
+  gh pr create --repo RubanTome/fideko --base main --head <branch>
   ```
 
-- Vérifier avant chaque `gh pr create` / `gh pr ...` que la cible est bien
-  `RubanTome/wealthfolio`. En cas de doute, demander.
-- Ne pas fusionner (merge) les PR moi-même sans accord explicite.
+- Never merge a pull request without the owner's explicit approval.
 
-## Fonctionnalités prévues
+## Planned features
 
-À compléter au fur et à mesure.
+| Branch                | Type | Description                                                                                    | Status |
+| --------------------- | ---- | ---------------------------------------------------------------------------------------------- | ------ |
+| `interactive-brokers` | Add  | Direct, read-only import from Interactive Brokers (Flex Web Service, token + Query ID), no intermediary | Merged |
 
-| Branche               | Type  | Description                                                                                                           | Statut                                                |
-| --------------------- | ----- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `interactive-brokers` | Ajout | Import direct et en lecture seule depuis Interactive Brokers (Flex Web Service, jeton + Query ID), sans intermédiaire | Implémenté, à tester avec mon vrai compte avant la PR |
-
-Idées pour plus tard : Binance, compte bancaire (même principe : connexion
-directe, lecture seule, sans intermédiaire).
-
-## Environnement local (Windows)
-
-- Outils installés pour compiler : rustup (toolchain du projet), Strawberry Perl
-  (requis par OpenSSL/SQLCipher), pnpm via corepack (raccourcis dans
-  `%LOCALAPPDATA%\corepack-shims`, à mettre dans le `PATH`).
-- Node local en 22.x alors que `.node-version` demande 24 : la compilation et
-  les tests passent quand même.
-- Tester un seul crate qui dépend de SQLite (`-p wealthfolio-connect`) échoue au
-  lien (`sqlite3.lib`) : ajouter `-p wealthfolio-storage-sqlite` à la commande
-  pour activer SQLCipher embarqué.
-- Ce checkout est en fins de ligne CRLF (`core.autocrlf=true`) : `pnpm check`
-  (`themes:check`, `oxfmt --check .`) signale des centaines de fichiers non
-  modifiés. Vérifier le formatage uniquement sur les fichiers changés.
-- Aperçu web local : `.env.web` (non versionné) contient une `WF_SECRET_KEY` de
-  développement ; Vite doit tourner avec `WF_ENABLE_VITE_PROXY=true`.
+Ideas for later: Binance, bank account (same principle: direct, read-only
+connection, no intermediary).
