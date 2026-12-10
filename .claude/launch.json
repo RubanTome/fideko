@@ -21,7 +21,7 @@
         "-Command",
         "$env:PATH = \"$env:LOCALAPPDATA\\corepack-shims;$env:PATH\"; $env:WF_ENABLE_VITE_PROXY = 'true'; $env:BUILD_TARGET = 'web'; Set-Location apps/frontend; pnpm exec vite build --config vite.addon-sandbox.config.ts; if ($?) { pnpm exec vite }"
       ],
-      "port": 1430
+      "port": 1420
     }
   ]
 }
