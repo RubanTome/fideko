@@ -359,6 +359,27 @@ export {
   updateDevice,
 } from "../shared/connect";
 
+// Interactive Brokers (Flex Web Service) Commands
+export {
+  deleteIbkrFlexToken,
+  getIbkrFlexStatus,
+  syncIbkrFlex,
+  testIbkrFlexConnection,
+  updateIbkrFlexConfig,
+} from "../shared/ibkr-flex";
+export type {
+  IbkrAccountLink,
+  IbkrAccountSyncResult,
+  IbkrCashDifference,
+  IbkrFlexConfigUpdate,
+  IbkrFlexConnectionTest,
+  IbkrFlexStatus,
+  IbkrFlexSyncResult,
+  IbkrPositionDifference,
+  IbkrReconciliation,
+  IbkrSkippedRecords,
+} from "../shared/ibkr-flex";
+
 // AI Providers Commands
 export {
   getAiProviders,

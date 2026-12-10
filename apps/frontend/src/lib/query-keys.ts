@@ -6,6 +6,9 @@ export const QueryKeys = {
   ACCOUNTS: "accounts",
   ACCOUNTS_SUMMARY: "accounts_summary",
 
+  // Interactive Brokers (Flex Web Service)
+  IBKR_FLEX_STATUS: "ibkr_flex_status",
+
   // Spending module keys
   SPENDING_SETTINGS: "spending_settings",
   SPENDING_TRANSACTIONS: "spending_transactions",

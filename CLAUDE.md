@@ -44,3 +44,12 @@ live in `AGENTS.md` and apply in full:
   switch branches there. Each feature lives in `wt/<branch>/`.
 - Subagents (`.claude/agents/`) need neither file: their own definition, their
   memory and the contract are enough.
+
+## Planned features
+
+| Branch                | Type | Description                                                                                    | Status |
+| --------------------- | ---- | ---------------------------------------------------------------------------------------------- | ------ |
+| `interactive-brokers` | Add  | Direct, read-only import from Interactive Brokers (Flex Web Service, token + Query ID), no intermediary | Merged |
+
+Ideas for later: Binance, bank account (same principle: direct, read-only
+connection, no intermediary).

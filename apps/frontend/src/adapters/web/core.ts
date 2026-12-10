@@ -383,6 +383,12 @@ export const COMMANDS: CommandMap = {
   get_net_worth: { method: "GET", path: "/net-worth" },
   get_net_worth_history: { method: "GET", path: "/net-worth/history" },
   get_data_export_summary: { method: "GET", path: "/utilities/export/summary" },
+  // Interactive Brokers (Flex Web Service)
+  get_ibkr_flex_status: { method: "GET", path: "/ibkr-flex/status" },
+  update_ibkr_flex_config: { method: "PUT", path: "/ibkr-flex/config" },
+  delete_ibkr_flex_token: { method: "DELETE", path: "/ibkr-flex/token" },
+  test_ibkr_flex_connection: { method: "POST", path: "/ibkr-flex/test" },
+  sync_ibkr_flex: { method: "POST", path: "/ibkr-flex/sync" },
   // AI Providers
   get_ai_providers: { method: "GET", path: "/ai/providers" },
   update_ai_provider_settings: { method: "PUT", path: "/ai/providers/settings" },
@@ -2125,6 +2131,17 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
       body = JSON.stringify({ targetId, cash, lines, selectedAccountIds, filter });
       break;
     }
+    // Interactive Brokers (Flex Web Service)
+    case "update_ibkr_flex_config": {
+      const { config } = payload as { config: Record<string, unknown> };
+      body = JSON.stringify(config);
+      break;
+    }
+    case "get_ibkr_flex_status":
+    case "delete_ibkr_flex_token":
+    case "test_ibkr_flex_connection":
+    case "sync_ibkr_flex":
+      break;
     // AI Providers
     case "get_ai_providers":
       break;

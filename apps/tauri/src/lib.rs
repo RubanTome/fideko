@@ -553,6 +553,11 @@ pub fn run() {
             commands::ai_providers::update_ai_provider_settings,
             commands::ai_providers::set_default_ai_provider,
             commands::ai_providers::list_ai_models,
+            commands::ibkr_flex::get_ibkr_flex_status,
+            commands::ibkr_flex::update_ibkr_flex_config,
+            commands::ibkr_flex::delete_ibkr_flex_token,
+            commands::ibkr_flex::test_ibkr_flex_connection,
+            commands::ibkr_flex::sync_ibkr_flex,
             // AI chat commands
             commands::ai_chat::stream_ai_chat,
             commands::ai_chat::list_ai_threads,

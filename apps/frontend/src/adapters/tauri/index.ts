@@ -134,6 +134,9 @@ export * from "../shared/addon-network";
 // Connect Commands (Broker + Device Sync + Auth)
 export * from "../shared/connect";
 
+// Interactive Brokers (Flex Web Service) Commands
+export * from "../shared/ibkr-flex";
+
 // AI Providers Commands
 export * from "../shared/ai-providers";
 

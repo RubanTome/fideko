@@ -7,6 +7,8 @@
 pub mod broker;
 pub mod broker_ingest;
 pub mod client;
+#[cfg(feature = "broker")]
+pub mod ibkr_flex;
 pub mod platform;
 pub mod post_login_bootstrap;
 mod request_metadata;

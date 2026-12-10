@@ -1,5 +1,6 @@
 use std::sync::{atomic::AtomicBool, Arc, RwLock};
 use wealthfolio_ai::{AiProviderServiceTrait, ChatService};
+use wealthfolio_connect::ibkr_flex::IbkrFlexService;
 use wealthfolio_connect::BrokerSyncServiceTrait;
 use wealthfolio_core::{
     self, accounts, activities,
@@ -73,6 +74,7 @@ pub struct ServiceContext {
     pub portfolio_coordinator: Arc<portfolio::coordinator::PortfolioCoordinator>,
     pub net_worth_service: Arc<dyn portfolio::net_worth::NetWorthServiceTrait>,
     pub sync_service: Arc<dyn BrokerSyncServiceTrait>,
+    pub ibkr_flex_service: Arc<IbkrFlexService>,
     pub alternative_asset_service: Arc<dyn AlternativeAssetServiceTrait>,
     pub asset_logo_service: Arc<dyn AssetLogoServiceTrait>,
     pub taxonomy_service: Arc<dyn taxonomies::TaxonomyServiceTrait>,
@@ -247,6 +249,10 @@ impl ServiceContext {
 
     pub fn sync_service(&self) -> Arc<dyn BrokerSyncServiceTrait> {
         Arc::clone(&self.sync_service)
+    }
+
+    pub fn ibkr_flex_service(&self) -> Arc<IbkrFlexService> {
+        Arc::clone(&self.ibkr_flex_service)
     }
 
     pub fn net_worth_service(&self) -> Arc<dyn portfolio::net_worth::NetWorthServiceTrait> {
