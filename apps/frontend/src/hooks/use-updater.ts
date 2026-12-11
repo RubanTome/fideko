@@ -127,8 +127,9 @@ interface DownloadProgressEvent {
 }
 
 /**
- * Hook to install an available update (desktop only).
- * Tracks download progress and install phase via Tauri events.
+ * Hook to install an available update.
+ * Desktop tracks download progress and install phase via Tauri events; the
+ * self-hosted server reports no progress, so web goes straight to installing.
  */
 export function useInstallUpdate() {
   const [phase, setPhase] = useState<UpdatePhase>("idle");
@@ -157,7 +158,7 @@ export function useInstallUpdate() {
   const mutation = useMutation({
     mutationFn: installUpdate,
     onMutate: () => {
-      setPhase("downloading");
+      setPhase(isTauri ? "downloading" : "installing");
       setProgress({ downloaded: 0, total: null });
       setError(null);
     },

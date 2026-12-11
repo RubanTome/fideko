@@ -8,7 +8,7 @@
 
 services:
   wealthfolio:
-    image: wealthfolio/wealthfolio:latest
+    image: ghcr.io/rubantome/fideko:latest
     container_name: wealthfolio
     restart: unless-stopped
     ports:

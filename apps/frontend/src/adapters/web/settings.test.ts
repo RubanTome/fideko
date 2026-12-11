@@ -23,6 +23,7 @@ import {
   isAutoUpdateCheckEnabled,
   restoreDatabaseBackupImport,
   discardDatabaseBackupImport,
+  installUpdate,
 } from "./settings";
 
 beforeEach(() => {
@@ -146,4 +147,43 @@ it("rejects every restore entry point without making a server request", async ()
   await expect(restoreDatabaseBackupImport("preview-id")).rejects.toThrow();
   await expect(discardDatabaseBackupImport("preview-id")).rejects.toThrow();
   expect(fetch).not.toHaveBeenCalled();
+});
+
+describe("installUpdate", () => {
+  it.each([
+    ["the server goes down and comes back", [undefined, "aaa"]],
+    ["the server reports a new build without a visible outage", ["bbb"]],
+  ])("reloads once %s", async (_case, afterTrigger) => {
+    vi.useFakeTimers();
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    const builds = ["aaa", ...afterTrigger];
+    mocks.invoke.mockImplementation(async (command: string) => {
+      if (command === "install_app_update") return undefined;
+      const build = builds.shift();
+      if (build === undefined) throw new TypeError("Failed to fetch");
+      return { version: "3.0.0", dbPath: "", logsDir: "", buildSha: build };
+    });
+    const done = installUpdate();
+    await vi.advanceTimersByTimeAsync(3_000 * afterTrigger.length);
+    await done;
+    expect(mocks.invoke).toHaveBeenCalledWith("install_app_update");
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("does not reload while the server still runs the same build", async () => {
+    vi.useFakeTimers();
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    mocks.invoke.mockImplementation(async (command: string) =>
+      command === "install_app_update"
+        ? undefined
+        : { version: "3.0.0", dbPath: "", logsDir: "", buildSha: "aaa" },
+    );
+    const done = installUpdate();
+    const assertion = expect(done).rejects.toThrow("did not restart");
+    await vi.advanceTimersByTimeAsync(10 * 60 * 1_000);
+    await assertion;
+    expect(reload).not.toHaveBeenCalled();
+  });
 });

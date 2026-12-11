@@ -1,0 +1,77 @@
+# Fideko - production stack for Portainer (Stacks > Add stack > Web editor).
+#
+# Runs the image CI builds from `main` and an updater that the in-app "Update
+# now" button drives. Set the stack's environment variables as described in
+# deploy/README.md. Data lives in the `fideko-data` volume and survives every
+# update; the server backs the database up before running a migration.
+
+services:
+  fideko:
+    image: ghcr.io/rubantome/fideko:latest
+    container_name: fideko
+    restart: unless-stopped
+    ports:
+      - "${FIDEKO_PORT:-8088}:8088"
+    volumes:
+      - fideko-data:/data
+    environment:
+      WF_LISTEN_ADDR: "0.0.0.0:8088"
+      # Master key: encrypts the database and stored secrets. Keep a copy in
+      # a password manager: without it the data cannot be read.
+      WF_SECRET_KEY: "${WF_SECRET_KEY}"
+      # A new database is created encrypted.
+      WF_DB_REQUIRE_ENCRYPTION: "1"
+      WF_AUTH_PASSWORD_HASH: "${WF_AUTH_PASSWORD_HASH}"
+      # The address you open Fideko at, e.g. http://192.168.1.20:8088
+      WF_CORS_ALLOW_ORIGINS: "${WF_CORS_ALLOW_ORIGINS}"
+      # In-app updates: compare with the newest `main` image and install it
+      # through the updater below.
+      WF_UPDATE_CHANNEL: latest
+      WF_UPDATER_URL: http://fideko-updater:8080
+      WF_UPDATER_TOKEN: "${FIDEKO_UPDATER_TOKEN}"
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+      com.centurylinklabs.watchtower.scope: fideko
+    healthcheck:
+      test:
+        ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://127.0.0.1:8088/api/v1/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64M
+
+  # Watchtower (maintained fork): pulls the new image and recreates the
+  # `fideko` container, only when Fideko asks for it. Its API is reachable only
+  # inside this stack's network, and it touches only containers labelled with
+  # the `fideko` scope.
+  updater:
+    image: nickfedor/watchtower:latest
+    container_name: fideko-updater
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      WATCHTOWER_HTTP_API_ENDPOINTS: update
+      WATCHTOWER_HTTP_API_TOKEN: "${FIDEKO_UPDATER_TOKEN}"
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_SCOPE: fideko
+      # Remove the previous image after an update to save disk space.
+      WATCHTOWER_CLEANUP: "true"
+    labels:
+      com.centurylinklabs.watchtower.scope: fideko
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+
+volumes:
+  fideko-data:

@@ -108,6 +108,7 @@ async fn main() -> anyhow::Result<()> {
 
     let config = Config::from_env()?;
     init_tracing();
+    wealthfolio_server::updates::init_from_env()?;
     // Bind before starting database workers so a port conflict cannot strand them.
     let listener = tokio::net::TcpListener::bind(config.listen_addr).await?;
 
