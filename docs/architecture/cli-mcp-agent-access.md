@@ -1,4 +1,4 @@
-# Wealthfolio CLI and MCP Agent Access Design
+# Fideko CLI and MCP Agent Access Design
 
 ## Spending access
 
@@ -24,19 +24,18 @@ tool.
 ## Overview
 
 This document defines how external AI agents and command line workflows interact
-with Wealthfolio. Two runtime scenarios are supported:
+with Fideko. Two runtime scenarios are supported:
 
-- **Desktop app**: Wealthfolio runs as the Tauri desktop app.
-- **Docker/self-hosted web**: Wealthfolio runs as the Axum server.
+- **Desktop app**: Fideko runs as the Tauri desktop app.
+- **Docker/self-hosted web**: Fideko runs as the Axum server.
 
 Mobile is excluded from local MCP support. Mobile users use the in-app assistant
 or connect through a synced desktop/server environment.
 
 The shipped feature is surfaced in settings as **AI Agent Access**.
 
-The core design decision: MCP access must go through an already-running
-Wealthfolio runtime. No standalone process opens or migrates the SQLite database
-directly.
+The core design decision: MCP access must go through an already-running Fideko
+runtime. No standalone process opens or migrates the SQLite database directly.
 
 A standalone CLI (`wealthfolio mcp serve` as an MCP stdio bridge) is a
 **deferred / future item** — it is NOT built today (there is no `apps/cli`).
@@ -68,8 +67,8 @@ audit logging it currently lacks.
   investment activities (drafts, commits, and CSV imports).
 - Support MCP clients that speak Streamable HTTP directly. (A stdio bridge for
   stdio-only clients is deferred.)
-- Reuse existing Wealthfolio business logic, validation, event handling, and
-  security boundaries.
+- Reuse existing Fideko business logic, validation, event handling, and security
+  boundaries.
 - Converge the in-app AI assistant and external agents on a single audited,
   scoped tool catalog.
 
@@ -271,8 +270,8 @@ wealthfolio mcp serve --server https://wealthfolio.example.com   (future)
 ```
 
 If/when built, local bridge mode would fail with a remediation message when the
-desktop app is not running ("Open Wealthfolio, enable the MCP server in
-Settings, then try again").
+desktop app is not running ("Open Fideko, enable the MCP server in Settings,
+then try again").
 
 ## Desktop Embedded MCP
 
@@ -362,7 +361,7 @@ Settings section: **AI Agent Access**.
 Controls (as built):
 
 - **Enable** the feature (master flag, `mcp_server_enabled`) and **Start
-  automatically** with Wealthfolio (`mcp_server_auto_start`).
+  automatically** with Fideko (`mcp_server_auto_start`).
 - **Start / Stop** the server at runtime.
 - **Log agent activity** toggle (`mcp_audit_enabled`) controlling audit writes.
 - Show bind address and port.

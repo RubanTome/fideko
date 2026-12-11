@@ -1,7 +1,7 @@
 # Profiles and application lock
 
-Profiles separate portfolios and credentials within one Wealthfolio installation
-on desktop, mobile, and self-hosted web. This document describes the feature's
+Profiles separate portfolios and credentials within one Fideko installation on
+desktop, mobile, and self-hosted web. This document describes the feature's
 architecture, access boundaries, and lifecycle. See
 [credential storage](credential-storage.md) for platform stores and
 [database encryption and backups](database-encryption-and-backups.md) for
@@ -104,8 +104,8 @@ one underlying encrypted vault so its write locking remains effective.
 
 ## Passwords and access recovery
 
-A profile password protects access through Wealthfolio. It is independent of
-optional database encryption and does not encrypt or derive the database key. An
+A profile password protects access through Fideko. It is independent of optional
+database encryption and does not encrypt or derive the database key. An
 unencrypted database remains readable outside the app. The trusted OS account or
 server operator is outside this application-access boundary; a reload or context
 teardown does not guarantee memory erasure.

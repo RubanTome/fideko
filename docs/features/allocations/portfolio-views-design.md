@@ -38,7 +38,7 @@ A portfolio is not necessarily one account. For example:
 - a Kids Education portfolio can span multiple custodial accounts;
 - an Income portfolio can span accounts but focus on income-producing assets.
 
-In Wealthfolio:
+In Fideko:
 
 - `Account` is the ledger or custody boundary;
 - `Portfolio` should be a saved reporting scope over accounts;
@@ -117,7 +117,7 @@ Rule:
 
 Not part of this PR.
 
-Wealthfolio already has asset taxonomies/custom groups for asset classification:
+Fideko already has asset taxonomies/custom groups for asset classification:
 
 - asset class;
 - sector;
@@ -366,7 +366,7 @@ values.
 
 ### Current Calculation Pipeline
 
-Today Wealthfolio calculation is account-first:
+Today Fideko calculation is account-first:
 
 1. holdings snapshots are persisted for individual accounts;
 2. a virtual `TOTAL` scope is rebuilt from individual account snapshots;
@@ -472,7 +472,7 @@ Membership semantics for the MVP:
 - changing membership changes the derived history immediately on the next query;
 - no historical membership timeline is implied.
 
-If Wealthfolio later needs "portfolio as managed mandate" semantics, add  
+If Fideko later needs "portfolio as managed mandate" semantics, add  
 membership effective dates, for example `valid_from` and `valid_to`, and
 compute  
 history against the membership set effective on each day. Do not add that  
@@ -620,7 +620,7 @@ Required work:
 - add sync tests for create/update/delete portfolio and membership changes.
 
 If this is omitted, portfolio configuration will be local-only and will not  
-match Wealthfolio's existing sync behavior for account metadata.
+match Fideko's existing sync behavior for account metadata.
 
 Foreign keys are important here: replay must apply account and portfolio
 inserts  

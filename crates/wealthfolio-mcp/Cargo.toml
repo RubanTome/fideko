@@ -2,7 +2,7 @@
 name = "wealthfolio-mcp"
 version.workspace = true
 edition.workspace = true
-description = "MCP protocol layer exposing the Wealthfolio agent-tool catalog"
+description = "MCP protocol layer exposing the Fideko agent-tool catalog"
 license = "AGPL-3.0"
 repository = "https://github.com/wealthfolio/wealthfolio"
 

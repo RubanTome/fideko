@@ -356,7 +356,7 @@ pub fn verify_for_reopen(access: &DbAccess) -> Result<()> {
     let tables: i64 = conn.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('accounts', 'activities', 'app_settings', '__diesel_schema_migrations')", [], |row| row.get(0)).map_err(|error| Error::Database(DatabaseError::RestoreFailed(error.to_string())))?;
     if tables != 4 {
         return Err(Error::Database(DatabaseError::RestoreFailed(
-            "This file is not a Wealthfolio database".into(),
+            "This file is not a Fideko database".into(),
         )));
     }
     verify_key(&conn)?;

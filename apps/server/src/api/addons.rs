@@ -20,7 +20,7 @@ use wealthfolio_core::addons::{
 use wealthfolio_core::errors::PublicError;
 
 /// Package refusals the add-on screens explain (no manifest, no main file, a
-/// newer Wealthfolio needed) keep their reviewed code as a client error; any
+/// newer Fideko needed) keep their reviewed code as a client error; any
 /// other add-on failure stays internal.
 fn addon_error(error: String) -> ApiError {
     if PublicError::from_control_message(&error).is_some() {

@@ -1,7 +1,7 @@
 # E2E Tests
 
-Wealthfolio E2E tests use [Playwright](https://playwright.dev/) and run against
-the **web app** (not the Tauri desktop app). The frontend and Rust backend run
+Fideko E2E tests use [Playwright](https://playwright.dev/) and run against the
+**web app** (not the Tauri desktop app). The frontend and Rust backend run
 against a fresh SQLite database. The automated runner uses synthetic market-data
 fixtures; application APIs and persistence are not mocked.
 

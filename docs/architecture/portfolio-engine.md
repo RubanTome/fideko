@@ -1,9 +1,9 @@
 # Portfolio engine architecture
 
-How Wealthfolio turns activities, quotes and exchange rates into holdings,
-valuations and performance. The calculation path is split in two: a pure kernel
-crate that owns the mathematics, and a shell that owns everything the answer
-must not depend on — time, storage, network and scheduling.
+How Fideko turns activities, quotes and exchange rates into holdings, valuations
+and performance. The calculation path is split in two: a pure kernel crate that
+owns the mathematics, and a shell that owns everything the answer must not
+depend on — time, storage, network and scheduling.
 
 What it must produce where the answer is a decision (money in and out,
 transfers, dates and currencies, dated reads, and which writes invalidate which

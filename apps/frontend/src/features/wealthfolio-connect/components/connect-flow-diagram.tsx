@@ -49,7 +49,7 @@ export function ConnectFlowDiagram() {
             className="fill-[#504f4f] dark:fill-white/50"
             fontSize="0.75rem"
           >
-            Wealthfolio
+            Fideko
           </text>
           <text
             x="90"

@@ -1,4 +1,4 @@
-//! MCP protocol layer for Wealthfolio.
+//! MCP protocol layer for Fideko.
 //!
 //! Converts the `wealthfolio-agent-tools` catalog into an MCP server
 //! (Streamable HTTP) that runtime hosts embed: the Tauri desktop app on

@@ -619,7 +619,7 @@ export function ProfileShell({ children }: { children: ReactNode }) {
           closeFailed
             ? t("profiles.lockFailed", { defaultValue: "Couldn’t finish locking" })
             : phase === "closing"
-              ? t("profiles.locking", { defaultValue: "Locking Wealthfolio…" })
+              ? t("profiles.locking", { defaultValue: "Locking Fideko…" })
               : errorCode === "PROFILE_CONNECTION_FAILED" || errorCode === "PROFILE_AUTH_REQUIRED"
                 ? t("profiles.connectionFailed")
                 : undefined
@@ -861,7 +861,7 @@ export function ProfileShell({ children }: { children: ReactNode }) {
             <img
               src="/logo.png"
               alt=""
-              className="size-12 object-contain transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:[transform:rotateY(0deg)] motion-safe:group-hover/logo:[transform:rotateY(180deg)] motion-reduce:transition-none"
+              className="size-12 object-contain transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:[transform:rotateY(0deg)] motion-safe:group-hover/logo:[transform:rotateY(360deg)] motion-reduce:transition-none"
             />
           </div>
         </div>

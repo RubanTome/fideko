@@ -1,4 +1,4 @@
-//! Wealthfolio Connect - Cloud sync functionality for Wealthfolio.
+//! Wealthfolio Connect - Cloud sync functionality for Fideko.
 //!
 //! This crate provides integration with Wealthfolio Connect cloud services
 //! for syncing broker accounts and activities.

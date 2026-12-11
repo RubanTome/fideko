@@ -1,4 +1,4 @@
-# Wealthfolio - Development overrides
+# Fideko - Development overrides
 #
 # Usage: docker compose --env-file .env.docker -f compose.yml -f compose.dev.yml up
 #

@@ -159,7 +159,7 @@ export const CLIENT_PRESETS: ClientPreset[] = [
     format: "json",
     build: (url, token) =>
       json({
-        Wealthfolio: {
+        Fideko: {
           active: true,
           args: [],
           command: "",

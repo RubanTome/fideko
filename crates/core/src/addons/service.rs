@@ -1063,7 +1063,7 @@ pub fn extract_addon_zip_internal(zip_data: Vec<u8>) -> Result<ExtractedAddon, S
     })
 }
 
-/// The running Wealthfolio host version. `wealthfolio-core` inherits the workspace
+/// The running Fideko host version. `wealthfolio-core` inherits the workspace
 /// package version (`workspace.package.version`), which is the app version shipped
 /// by both the Tauri desktop app and the server, so `CARGO_PKG_VERSION` is the
 /// authoritative host version here.
@@ -1121,7 +1121,7 @@ fn enforce_min_wealthfolio_version(manifest: &AddonManifest) -> Result<(), Strin
         }
         if !version_meets_minimum(HOST_WEALTHFOLIO_VERSION, required) {
             return Err(format!(
-                "{ADDON_NEEDS_NEWER_VERSION}: Addon requires Wealthfolio {} or newer, but this version is {}. Update Wealthfolio to use this addon.",
+                "{ADDON_NEEDS_NEWER_VERSION}: Addon requires Fideko {} or newer, but this version is {}. Update Fideko to use this addon.",
                 required, HOST_WEALTHFOLIO_VERSION
             ));
         }

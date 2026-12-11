@@ -1,4 +1,4 @@
-//! Wealthfolio Spending Module
+//! Fideko Spending Module
 //!
 //! Optional, additive spending tracking for cash and credit-card accounts. Sibling crate to
 //! `wealthfolio-core`; depends on it for shared types (Account, Activity, Taxonomy).

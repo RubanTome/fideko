@@ -251,7 +251,7 @@ fn transport_error_kind(error: &reqwest::Error) -> &'static str {
     }
 }
 
-/// Client for the Wealthfolio device sync cloud API.
+/// Client for the Fideko device sync cloud API.
 ///
 /// This client handles all communication with the cloud service for device
 /// registration, pairing, and key synchronization.

@@ -1,61 +1,31 @@
 <div align="center">
-  <a href="https://github.com/wealthfolio/wealthfolio">
-    <img src="assets/brand/icon.png" alt="Logo" width="80" height="80">
+  <a href="https://github.com/RubanTome/fideko">
+    <img src="assets/brand/icon.png" alt="Fideko logo" width="96" height="96">
   </a>
 
-  <h3 align="center">Wealthfolio</h3>
+  <h3 align="center">Fideko</h3>
 
   <p align="center">
-    The open-source, private portfolio tracker — investments, net worth, spending, and simulations.
+    A private, local-first portfolio tracker — investments, net worth, spending, and simulations.
     <br />
-    Local-first: your data lives on your device.
-    <br />
-    <br />
-    <a href="https://wealthfolio.app?utm_source=github&utm_medium=readme">Website</a>
-    ·
-    <a href="https://discord.gg/WDMCY6aPWK">Discord</a>
-    ·
-    <a href="https://x.com/intent/follow?screen_name=WealthfolioApp">Twitter</a>
-    ·
-    <a href="https://github.com/wealthfolio/wealthfolio/releases">Releases</a>
-  </p>
-
-  <p align="center">
-    <a href="https://wealthfolio.app/download?utm_source=github&utm_medium=readme&utm_campaign=cta"><strong>⬇️&nbsp;&nbsp;Download for macOS · Windows · Linux</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://apps.apple.com/us/app/wealthfolio-private-finance/id6732888445">📱&nbsp;iOS&nbsp;App</a>
-    &nbsp;·&nbsp;
-    <a href="https://play.google.com/store/apps/details?id=com.teymz.wealthfolio">🤖&nbsp;Android&nbsp;App</a>
-    &nbsp;·&nbsp;
-    <a href="https://wealthfolio.app/docs/guide/self-hosting/docker?utm_source=github&utm_medium=readme">🐳&nbsp;Docker</a>
+    Your data lives on your device.
   </p>
 </div>
-<div align="center">
 
-[<img src="./apps/frontend/public/button-buy-me-a-coffee.png" width="180" alt="Buy me a coffee button"/>](https://www.buymeacoffee.com/afadil)
-
-</div>
-
-<div align="center">
-<a href="https://news.ycombinator.com/item?id=41465735">
-  <img
-    alt="Featured on Hacker News"
-    src="https://hackerbadge.now.sh/api?id=41465735"
-    style="width: 250px; height: 55px;" width="250" height="55"
-  />
-</a>
-  <a href="https://www.producthunt.com/posts/wealthfolio?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_souce=badge-wealthfolio" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=461640&amp;theme=light" alt="Wealthfolio - A beautiful, local-first personal finance tracker | Product Hunt" class="h-[55px] w-[250px]" width="250" height="55"></a>
-
-  <a href="https://trendshift.io/repositories/11701" target="_blank">
-  <img src="https://trendshift.io/api/badge/repositories/11701" alt="wealthfolio%2Fwealthfolio | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-
-</div>
+> **Fideko is an independent fork of [Wealthfolio](https://wealthfolio.app/)**
+> (forked from
+> [wealthfolio/wealthfolio](https://github.com/wealthfolio/wealthfolio)). It is
+> not affiliated with, sponsored by, or endorsed by the Wealthfolio project or
+> Teymz Inc. Fideko adds its own features, such as a direct, read-only
+> Interactive Brokers import. Most of the documentation below comes from the
+> original project; links to `wealthfolio.app` point to the original project's
+> website and services.
 
 ## Introduction
 
-**Wealthfolio** is an open-source, private portfolio tracker — investments, net
-worth, spending, and simulations. All your data is stored locally on your
-device: no cloud database, no account required, free forever.
+**Fideko**, based on Wealthfolio, is an open-source, private portfolio tracker —
+investments, net worth, spending, and simulations. All your data is stored
+locally on your device: no cloud database, no account required, free forever.
 
 For automatic brokerage syncing (30+ institutions, read-only) and encrypted
 multi-device sync, there's
@@ -986,13 +956,14 @@ agreeing to the [Contributor License Agreement](CLA.md).
 This project is licensed under the AGPL-3.0 license. See the `LICENSE` file for
 details.
 
-Brand assets in `assets/brand/` are trademarks; see
-[TRADEMARKS.md](TRADEMARKS.md).
+Brand assets in `assets/brand/` are the Fideko logo and icons. Wealthfolio
+trademarks are covered by [TRADEMARKS.md](TRADEMARKS.md).
 
 ---
 
-Wealthfolio and the Wealthfolio logo are trademarks of Teymz Inc. The code is
-licensed under AGPL-3.0; trademarks are not granted under that license.
+Fideko is based on Wealthfolio. Wealthfolio and the Wealthfolio logo are
+trademarks of Teymz Inc. The code is licensed under AGPL-3.0; trademarks are not
+granted under that license.
 
 ## 🌟 Star History
 

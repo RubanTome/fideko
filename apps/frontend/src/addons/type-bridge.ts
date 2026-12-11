@@ -470,7 +470,7 @@ function addonActivityUpdate(input: ActivityUpdate): ActivityUpdate {
 
 // An addon's import rows reach the host with their source record ID behind
 // `addon:<id>:` and their metadata under `addons[<id>]`. ID matching is scoped
-// to the addon, and its metadata can't set the keys Wealthfolio reads.
+// to the addon, and its metadata can't set the keys Fideko reads.
 // Returned rows remove the host namespace; IDs are trimmed and blanks omitted.
 function addonImportRows(addonId: string) {
   const prefix = `addon:${addonId}:`;

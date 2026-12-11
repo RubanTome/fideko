@@ -533,7 +533,7 @@
     "italian": {
       "title": "Italienische Ruhestandseinrichtung (fondo pensione, TFR, INPS)",
       "portfolio_title": "Anlageportfolio (Golden Butterfly, All-Weather…)",
-      "portfolio_desc": "Dies ist Ihr Hauptportfolio — der Wert, den Wealthfolio verfolgt. Legen Sie hier Ihre Renditeannahmen, die Gebührenlast und den monatlichen Beitrag fest. Es ist der primäre Ansparmotor Ihres Ruhestandsplans.",
+      "portfolio_desc": "Dies ist Ihr Hauptportfolio — der Wert, den Fideko verfolgt. Legen Sie hier Ihre Renditeannahmen, die Gebührenlast und den monatlichen Beitrag fest. Es ist der primäre Ansparmotor Ihres Ruhestandsplans.",
       "fondo_title": "Fondo pensione integrativo (zusätzlicher Pensionsfonds)",
       "fondo_desc": "Verwenden Sie Pensionsfonds hinzufügen. Geben Sie Guthaben, Beitrag, angenommene Rendite und Auszahlungsalter ein. Die Schätzung verwendet den eingestellten Auszahlungssatz, sofern kein Monatsbetrag eingegeben wird. Entnahmen enden bei Erschöpfung des Fonds; Rentenzahlungen werden bis zum Planungshorizont modelliert.",
       "inps_title": "Pensione INPS (staatliche Rente — previdenza obbligatoria)",

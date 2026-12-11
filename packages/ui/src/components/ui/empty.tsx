@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/utils";
 
-// shadcn's Empty on Wealthfolio's look: the icon sits in a large muted circle
+// shadcn's Empty on Fideko's look: the icon sits in a large muted circle
 // and the title keeps the app's heading size.
 function Empty({ className, ...props }: React.ComponentProps<"div">) {
   return (

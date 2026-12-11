@@ -747,7 +747,7 @@ fn map_broker_account_type(raw: &str) -> String {
 
     // Map common broker account types to standardized types
     match raw.as_str() {
-        // Investment wrappers are not account types in Wealthfolio's domain model.
+        // Investment wrappers are not account types in Fideko's domain model.
         "RRSP" | "RSP" | "TFSA" | "FHSA" | "RESP" | "LIRA" | "LRSP" | "RRIF" | "LIF" | "DPSP" => {
             "SECURITIES".to_string()
         }

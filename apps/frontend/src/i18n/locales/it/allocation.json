@@ -87,7 +87,7 @@
     "buildFromScratch": "Crea da zero",
     "exampleWeights": "Pesi di esempio",
     "exampleDescription": "Usali come punto di partenza quantitativo, poi rivedi e modifica i pesi.",
-    "disclosure": "Solo pesi di esempio. Non sono raccomandazioni e Wealthfolio non ha valutato se sono adatti a te."
+    "disclosure": "Solo pesi di esempio. Non sono raccomandazioni e Fideko non ha valutato se sono adatti a te."
   },
   "mode": {
     "enableSellsTip": "Consenti le riduzioni nelle impostazioni di questo obiettivo per usare «Ribilancia»."
@@ -225,9 +225,9 @@
     "externalCash": "Liquidità non ancora registrata",
     "externalCashForAccount": "Liquidità non ancora registrata in {{account}}",
     "failed": "Impossibile calcolare l'anteprima dell'allocazione.",
-    "firstUseDisclosure": "Wealthfolio può calcolare rettifiche a partire dal tuo obiettivo e dai titoli che contrassegni come idonei, ripartite in proporzione a ciò che già detieni. Ogni valore resta modificabile prima della revisione. Non raccomanda investimenti né invia ordini.",
+    "firstUseDisclosure": "Fideko può calcolare rettifiche a partire dal tuo obiettivo e dai titoli che contrassegni come idonei, ripartite in proporzione a ciò che già detieni. Ogni valore resta modificabile prima della revisione. Non raccomanda investimenti né invia ordini.",
     "firstUseTitle": "Come funziona il foglio di ribilanciamento",
-    "fullDisclosure": "Wealthfolio calcola rettifiche a partire dal tuo obiettivo e dai titoli che hai contrassegnato come idonei, ripartite in proporzione a ciò che già detieni, usando posizioni, prezzi e tassi di cambio registrati. Ogni riga può essere modificata o rimossa. Non sceglie investimenti, non determina quali variazioni siano adatte e non esegue transazioni. I risultati effettivi possono differire perché i prezzi possono cambiare e commissioni, imposte ed esecuzione non sono inclusi.",
+    "fullDisclosure": "Fideko calcola rettifiche a partire dal tuo obiettivo e dai titoli che hai contrassegnato come idonei, ripartite in proporzione a ciò che già detieni, usando posizioni, prezzi e tassi di cambio registrati. Ogni riga può essere modificata o rimossa. Non sceglie investimenti, non determina quali variazioni siano adatte e non esegue transazioni. I risultati effettivi possono differire perché i prezzi possono cambiare e commissioni, imposte ed esecuzione non sono inclusi.",
     "fullyAllocated": "Interamente ripartito",
     "fundingLabel": "Finanziamento residuo",
     "fundingLeft": "restanti dopo il foglio, sui conti scelti.",
@@ -287,7 +287,7 @@
     "resetToCalculated": "Ripristina le rettifiche calcolate",
     "retryPreview": "Riprova anteprima",
     "reviewChanges": "Rivedi le rettifiche",
-    "reviewDisclaimer": "Wealthfolio ha calcolato queste rettifiche a partire dal tuo obiettivo, dai titoli idonei e dalla regola di ripartizione. Rivedile e modificale prima di usare il risultato. Nulla viene inviato o eseguito.",
+    "reviewDisclaimer": "Fideko ha calcolato queste rettifiche a partire dal tuo obiettivo, dai titoli idonei e dalla regola di ripartizione. Rivedile e modificale prima di usare il risultato. Nulla viene inviato o eseguito.",
     "reviewEmpty": "Inserisci una rettifica e collocala per intero nei conti per vedere il riepilogo per conto.",
     "reviewHint": "Rettifiche per conto ricavate dal foglio e dai tuoi dati registrati.",
     "reviewStale": "L'ultimo risultato convalidato resta visibile mentre l'anteprima si aggiorna.",

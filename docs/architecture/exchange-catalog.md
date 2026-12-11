@@ -1,14 +1,14 @@
 # Exchange catalog
 
-Wealthfolio keeps two exchange datasets with separate responsibilities:
+Fideko keeps two exchange datasets with separate responsibilities:
 
 - `iso10383.json` is the complete ISO 10383 identity snapshot. Runtime exchange
   pickers expose its `ACTIVE` and `UPDATED` records, while expired records
   remain available for historical identity and provenance.
-- `exchanges.json` contains only Wealthfolio metadata and provider routing
-  rules. A missing provider rule must not prevent an ISO exchange from being
-  selected or stored. It only prevents an automatic provider request until
-  search supplies an exact `providerId` and `providerSymbol` override.
+- `exchanges.json` contains only Fideko metadata and provider routing rules. A
+  missing provider rule must not prevent an ISO exchange from being selected or
+  stored. It only prevents an automatic provider request until search supplies
+  an exact `providerId` and `providerSymbol` override.
 
 The provider catalog is curated, not exhaustive. Expand it when a provider's
 symbol convention is verified; one exchange can have rules for several

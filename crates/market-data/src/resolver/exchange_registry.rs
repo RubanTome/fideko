@@ -2,7 +2,7 @@
 //!
 //! `iso10383.json` is the complete identity reference. `exchanges.json` only
 //! adds application metadata and verified provider symbol rules. An exchange
-//! therefore remains selectable even when Wealthfolio has no pricing rule for it.
+//! therefore remains selectable even when Fideko has no pricing rule for it.
 
 use std::collections::{HashMap, HashSet};
 
@@ -88,7 +88,7 @@ pub struct ExchangeInfo {
     pub configured: bool,
 }
 
-/// Old values written by Wealthfolio before the registry used canonical MICs.
+/// Old values written by Fideko before the registry used canonical MICs.
 /// These aliases are accepted on read and normalized on every new write.
 const LEGACY_MIC_ALIASES: &[(&str, &str)] = &[
     ("CXE", "BCXE"),
@@ -107,7 +107,7 @@ fn canonical_mic_value(value: &str) -> String {
         .to_string()
 }
 
-/// Normalize casing and replace identifiers previously invented by Wealthfolio.
+/// Normalize casing and replace identifiers previously invented by Fideko.
 /// Unknown values are preserved so a newer MIC is not rejected by an older app.
 pub fn canonicalize_exchange_mic(value: &str) -> String {
     canonical_mic_value(value)

@@ -22,12 +22,12 @@ the server master key: the credential vault still uses it.
 Desktop and mobile use their own OS-protected installation keys. A server key,
 device key and portable backup password are different secrets. Export never
 changes the live database's encryption or makes the backup password an app login
-password. Wealthfolio cannot reset a lost backup password. Keep it in a password
+password. Fideko cannot reset a lost backup password. Keep it in a password
 manager, separately from the exported file.
 
 ## Automatic backups before database upgrades
 
-When an existing database has pending Diesel migrations, Wealthfolio saves one
+When an existing database has pending Diesel migrations, Fideko saves one
 verified snapshot before running the whole batch. A release with several
 migrations still creates one snapshot per attempt. Fresh installations and
 databases already up to date do not create an automatic backup. Backup failure
@@ -89,12 +89,12 @@ are separate and are not included; credentials embedded in custom configuration
 are included. Exporting does not change the source installation.
 
 Restore resets device-sync enrollment and event bookkeeping, keeps the
-destination installation ID when available, and requires explicit Wealthfolio
-Connect login before cloud sync resumes. Provider settings and saved provider
-API keys are not reset. MCP token records retain their backed-up expiry and
-revocation status; restoring an older backup can therefore reinstate access
-revoked afterward. Earlier portable exports may already have stripped
-configuration; restore cannot recover data absent from those files.
+destination installation ID when available, and requires explicit Fideko Connect
+login before cloud sync resumes. Provider settings and saved provider API keys
+are not reset. MCP token records retain their backed-up expiry and revocation
+status; restoring an older backup can therefore reinstate access revoked
+afterward. Earlier portable exports may already have stripped configuration;
+restore cannot recover data absent from those files.
 
 **Advanced: original server snapshot → Save original snapshot** downloads the
 original database without portable conversion or a new backup password. It may
@@ -129,7 +129,7 @@ Run as the server's normal user, with the same `WF_DATA_DIR` and `WF_DB_PATH`
 settings, master-key source, `WF_DB_REQUIRE_ENCRYPTION` and data mounts. The
 command selects the default profile unless you add `--profile PROFILE_UUID` for
 another registered profile. The ownership lock rejects restoration while another
-Wealthfolio process owns the database. Close external SQLite tools as well. The
+Fideko process owns the database. Close external SQLite tools as well. The
 command requires an existing readable destination; for a fresh installation,
 start it once with the intended encryption policy, then stop it.
 
@@ -194,7 +194,7 @@ credentials.
 `WF_DB_PATH` does. Keep that directory on persistent storage, including the
 profile registry, profile directories, backups and private scratch files. The
 server account needs directory access to create, rename and remove files, not
-just write access to the database file. Keep one Wealthfolio process per data
+just write access to the database file. Keep one Fideko process per data
 directory and close external SQLite tools before maintenance. Do not remove its
 `.lock` file.
 
@@ -215,8 +215,8 @@ archives have no automatic retention policy. Delete only copies you no longer
 need; do not remove active scratch files to make room. Large-file and
 slow-device resource budgets still require release validation.
 
-Before replacing the live database, Wealthfolio checks available space for a
-rollback copy plus 16 MiB of headroom. Startup recovery checks space for its
+Before replacing the live database, Fideko checks available space for a rollback
+copy plus 16 MiB of headroom. Startup recovery checks space for its
 original-file archive plus the same headroom. These checks use actual file sizes
 after staging; they do not reserve disk space or predict the total earlier
 staging cost. Concurrent writes, quotas or later service startup can still
