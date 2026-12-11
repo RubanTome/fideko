@@ -21,8 +21,8 @@ pnpm install --frozen-lockfile
 
 [Tauri's Android prerequisites](https://v2.tauri.app/start/prerequisites/#android)
 cover the SDK, NDK, Java, Rust targets, and their environment variables; they do
-not prescribe a custom ranlib launcher. Wealthfolio has an additional native
-build requirement: [the workspace Cargo manifest](../Cargo.toml) enables
+not prescribe a custom ranlib launcher. Fideko has an additional native build
+requirement: [the workspace Cargo manifest](../Cargo.toml) enables
 `bundled-sqlcipher-vendored-openssl` on `libsqlite3-sys` for database
 encryption. This builds OpenSSL from source and requires Perl and the NDK
 toolchain.

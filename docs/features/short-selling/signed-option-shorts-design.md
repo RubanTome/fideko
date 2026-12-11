@@ -5,11 +5,11 @@
 - Scope: generic signed-lot foundation with short options enabled first. Stock
   short selling remains product-gated and out of first-release UI scope.
 - Primary inputs: initial signed option shorts implementation plan, current
-  Wealthfolio code, and public SnapTrade broker documentation.
+  Fideko code, and public SnapTrade broker documentation.
 
 ## Executive Summary
 
-Wealthfolio should support short exposure through a generic signed-lot model:
+Fideko should support short exposure through a generic signed-lot model:
 
 - positive lot quantity means long exposure;
 - negative lot quantity means short exposure;

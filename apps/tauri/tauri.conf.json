@@ -39,7 +39,7 @@
       }
     }
   },
-  "productName": "Wealthfolio",
+  "productName": "Fideko",
   "mainBinaryName": "Wealthfolio",
   "version": "3.13.1",
   "identifier": "com.teymz.wealthfolio",
@@ -75,7 +75,7 @@
         "theme": "Light",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "title": "Wealthfolio",
+        "title": "Fideko",
         "width": 1440,
         "height": 960
       }

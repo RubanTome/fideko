@@ -28,12 +28,12 @@ Audience: Product, frontend, backend, desktop, web, and addon engineers
 ## 1. Purpose
 
 This document specifies a greenfield allocation target and rebalancing advisor
-for Wealthfolio. It should not be constrained by any existing pull request,
-prototype schema, or prototype UI. Existing Wealthfolio allocation and taxonomy
-services are treated only as platform capabilities.
+for Fideko. It should not be constrained by any existing pull request, prototype
+schema, or prototype UI. Existing Fideko allocation and taxonomy services are
+treated only as platform capabilities.
 
-The goal is to turn Wealthfolio from a current-allocation viewer into an
-allocation advisor that can answer:
+The goal is to turn Fideko from a current-allocation viewer into an allocation
+advisor that can answer:
 
 - What is my intended portfolio?
 - How far am I from it?
@@ -42,13 +42,13 @@ allocation advisor that can answer:
 - What exact draft trades would move me toward the target?
 - What tax, account, turnover, and cash constraints shaped the plan?
 
-This is product and engineering design, not investment advice. Wealthfolio
-should help users model and execute their own rules without implying that any
-asset mix is suitable for every user.
+This is product and engineering design, not investment advice. Fideko should
+help users model and execute their own rules without implying that any asset mix
+is suitable for every user.
 
-## 2. Current Wealthfolio Context
+## 2. Current Fideko Context
 
-Wealthfolio already has the core foundation needed for this feature:
+Fideko already has the core foundation needed for this feature:
 
 - Local-first portfolio data in SQLite.
 - Desktop through Tauri IPC.
@@ -86,7 +86,7 @@ Frontend
    reserve, and a trade constraint. These are related but not identical.
 
 4. Taxable accounts need restraint. Selling to rebalance may create tax impact.
-   Wealthfolio should prefer contribution-based correction when it satisfies the
+   Fideko should prefer contribution-based correction when it satisfies the
    policy.
 
 5. Drafts before action. The system proposes plans and trades. Users review,
@@ -175,7 +175,7 @@ Value averaging is a funding strategy. It defines a target portfolio value path
 over time and calculates the contribution needed to stay on that path. It is not
 an allocation target and not a rebalance trigger.
 
-In Wealthfolio it belongs under Funding Policy:
+In Fideko it belongs under Funding Policy:
 
 - Fixed top-up amount.
 - Percentage-of-plan top-up.
@@ -337,7 +337,7 @@ Rules:
 
 ### 5.5 RebalancePolicy
 
-Defines when Wealthfolio should prompt the user to rebalance.
+Defines when Fideko should prompt the user to rebalance.
 
 Fields:
 

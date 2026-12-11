@@ -533,7 +533,7 @@
     "italian": {
       "title": "イタリアの退職設定(fondo pensione、TFR、INPS)",
       "portfolio_title": "投資ポートフォリオ(Golden Butterfly、All-Weatherなど)",
-      "portfolio_desc": "これはWealthfolioが追跡するメインのポートフォリオです。リターンの前提、手数料負担、毎月の積立額をここで設定します。老後プランにおける主要な資産形成エンジンです。",
+      "portfolio_desc": "これはFidekoが追跡するメインのポートフォリオです。リターンの前提、手数料負担、毎月の積立額をここで設定します。老後プランにおける主要な資産形成エンジンです。",
       "fondo_title": "Fondo pensione integrativo(補完的年金基金)",
       "fondo_desc": "「年金基金を追加」で残高、積立額、想定利回り、支払開始年齢を入力します。月額を指定しない場合、設定した支払率で推計します。取り崩しは基金の枯渇時に終了し、終身年金は計画期間の終了までモデル化されます。",
       "inps_title": "Pensione INPS(公的年金 — previdenza obbligatoria)",

@@ -1,5 +1,5 @@
 [Unit]
-Description=Wealthfolio Investment Tracker
+Description=Fideko Investment Tracker
 After=network.target
 
 [Service]

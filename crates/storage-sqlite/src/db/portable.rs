@@ -143,7 +143,7 @@ fn validate_database(conn: &Connection, encrypted: bool, file_len: u64) -> anyho
             [table],
             |r| r.get(0),
         )?;
-        ensure!(exists, "This file is not a Wealthfolio database");
+        ensure!(exists, "This file is not a Fideko database");
     }
     // Backups before the key/value settings migration must reach the staged
     // migrations. The complete current schema is verified afterward.
@@ -152,7 +152,7 @@ fn validate_database(conn: &Connection, encrypted: bool, file_len: u64) -> anyho
         [],
         |r| r.get(0),
     )?;
-    ensure!(settings_exist, "This file is not a Wealthfolio database");
+    ensure!(settings_exist, "This file is not a Fideko database");
     use diesel::migration::MigrationSource;
     let known = <diesel_migrations::EmbeddedMigrations as MigrationSource<
         diesel::sqlite::Sqlite,
@@ -165,7 +165,7 @@ fn validate_database(conn: &Connection, encrypted: bool, file_len: u64) -> anyho
     for version in stmt.query_map([], |row| row.get::<_, String>(0))? {
         ensure!(
             known.contains(&version?),
-            "This backup needs a newer Wealthfolio version"
+            "This backup needs a newer Fideko version"
         );
     }
     Ok(())
@@ -197,7 +197,7 @@ fn migrate_and_validate(access: &DbAccess, root: &Path) -> anyhow::Result<()> {
     }
     ensure!(
         schema(&access.connect_rusqlite()?)? == schema(&reference.connect_rusqlite()?)?,
-        "The backup schema does not match a supported Wealthfolio database"
+        "The backup schema does not match a supported Fideko database"
     );
     Ok(())
 }

@@ -471,7 +471,7 @@ impl AgentTool for GetSpendingReport {
         "get_spending_report"
     }
     fn description(&self) -> &'static str {
-        "Read Wealthfolio's existing Spending report: current/prior income, consumption, saving, net, category breakdowns and daily series. Uses opted-in accounts, native transfer/exclusion policy and snapshot FX at each window end. Always inspect calculationQuality; native services omit unavailable FX and do not yet report completeness. No accounting changes or writes."
+        "Read Fideko's existing Spending report: current/prior income, consumption, saving, net, category breakdowns and daily series. Uses opted-in accounts, native transfer/exclusion policy and snapshot FX at each window end. Always inspect calculationQuality; native services omit unavailable FX and do not yet report completeness. No accounting changes or writes."
     }
     fn input_schema(&self) -> Value {
         report_schema(false)
@@ -522,7 +522,7 @@ impl AgentTool for GetSpendingInsight {
         "get_spending_insight"
     }
     fn description(&self) -> &'static str {
-        "Read the native Spending insight, reconciled groups, budgets, comparisons, pace and remaining amounts for a date window. Reuses Wealthfolio's current accounting and pure missing-group resolution. Both explicit comparison bounds override compare. Inspect calculationQuality before interpreting converted totals as complete."
+        "Read the native Spending insight, reconciled groups, budgets, comparisons, pace and remaining amounts for a date window. Reuses Fideko's current accounting and pure missing-group resolution. Both explicit comparison bounds override compare. Inspect calculationQuality before interpreting converted totals as complete."
     }
     fn input_schema(&self) -> Value {
         report_schema(true)

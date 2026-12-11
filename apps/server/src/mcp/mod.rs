@@ -15,7 +15,7 @@ use wealthfolio_mcp::McpServerBuilder;
 
 use crate::{config::Config, main_lib::AppState};
 
-const INSTRUCTIONS: &str = "Read and write access to the user's Wealthfolio portfolio: accounts, \
+const INSTRUCTIONS: &str = "Read and write access to the user's Fideko portfolio: accounts, \
 holdings, valuations, performance, activities, income, goals, health, classifications, spending, and \
 budgets. Write capabilities (drafting and committing activities, classification suggestions and commits, \
 organizing spending, and managing budgets) depend on the scopes granted to the access token in use. \

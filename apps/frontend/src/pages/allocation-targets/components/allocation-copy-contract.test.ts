@@ -78,7 +78,7 @@ describe("allocation copy contract (spec §7 and §10)", () => {
 
   it("says the adjustments were calculated, not entered into an empty worksheet", () => {
     expect(enAllocation.worksheet.reviewDisclaimer).toBe(
-      "Wealthfolio calculated these adjustments from your target, eligible securities, and allocation rule. Review and edit them before using the result. Nothing is submitted or executed.",
+      "Fideko calculated these adjustments from your target, eligible securities, and allocation rule. Review and edit them before using the result. Nothing is submitted or executed.",
     );
 
     // The reference branch's wording, from before the worksheet was prefilled.
@@ -96,7 +96,7 @@ describe("allocation copy contract (spec §7 and §10)", () => {
       expect(modelPresetTitle(preset, [])).toMatch(/^\d+(\.\d)?% \S/);
     }
     expect(enAllocation.presets.disclosure).toBe(
-      "Example weights only. They are not recommendations, and Wealthfolio has not assessed whether they fit you.",
+      "Example weights only. They are not recommendations, and Fideko has not assessed whether they fit you.",
     );
   });
 });

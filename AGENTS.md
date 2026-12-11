@@ -1,7 +1,7 @@
 # AGENTS.md
 
-Shared instructions for agents working on Wealthfolio, a local-first finance app
-with a React frontend, Tauri desktop/mobile runtime, and Axum web server.
+Shared instructions for agents working on Fideko, a local-first finance app with
+a React frontend, Tauri desktop/mobile runtime, and Axum web server.
 
 ## Working agreements
 

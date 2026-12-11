@@ -2,7 +2,7 @@
 name = "wealthfolio-ai"
 version.workspace = true
 edition.workspace = true
-description = "AI assistant with LLM orchestration using rig-core for Wealthfolio"
+description = "AI assistant with LLM orchestration using rig-core for Fideko"
 authors = ["Aziz Fadil"]
 license = "AGPL-3.0"
 repository = "https://github.com/wealthfolio/wealthfolio"

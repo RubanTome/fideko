@@ -63,7 +63,7 @@ describe("localized financial components", () => {
     expect(screen.queryByText("—")).not.toBeInTheDocument();
     expect(screen.getAllByText("$0.00")).toHaveLength(2);
   });
-  it("preserves Wealthfolio quote-unit symbols in gain amounts", () => {
+  it("preserves Fideko quote-unit symbols in gain amounts", () => {
     render(
       <FormattingProvider locale="US" uiLocale="en">
         <GainAmount value={12.34} currency="GBp" />

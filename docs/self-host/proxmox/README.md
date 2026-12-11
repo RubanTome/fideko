@@ -1,4 +1,4 @@
-# Wealthfolio on Proxmox VE
+# Fideko on Proxmox VE
 
 Three sensible install paths on Proxmox: a native LXC via the
 [community-scripts](https://community-scripts.github.io/ProxmoxVE/) project,

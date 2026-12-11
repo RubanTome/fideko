@@ -48,7 +48,7 @@ const extractedAddon = {
   files: [],
 } as unknown as ExtractedAddon;
 
-const refusal = new Error("This add-on needs a newer version of Wealthfolio.");
+const refusal = new Error("This add-on needs a newer version of Fideko.");
 
 describe("useAddonActions approval failures", () => {
   beforeEach(() => {

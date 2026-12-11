@@ -9,7 +9,7 @@ use wealthfolio_agent_tools::{AgentEnvironment, AgentTool, AgentToolCatalog};
 use crate::audit::AuditSink;
 use crate::handler::WealthfolioMcpHandler;
 
-/// Builds the Wealthfolio MCP Streamable HTTP service.
+/// Builds the Fideko MCP Streamable HTTP service.
 ///
 /// Defaults: the full MCP catalog (read + draft/suggest + commit tools,
 /// scope-filtered per token at the boundary), no audit sink, no instructions.

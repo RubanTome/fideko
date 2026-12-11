@@ -20,7 +20,7 @@ for (const dir of ["ltr", "rtl"]) {
     expect(accountResponse.ok(), await accountResponse.text()).toBeTruthy();
     const account = (await accountResponse.json()) as { id: string };
 
-    // The original bank values disagree with the prepared Wealthfolio columns.
+    // The original bank values disagree with the prepared Fideko columns.
     const csv = [
       "Transaction Date,Transaction Type,Sort Code,Account Number,Transaction Description,Debit Amount,Credit Amount,Balance,date,account,amount,activityType,subtype,comment",
       `2024-01-01,DEBIT,123456,00001234,Bank description,999,,1000,2024-02-02,${account.id},75,DEPOSIT,,Prepared comment`,

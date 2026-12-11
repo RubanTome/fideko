@@ -1,6 +1,6 @@
 # wealthfolio-ai
 
-LLM orchestration for the Wealthfolio assistant. Chat streaming, tool registry,
+LLM orchestration for the Fideko assistant. Chat streaming, tool registry,
 provider catalog, and the eval framework that keeps the agent honest.
 
 Built on [`rig-core`](https://crates.io/crates/rig-core) for provider

@@ -1,4 +1,4 @@
-Wealthfolio Server
+Fideko Server
 
 Overview
 - This crate runs the HTTP API (Axum) and serves static files for the web build.

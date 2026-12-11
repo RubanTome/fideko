@@ -102,7 +102,7 @@ pub(super) fn payment_amount_of(
         .then_some(amount)
 }
 
-/// Rule 5: the day Wealthfolio shows for the withdrawal, in the settings time zone.
+/// Rule 5: the day Fideko shows for the withdrawal, in the settings time zone.
 pub(super) fn payment_date(activity: &Activity, timezone: Tz) -> NaiveDate {
     activity_date_in_tz(activity.activity_date, timezone)
 }
@@ -142,7 +142,7 @@ impl StoredPayment {
         })
     }
 
-    /// Rule 5: the payment on the day Wealthfolio shows for it in `timezone`.
+    /// Rule 5: the payment on the day Fideko shows for it in `timezone`.
     pub fn dated(&self, timezone: Tz) -> LoanPayment {
         LoanPayment {
             activity_id: self.activity_id.clone(),

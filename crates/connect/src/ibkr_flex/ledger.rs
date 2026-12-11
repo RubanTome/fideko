@@ -1,6 +1,6 @@
 //! What the IBKR Flex sync needs from the local portfolio beyond importing
 //! activities: removing trades IBKR cancelled after they were imported, and
-//! reading the cash balances and positions Wealthfolio computed, to reconcile
+//! reading the cash balances and positions Fideko computed, to reconcile
 //! them with IBKR's own figures.
 //!
 //! The reads go through the portfolio coordinator: the sync first runs a
@@ -42,7 +42,7 @@ pub struct RemovedTrades {
     pub kept_user_modified: usize,
 }
 
-/// Cash balances by currency and quantities by position key, as Wealthfolio computes them.
+/// Cash balances by currency and quantities by position key, as Fideko computes them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AccountBook {
     pub cash: BTreeMap<String, Decimal>,
@@ -62,7 +62,7 @@ pub trait IbkrLedger: Send + Sync {
     async fn account_book(&self, account_id: &str) -> CoreResult<AccountBook>;
 }
 
-/// How a position is matched between IBKR and Wealthfolio: its symbol in upper
+/// How a position is matched between IBKR and Fideko: its symbol in upper
 /// case, options in compact OCC form (`AAPL  260116C00200000` → `AAPL260116C00200000`).
 pub fn position_key(symbol: &str) -> String {
     let symbol = symbol.trim();

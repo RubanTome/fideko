@@ -90,7 +90,7 @@ pub struct IbkrAccountSyncResult {
 pub enum IbkrReconciliationStatus {
     Matched,
     Mismatched,
-    /// A section was missing from the statement, or Wealthfolio's figures could not be read.
+    /// A section was missing from the statement, or Fideko's figures could not be read.
     Unverified,
 }
 
@@ -101,7 +101,7 @@ pub struct IbkrCashReconciliation {
     pub currency: String,
     pub ibkr: String,
     pub wealthfolio: String,
-    /// Wealthfolio minus IBKR.
+    /// Fideko minus IBKR.
     pub difference: String,
 }
 
@@ -112,7 +112,7 @@ pub struct IbkrPositionReconciliation {
     pub symbol: String,
     pub ibkr: String,
     pub wealthfolio: String,
-    /// Wealthfolio minus IBKR.
+    /// Fideko minus IBKR.
     pub difference: String,
 }
 
@@ -534,7 +534,7 @@ fn decimal_text(value: Decimal) -> String {
     value.normalize().to_string()
 }
 
-/// Compare the statement's Cash Report and Open Positions with Wealthfolio's figures.
+/// Compare the statement's Cash Report and Open Positions with Fideko's figures.
 /// Cash is compared to the cent, quantities to 1e-6.
 fn reconcile(
     ibkr_account_id: &str,
@@ -1688,7 +1688,7 @@ mod tests {
         }
 
         /// Records the cancellations it is asked to remove; reports `book` as
-        /// Wealthfolio's figures.
+        /// Fideko's figures.
         #[derive(Default)]
         struct FakeLedger {
             cancelled: Mutex<Vec<CancelledTrade>>,

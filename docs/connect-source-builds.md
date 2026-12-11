@@ -3,9 +3,9 @@
 Connect is optional. Source builds can use the official public authentication
 settings and the public production defaults in
 [`config/connect.defaults.json`](../config/connect.defaults.json). No access to
-Wealthfolio's private repositories, CI settings or storage credentials is
-needed. Sign in with your Wealthfolio account; paid features require an eligible
-Connect subscription.
+Fideko's private repositories, CI settings or storage credentials is needed.
+Sign in with your Fideko account; paid features require an eligible Connect
+subscription.
 
 The auth URL and publishable key are public application settings. Use the values
 below rather than credentials from your own Supabase project. Never use a secret

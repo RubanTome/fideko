@@ -85,7 +85,7 @@ export default function AboutSettingsPage() {
             className="h-12 w-12 rounded-md shadow"
           />
           <div className="flex flex-col">
-            <CardTitle className="text-xl">Wealthfolio</CardTitle>
+            <CardTitle className="text-xl">Fideko</CardTitle>
             <CardDescription>
               {t("settings:about_version", { version: version || "N/A" })}
             </CardDescription>
@@ -94,22 +94,13 @@ export default function AboutSettingsPage() {
         <CardContent className="space-y-6">
           <div className="space-y-4">
             <p className="text-muted-foreground text-sm">{t("settings:about_tagline")}</p>
+            <p className="text-muted-foreground text-xs">{t("settings:about_based_on")}</p>
             <div className="flex flex-wrap items-center gap-2">
               {!isMobile && (
                 <Button size="sm" onClick={handleCheckForUpdates} disabled={isCheckingUpdate}>
                   {t("settings:about_check_update_button")}
                 </Button>
               )}
-              <ExternalLink
-                href="https://wealthfolio.app"
-                className={cn(
-                  buttonVariants({ variant: "outline", size: "sm" }),
-                  "inline-flex items-center gap-2",
-                )}
-              >
-                <Icons.Globe className="h-4 w-4" />
-                {t("settings:about_website_button")}
-              </ExternalLink>
               <ExternalLink
                 href="https://wealthfolio.app/docs/introduction/"
                 className={cn(
@@ -121,7 +112,7 @@ export default function AboutSettingsPage() {
                 {t("settings:about_docs_button")}
               </ExternalLink>
               <ExternalLink
-                href="https://github.com/wealthfolio/wealthfolio"
+                href="https://github.com/RubanTome/fideko"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
                   "inline-flex items-center gap-2",
@@ -209,7 +200,7 @@ export default function AboutSettingsPage() {
                 {t("settings:about_email_button")}
               </ExternalLink>
               <ExternalLink
-                href="https://github.com/wealthfolio/wealthfolio/issues"
+                href="https://github.com/RubanTome/fideko/issues"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
                   "inline-flex items-center gap-2",

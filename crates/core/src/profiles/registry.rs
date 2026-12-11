@@ -222,7 +222,7 @@ impl ProfileRegistry {
             .open(owner_path)
             .map_err(storage_error)?;
         owner.try_lock_exclusive().map_err(|_| {
-            ProfileError::Unavailable("Another Wealthfolio process owns these profiles.".into())
+            ProfileError::Unavailable("Another Fideko process owns these profiles.".into())
         })?;
         let path = root.join(REGISTRY_FILE);
         let backup = root.join(REGISTRY_BACKUP);

@@ -22,7 +22,7 @@ use super::RunningServer;
 /// Fixed default port; falls back to a random port when already in use.
 pub const DEFAULT_PORT: u16 = 8639;
 
-const INSTRUCTIONS: &str = "Read and write access to the user's Wealthfolio portfolio: accounts, \
+const INSTRUCTIONS: &str = "Read and write access to the user's Fideko portfolio: accounts, \
 holdings, valuations, performance, activities, income, goals, health, classifications, spending, and \
 budgets. Write capabilities (drafting and committing activities, classification suggestions and commits, \
 organizing spending, and managing budgets) depend on the scopes granted to the access token in use. \

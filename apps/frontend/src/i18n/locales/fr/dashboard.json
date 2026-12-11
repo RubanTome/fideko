@@ -1,6 +1,6 @@
 {
   "title": "Tableau de bord",
-  "welcome_message": "Bienvenue sur Wealthfolio",
+  "welcome_message": "Bienvenue sur Fideko",
   "total_value": "Valeur totale",
   "total_gain": "Gain total",
   "total_gain_percent": "Gain total %",
@@ -105,7 +105,7 @@
     "values_without_returns": "Les valeurs des comptes sont affichées sans rendements de période.",
     "failed_to_load": "Échec du chargement des comptes",
     "failed_to_load_performance": "Échec du chargement des indicateurs de performance",
-    "try_restarting": "Réessayez. Si le problème persiste, redémarrez Wealthfolio ou contactez le support."
+    "try_restarting": "Réessayez. Si le problème persiste, redémarrez Fideko ou contactez le support."
   },
   "accounts_count_one": "{{count}} compte",
   "accounts_count_other": "{{count}} comptes",

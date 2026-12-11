@@ -17,7 +17,7 @@ pnpm check
 The install supplies the platform-specific compiler, linter, and formatter
 binaries. Keep optional dependencies enabled; no separate Go installation or
 Rust build is needed for these frontend checks. Rust is still required for
-building and running Wealthfolio's native applications and server.
+building and running Fideko's native applications and server.
 
 In VS Code, install the recommended Oxc, ESLint, and TypeScript native
 extensions from `.vscode/extensions.json`, then reload the window. Oxfmt

@@ -525,13 +525,13 @@ fn readme(
         (Some(start), Some(end)) => format!("{} to {}", format_date(start), format_date(end)),
     };
     let mut text = format!(
-        "Wealthfolio data export\n\
+        "Fideko data export\n\
          \n\
-         Exported on {} from Wealthfolio {}. Base currency: {}.\n\
+         Exported on {} from Fideko {}. Base currency: {}.\n\
          Archived accounts: {}. Date range: {}.\n\
          \n\
          These files are for spreadsheets and other apps. They can't be restored\n\
-         into Wealthfolio: use a backup for that. Projections for goals and loan\n\
+         into Fideko: use a backup for that. Projections for goals and loan\n\
          schedules aren't included: export them from the goal or the loan.\n\
          \n\
          Files:\n",
@@ -656,9 +656,7 @@ mod tests {
             ..ExportOptions::default()
         };
         let text = readme(&sections, &options, date(2026, 11, 8), "3.12.0", "EUR");
-        assert!(
-            text.contains("Exported on 2026-11-08 from Wealthfolio 3.12.0. Base currency: EUR.")
-        );
+        assert!(text.contains("Exported on 2026-11-08 from Fideko 3.12.0. Base currency: EUR."));
         assert!(text.contains("Archived accounts: left out. Date range: from 2026-01-01."));
         assert!(text.contains("- assets-and-liabilities.csv (2 rows):"));
         assert!(!text.contains("- accounts.csv"));

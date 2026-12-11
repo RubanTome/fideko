@@ -1,6 +1,6 @@
 {
   "title": "Dashboard",
-  "welcome_message": "Benvenuto in Wealthfolio",
+  "welcome_message": "Benvenuto in Fideko",
   "total_value": "Valore totale",
   "total_gain": "Guadagno totale",
   "total_gain_percent": "Guadagno totale %",
@@ -105,7 +105,7 @@
     "values_without_returns": "I valori dei conti sono mostrati senza i rendimenti del periodo.",
     "failed_to_load": "Impossibile caricare i conti",
     "failed_to_load_performance": "Impossibile caricare le metriche di performance",
-    "try_restarting": "Riprova. Se il problema persiste, riavvia Wealthfolio o contatta l’assistenza."
+    "try_restarting": "Riprova. Se il problema persiste, riavvia Fideko o contatta l’assistenza."
   },
   "accounts_count_one": "{{count}} conto",
   "accounts_count_many": "{{count}} conti",

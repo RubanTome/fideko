@@ -1,6 +1,6 @@
 //! Background scheduler for periodic broker sync.
 //!
-//! Runs a fixed 4-hour interval sync for the Docker/Web server: Wealthfolio
+//! Runs a fixed 4-hour interval sync for the Docker/Web server: Fideko
 //! Connect when `connect-sync` is compiled, and the IBKR Flex import (always
 //! compiled, off until the user enables it).
 

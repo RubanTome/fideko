@@ -1,4 +1,4 @@
-//! Wealthfolio Device Sync - Cloud-based device synchronization for Wealthfolio.
+//! Fideko Device Sync - Cloud-based device synchronization for Fideko.
 //!
 //! This crate provides the API client and types for device enrollment, pairing,
 //! and E2EE synchronization via the Wealthfolio Connect cloud service.
