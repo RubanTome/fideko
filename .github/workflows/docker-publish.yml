@@ -1,154 +1,125 @@
-name: Docker
+name: Docker image
+
+# Builds the self-hosted server image for linux/amd64 (the home server's
+# architecture), smoke-tests it, publishes it to GHCR and moves the git tag
+# that the in-app update check reads (apps/server/src/updates.rs):
+#
+#   main (push)             -> ghcr.io/<owner>/fideko:latest, :sha-<commit>; tag image-latest
+#   pull request (called by -> ghcr.io/<owner>/fideko:staging, :pr-<number>,
+#   pr-check.yml once every    :sha-<commit>; tag image-staging
+#   check is green)
+#   manual run              -> build and smoke test only, nothing published
+#
+# Docker layers are cached in the Actions cache. Only main writes it, so pull
+# requests start from main's compiled dependencies without evicting them.
 
 on:
   push:
-    tags: ["v*.*.*"]
-  # Manual runs (including existing tags) only build and test.
+    branches: [main]
+    # Documentation and agent notes do not change the image; skipping them
+    # avoids announcing an "update" that contains nothing new.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".claude/**"
+  workflow_call:
+    inputs:
+      channel:
+        description: "Release channel to publish: staging"
+        type: string
+        required: true
+      pr-number:
+        description: "Pull request number, for the pr-<number> tag"
+        type: string
+        required: true
+      sha:
+        description: "Commit to build (the pull request head)"
+        type: string
+        required: true
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "apps/server/**"
-      - "crates/storage-sqlite/**"
-      - "crates/core/src/profiles/**"
-      - "crates/core/src/secrets/**"
-      - "crates/device-sync/**"
-      - "crates/connect/**"
-      - "crates/core/src/connect_config.rs"
-      - "config/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "rust-toolchain.toml"
-      - "Dockerfile"
-      - ".dockerignore"
-      - ".github/scripts/**"
-      - ".github/workflows/docker-publish.yml"
-      - ".github/workflows/release.yml"
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+  image:
+    name: Build, test and publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     permissions:
-      contents: read
+      # Move the image-<channel> tag once the image is published.
+      contents: write
       packages: write
+    # One publish per channel at a time, in order, so the channel tag and the
+    # image tag always end on the same build.
+    concurrency:
+      group:
+        docker-image-${{ inputs.channel || (github.event_name == 'push' && 'latest') ||
+        github.run_id }}
+      cancel-in-progress: false
+    env:
+      CHANNEL: ${{ inputs.channel || (github.event_name == 'push' && 'latest') || '' }}
+      BUILD_SHA: ${{ inputs.sha || github.sha }}
+      PR_NUMBER: ${{ inputs.pr-number }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check Connect build configuration
-        env:
-          CONNECT_AUTH_URL: ${{ vars.CONNECT_AUTH_URL }}
-          CONNECT_AUTH_PUBLISHABLE_KEY: ${{ vars.CONNECT_AUTH_PUBLISHABLE_KEY }}
-          CONNECT_STORAGE_ALLOWED_HOSTS: ${{ secrets.CONNECT_STORAGE_ALLOWED_HOSTS }}
-        run: python3 .github/scripts/check_connect_build.py --github-env
-      - uses: docker/setup-buildx-action@v3
-      - name: Image metadata
-        id: meta
-        uses: docker/metadata-action@v5
         with:
-          images: wealthfolio/wealthfolio
-      - name: Build native image once
-        uses: docker/build-push-action@v5
+          ref: ${{ env.BUILD_SHA }}
+
+      - name: Resolve image name
+        # GHCR names must be lowercase; the owner is "RubanTome".
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
         with:
           context: .
-          platforms: linux/${{ matrix.arch }}
+          platforms: linux/amd64
           load: true
-          tags: wealthfolio-smoke:ci
-          labels: ${{ steps.meta.outputs.labels }}
-          # Third-party Rust dependencies exported by cache-warm.yml. Read before
-          # any registry login, so PRs (including forks') import it anonymously.
-          # Release tags skip it: every ref shares that cache tag, so published
-          # images compile their dependencies here.
-          cache-from:
-            ${{ !startsWith(github.ref, 'refs/tags/') &&
-            format('type=registry,ref=ghcr.io/{0}/wealthfolio-build-cache:deps-{1}',
-            github.repository_owner, matrix.arch) || '' }}
-          # Secret values do not invalidate Docker's cache; compile current destinations.
-          no-cache-filters: backend
-          secrets: |
-            connect-storage-hosts=${{ env.CONNECT_STORAGE_ALLOWED_HOSTS }}
+          tags: fideko-smoke:ci
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.BUILD_SHA }}
+            org.opencontainers.image.title=Fideko
           build-args: |
-            CONNECT_AUTH_URL=${{ vars.CONNECT_AUTH_URL }}
-            CONNECT_AUTH_PUBLISHABLE_KEY=${{ vars.CONNECT_AUTH_PUBLISHABLE_KEY }}
-            CONNECT_API_URL=${{ vars.CONNECT_API_URL }}
-      - name: Test runtime compatibility and encryption in the built image
-        run: |
-          python3 .github/scripts/encryption_smoke.py --image wealthfolio-smoke:ci
-          python3 .github/scripts/encryption_smoke.py --image wealthfolio-smoke:ci --user 99:100
-      - name: Log into Docker Hub
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Log into GHCR
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Upload tested image under a staging tag
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        env:
-          GHCR_IMAGE: ghcr.io/${{ github.repository_owner }}/wealthfolio
-          STAGING_TAG: ci-${{ github.run_id }}-${{ matrix.arch }}
-        run: |
-          for image in docker.io/wealthfolio/wealthfolio docker.io/afadil/wealthfolio "$GHCR_IMAGE"; do
-            docker tag wealthfolio-smoke:ci "$image:$STAGING_TAG"
-            docker push "$image:$STAGING_TAG"
-          done
+            FIDEKO_BUILD_SHA=${{ env.BUILD_SHA }}
+          cache-from: type=gha,scope=fideko-server
+          cache-to:
+            ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' &&
+            'type=gha,scope=fideko-server,mode=max' || '' }}
 
-  publish:
-    # Release tags move only after BOTH architectures have passed their tests.
-    needs: build
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-      - uses: docker/login-action@v3
+      - name: Smoke test the image (startup, health, encryption, non-root users)
+        run: |
+          python3 .github/scripts/encryption_smoke.py --image fideko-smoke:ci
+          python3 .github/scripts/encryption_smoke.py --image fideko-smoke:ci --user 99:100
+
+      - name: Log into GHCR
+        if: env.CHANNEL != ''
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Extract release tags
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: |
-            docker.io/wealthfolio/wealthfolio
-            docker.io/afadil/wealthfolio
-            ghcr.io/${{ github.repository_owner }}/wealthfolio
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ !contains(github.ref, '-') }}
-            type=sha,format=long
-      - name: Publish manifests from tested images (no rebuild)
-        env:
-          RELEASE_TAGS: ${{ steps.meta.outputs.tags }}
-          STAGING_PREFIX: ci-${{ github.run_id }}
+
+      - name: Publish the tested image
+        if: env.CHANNEL != ''
         run: |
-          while IFS= read -r tag; do
-            test -n "$tag"
-            image="${tag%:*}"
-            docker buildx imagetools create --tag "$tag" \
-              "$image:$STAGING_PREFIX-amd64" "$image:$STAGING_PREFIX-arm64"
-          done <<< "$RELEASE_TAGS"
+          tags=("$CHANNEL" "sha-$BUILD_SHA")
+          if [ -n "$PR_NUMBER" ]; then tags+=("pr-$PR_NUMBER"); fi
+          for tag in "${tags[@]}"; do
+            docker tag fideko-smoke:ci "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+          {
+            echo "### Image published"
+            echo
+            for tag in "${tags[@]}"; do echo "- \`$IMAGE:$tag\`"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Announce the build to the in-app update check
+        if: env.CHANNEL != ''
+        run: |
+          git tag --force "image-$CHANNEL" "$BUILD_SHA"
+          git push --force origin "refs/tags/image-$CHANNEL"

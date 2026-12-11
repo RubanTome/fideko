@@ -37,6 +37,7 @@ export const COMMANDS: CommandMap = {
   is_auto_update_check_enabled: { method: "GET", path: "/settings/auto-update-enabled" },
   get_app_info: { method: "GET", path: "/app/info" },
   check_update: { method: "GET", path: "/app/check-update" },
+  install_app_update: { method: "POST", path: "/app/install-update" },
   get_database_encryption_status: {
     method: "GET",
     path: "/utilities/database/encryption",

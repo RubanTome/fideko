@@ -194,7 +194,10 @@ export function UpdateDialog() {
             {/* Version badge */}
             <div className="mb-4 flex items-center gap-3">
               <span className="bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-sm font-medium">
-                <Icons.Sparkles className="h-3.5 w-3.5" />v{updateInfo.latestVersion}
+                <Icons.Sparkles className="h-3.5 w-3.5" />
+                {/* Self-hosted builds are identified by commit, not by semver. */}
+                {isTauri ? "v" : ""}
+                {updateInfo.latestVersion}
               </span>
               {releaseDate && <span className="text-muted-foreground text-sm">{releaseDate}</span>}
             </div>
@@ -318,12 +321,17 @@ export function UpdateDialog() {
                       {t("common:component.update_now")}
                     </Button>
                   )
-                ) : (
-                  <Button onClick={handleOpenStore} disabled={!updateInfo.storeUrl}>
+                ) : updateInfo.canInstall ? (
+                  <Button onClick={handleInstall}>
+                    <Icons.Download className="me-2 h-4 w-4" />
+                    {t("common:component.update_now")}
+                  </Button>
+                ) : updateInfo.storeUrl ? (
+                  <Button onClick={handleOpenStore}>
                     <Icons.ExternalLink className="me-2 h-4 w-4" />
                     {t("common:component.view_release")}
                   </Button>
-                )}
+                ) : null}
               </div>
             </div>
           )}

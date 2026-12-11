@@ -301,6 +301,22 @@ jobs:
           cargo check --locked -p wealthfolio-app --target aarch64-apple-ios
           cargo check --locked -p wealthfolio-app --target aarch64-apple-ios-sim
 
+  docker-image:
+    name: Docker image (staging)
+    # Runs only once every required check passed (the implicit success()), so
+    # the staging image on the home server is always a green build.
+    needs: build-status
+    # Fork pull requests get no write token; ours come from this repository.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/docker-publish.yml
+    with:
+      channel: staging
+      pr-number: ${{ github.event.pull_request.number }}
+      sha: ${{ github.event.pull_request.head.sha }}
+
   build-status:
     name: Build Status
     timeout-minutes: 5

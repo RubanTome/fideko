@@ -115,3 +115,28 @@ it("offers to install when the app updates itself", async () => {
   expect(await screen.findByRole("button", { name: "Update Now" })).toBeVisible();
   cleanup();
 });
+
+it.each([
+  [true, true],
+  [false, false],
+])(
+  "a self-hosted server offers to install only when it has an updater (canInstall=%s)",
+  async (canInstall, offered) => {
+    vi.mocked(checkForUpdates).mockResolvedValueOnce({
+      currentVersion: "",
+      latestVersion: "fedcba9",
+      notes: "feat: something new",
+      isAppStoreBuild: false,
+      changelogUrl: "https://github.com/RubanTome/fideko/compare/0123456...fedcba9",
+      canInstall,
+    });
+    const cleanup = renderDialog();
+    expect(await screen.findByText("New Update Available")).toBeVisible();
+    // Builds are named by commit, without the semver "v".
+    expect(screen.getByText("fedcba9")).toBeVisible();
+    expect(screen.getByRole("button", { name: "View Changelog" })).toBeVisible();
+    expect(screen.queryAllByRole("button", { name: "Update Now" })).toHaveLength(offered ? 1 : 0);
+    expect(screen.queryByRole("button", { name: "View Release" })).not.toBeInTheDocument();
+    cleanup();
+  },
+);

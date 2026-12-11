@@ -72,6 +72,10 @@ COPY --from=planner /app/recipe.json recipe.json
 RUN xx-cargo chef cook --locked --release -p wealthfolio-server --recipe-path recipe.json
 
 FROM deps AS backend
+# Commit this image is built from; the server compares it with the newest
+# published image to offer in-app updates (empty for local builds).
+ARG FIDEKO_BUILD_SHA=
+ENV FIDEKO_BUILD_SHA=${FIDEKO_BUILD_SHA}
 # Wealthfolio Connect configuration (baked into server binary at build time)
 ARG CONNECT_AUTH_URL=
 ARG CONNECT_AUTH_PUBLISHABLE_KEY=
