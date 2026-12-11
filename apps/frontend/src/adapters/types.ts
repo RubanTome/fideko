@@ -197,6 +197,8 @@ export interface AppInfo {
   version: string;
   dbPath: string;
   logsDir: string;
+  /** Web only: commit of a CI-built server image; absent in local builds. */
+  buildSha?: string | null;
 }
 
 /**

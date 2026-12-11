@@ -1638,6 +1638,8 @@ export interface UpdateInfo {
   screenshots?: string[];
   /** Set when something other than the app installs updates. */
   externalUpdateSource?: ExternalUpdateSource | null;
+  /** Web only: the server can install this update itself (Docker updater configured). */
+  canInstall?: boolean;
 }
 
 /** How updates arrive when the in-app updater must leave them to something else. */

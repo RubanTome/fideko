@@ -1,5 +1,4 @@
 use std::{
-    collections::HashMap,
     path::Path as StdPath,
     sync::Arc,
     time::{Duration, Instant},
@@ -8,12 +7,14 @@ use tokio::sync::Mutex;
 
 use crate::{
     api::shared::{process_portfolio_job, PortfolioJobConfig},
-    error::ApiResult,
+    error::{ApiError, ApiResult},
     main_lib::AppState,
+    updates,
 };
-use axum::{routing::get, Json, Router};
-use reqwest::StatusCode as HttpStatusCode;
-use semver::Version;
+use axum::{
+    routing::{get, post},
+    Json, Router,
+};
 use serde::Deserialize;
 use wealthfolio_core::{
     quotes::MarketSyncMode,
@@ -108,12 +109,12 @@ async fn is_auto_update_check_enabled(
     Ok(Json(enabled))
 }
 
-const WEB_RUNTIME_TARGET: &str = "web-docker";
-
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 struct AppInfoResponse {
     version: String,
+    /// Commit of a CI-built image; absent in local builds.
+    build_sha: Option<&'static str>,
     db_path: String,
     logs_dir: String,
 }
@@ -137,24 +138,10 @@ async fn get_app_info(
 
     Ok(Json(AppInfoResponse {
         version,
+        build_sha: updates::build_sha(),
         db_path,
         logs_dir,
     }))
-}
-
-#[derive(Deserialize)]
-struct UpdatePlatformInfo {
-    url: Option<String>,
-}
-
-#[derive(Deserialize)]
-struct UpdateCheckResponseRaw {
-    version: String,
-    notes: Option<String>,
-    pub_date: Option<String>,
-    platforms: HashMap<String, UpdatePlatformInfo>,
-    changelog_url: Option<String>,
-    screenshots: Option<Vec<String>>,
 }
 
 #[derive(serde::Serialize, Clone)]
@@ -167,39 +154,14 @@ struct UpdateCheckResponse {
     download_url: Option<String>,
     changelog_url: Option<String>,
     screenshots: Option<Vec<String>>,
+    /// Whether `POST /app/install-update` can install it (an updater is configured).
+    can_install: bool,
 }
 
 static UPDATE_CACHE: std::sync::LazyLock<Mutex<Option<(Instant, UpdateCheckResponse)>>> =
     std::sync::LazyLock::new(|| Mutex::new(None));
+// Also keeps the server under GitHub's anonymous rate limit (60 requests/hour).
 const UPDATE_CACHE_TTL: Duration = Duration::from_secs(60 * 60); // 1 hour
-
-fn normalize_target(target: Option<String>) -> String {
-    match target
-        .or_else(|| Some(WEB_RUNTIME_TARGET.to_string()))
-        .unwrap_or_else(|| WEB_RUNTIME_TARGET.to_string())
-        .to_lowercase()
-        .as_str()
-    {
-        "macos" | "darwin" => "darwin".to_string(),
-        "windows" | "win32" => "windows".to_string(),
-        "linux" => "linux".to_string(),
-        "web-docker" => WEB_RUNTIME_TARGET.to_string(),
-        other => other.to_string(),
-    }
-}
-
-fn normalize_arch(arch: Option<String>) -> String {
-    match arch
-        .or_else(|| Some(std::env::consts::ARCH.to_string()))
-        .unwrap_or_else(|| "x86_64".to_string())
-        .to_lowercase()
-        .as_str()
-    {
-        "arm64" | "aarch64" => "aarch64".to_string(),
-        "x86_64" | "x64" | "amd64" => "x86_64".to_string(),
-        other => other.to_string(),
-    }
-}
 
 #[derive(Deserialize)]
 struct CheckUpdateQuery {
@@ -207,6 +169,8 @@ struct CheckUpdateQuery {
     force: bool,
 }
 
+/// Compare this build with the newest image CI published on the configured
+/// channel (see `crate::updates`).
 async fn check_update(
     axum::extract::Query(query): axum::extract::Query<CheckUpdateQuery>,
 ) -> ApiResult<Json<UpdateCheckResponse>> {
@@ -220,59 +184,34 @@ async fn check_update(
         }
     }
 
-    let current_version_str = env!("CARGO_PKG_VERSION").to_string();
-    let target = normalize_target(None);
-    let arch = normalize_arch(None);
-    let request_url = format!(
-        "https://wealthfolio.app/releases/{}/{}/{}",
-        target, arch, current_version_str
-    );
+    let config = updates::config();
+    let current = updates::build_sha();
+    let published =
+        updates::fetch_published_build(&wealthfolio_http::client(), config.channel).await?;
 
-    let client = wealthfolio_http::client();
-    let response = client
-        .get(&request_url)
-        .header("X-Client-Runtime", WEB_RUNTIME_TARGET)
-        .send()
-        .await
-        .map_err(|e| anyhow::anyhow!("Failed to query update endpoint: {e}"))?;
-
-    let result = if response.status() == HttpStatusCode::NOT_FOUND {
-        UpdateCheckResponse {
+    let result = match published {
+        Some(build) if updates::is_newer(current, &build.sha) => UpdateCheckResponse {
+            update_available: true,
+            latest_version: build.short_sha().to_string(),
+            notes: Some(build.summary.clone()).filter(|summary| !summary.is_empty()),
+            pub_date: build.date.clone(),
+            download_url: None,
+            changelog_url: current.map(|current| updates::compare_url(current, &build.sha)),
+            screenshots: None,
+            can_install: config.updater.is_some(),
+        },
+        _ => UpdateCheckResponse {
             update_available: false,
-            latest_version: current_version_str,
+            latest_version: current
+                .map(|sha| updates::short_sha(sha).to_string())
+                .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string()),
             notes: None,
             pub_date: None,
             download_url: None,
             changelog_url: None,
             screenshots: None,
-        }
-    } else {
-        let payload: UpdateCheckResponseRaw = response
-            .json()
-            .await
-            .map_err(|e| anyhow::anyhow!("Failed to parse update response: {e}"))?;
-
-        let current_version =
-            Version::parse(&current_version_str).unwrap_or_else(|_| Version::new(0, 0, 0));
-        let latest_version =
-            Version::parse(&payload.version).unwrap_or_else(|_| current_version.clone());
-        let update_available = latest_version > current_version;
-
-        let platform_key = format!("{}-{}", target, arch);
-        let download_url = payload
-            .platforms
-            .get(&platform_key)
-            .and_then(|p| p.url.clone());
-
-        UpdateCheckResponse {
-            update_available,
-            latest_version: payload.version,
-            notes: payload.notes,
-            pub_date: payload.pub_date,
-            download_url,
-            changelog_url: payload.changelog_url,
-            screenshots: payload.screenshots,
-        }
+            can_install: false,
+        },
     };
 
     // Cache the response
@@ -284,6 +223,21 @@ async fn check_update(
     Ok(Json(result))
 }
 
+/// Ask the configured updater (Watchtower) to pull the newest image and
+/// recreate this container. The data volume is kept, and the server backs the
+/// database up before running any migration of the new version.
+async fn install_update() -> ApiResult<axum::http::StatusCode> {
+    let Some(updater) = updates::config().updater.as_ref() else {
+        return Err(ApiError::NotImplemented(
+            "In-app updates are not configured on this server (WF_UPDATER_URL)".into(),
+        ));
+    };
+    updates::trigger_update(&wealthfolio_http::client(), updater)
+        .await
+        .map_err(|error| ApiError::Internal(error.to_string()))?;
+    Ok(axum::http::StatusCode::ACCEPTED)
+}
+
 pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/settings", get(get_settings).put(update_settings))
@@ -293,6 +247,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         )
         .route("/app/info", get(get_app_info))
         .route("/app/check-update", get(check_update))
+        .route("/app/install-update", post(install_update))
 }
 
 #[cfg(test)]

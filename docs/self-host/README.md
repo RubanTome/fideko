@@ -13,21 +13,20 @@ own repositories.
 
 ## Image
 
-Multi-arch (`linux/amd64`, `linux/arm64`), published on every `v*.*.*` tag:
+`linux/amd64`, published on GHCR by CI (`.github/workflows/docker-publish.yml`):
 
-| Registry   | Image                                         |
-| ---------- | --------------------------------------------- |
-| Docker Hub | `wealthfolio/wealthfolio:latest` _(primary)_  |
-| Docker Hub | `afadil/wealthfolio:latest` _(legacy mirror)_ |
-| GHCR       | `ghcr.io/wealthfolio/wealthfolio:latest`      |
+| Tag                                     | Built from                                |
+| --------------------------------------- | ----------------------------------------- |
+| `ghcr.io/rubantome/fideko:latest`       | every merge to `main`                     |
+| `ghcr.io/rubantome/fideko:staging`      | the newest pull request with green checks |
+| `ghcr.io/rubantome/fideko:sha-<commit>` | that exact commit                         |
 
 ```bash
-docker pull wealthfolio/wealthfolio:latest
+docker pull ghcr.io/rubantome/fideko:latest
 ```
 
-Existing deployments that pin `afadil/wealthfolio:latest` keep working — both
-Docker Hub repos receive the same multi-arch build from CI. New deployments
-should prefer `wealthfolio/wealthfolio`.
+Ready-made Portainer stacks with in-app updates are in
+[`deploy/`](../../deploy/README.md).
 
 ## Reverse proxies and profile startup
 

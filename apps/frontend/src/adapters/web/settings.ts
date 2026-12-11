@@ -185,6 +185,7 @@ interface WebUpdateCheckResponse {
   downloadUrl?: string;
   changelogUrl?: string;
   screenshots?: string[];
+  canInstall?: boolean;
 }
 
 /**
@@ -210,15 +211,45 @@ export const checkForUpdates = async (options?: {
     storeUrl: response.downloadUrl,
     changelogUrl: response.changelogUrl,
     screenshots: response.screenshots,
+    canInstall: response.canInstall ?? false,
   };
 };
 
+const RESTART_POLL_INTERVAL_MS = 3_000;
+const RESTART_TIMEOUT_MS = 10 * 60 * 1_000;
+
+/** The running server's build, or `undefined` while it is unreachable. */
+async function readServerBuild(): Promise<string | null | undefined> {
+  try {
+    const info = await invoke<AppInfo>("get_app_info");
+    return info.buildSha ?? null;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
- * Download and install an available update.
- * Not supported in web - users update via Docker/manual download.
+ * Install an available update on a self-hosted server.
+ * The server asks its updater (Watchtower) to pull the new image and recreate
+ * the container; the data volume is kept. Reloads the page once the server
+ * is back (it went down, or now reports another build) so the new frontend loads.
  */
-export const installUpdate = (): Promise<void> => {
-  return Promise.reject(new Error("Updates can only be installed on the desktop client"));
+export const installUpdate = async (): Promise<void> => {
+  const before = await readServerBuild();
+  await invoke("install_app_update");
+  const deadline = Date.now() + RESTART_TIMEOUT_MS;
+  let wentDown = false;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, RESTART_POLL_INTERVAL_MS));
+    const build = await readServerBuild();
+    if (build === undefined) {
+      wentDown = true;
+    } else if (wentDown || (before !== undefined && build !== before)) {
+      window.location.reload();
+      return;
+    }
+  }
+  throw new Error("The server did not restart after the update. Check the updater container.");
 };
 
 // ============================================================================
