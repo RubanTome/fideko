@@ -12,25 +12,67 @@ up the server side once (Docker VM managed with Portainer).
 3. When every check is green, the **Docker image (staging)** job builds the
    server image, smoke-tests it and publishes it as
    `ghcr.io/rubantome/fideko:staging` (also `:pr-<number>` and `:sha-<commit>`).
-4. The `fideko-staging` stack picks it up: open staging, click **Update now** in
-   the update dialog (or **Check for Updates** in the settings), and try the
-   feature.
-5. Merging the pull request builds `ghcr.io/rubantome/fideko:latest`. The
-   production Fideko then shows **New update available**; **Update now**
-   installs it. Data stays in the `fideko-data` volume, and the server backs the
-   database up before running any migration (see
-   [backups](../docs/self-host/backups.md)).
+4. The `fideko-staging` stack installs it **on its own** within about two
+   minutes (its updater checks for a new `:staging` image every 2 minutes).
+   Reload staging and try the feature. Every new push to the pull request goes
+   through the same steps, so staging always runs the newest green build.
+5. Merging the pull request builds a new **release**: the image
+   `ghcr.io/rubantome/fideko:latest` (also `:<version>`, e.g. `:1.3.0`), the git
+   tag `v<version>` and a GitHub release listing the merged pull requests. The
+   production Fideko then shows **New update available** with that version and
+   its notes; **Update now** installs it. Production never updates by itself.
+   Data stays in the `fideko-data` volume, and the server backs the database up
+   before running any migration (see [backups](../docs/self-host/backups.md)).
+
+### Versions
+
+Every image built from `main` is a release numbered `MAJOR.MINOR.PATCH`
+([Semantic Versioning](https://semver.org)), starting at `1.0.0`. CI picks the
+number from the [Conventional Commits](https://www.conventionalcommits.org)
+merged since the previous release
+([`next_version.py`](../.github/scripts/next_version.py)):
+
+| Merged since the last release                             | Example            | Next version      |
+| --------------------------------------------------------- | ------------------ | ----------------- |
+| only fixes, chores, docs, refactors...                    | `fix(ui): align`   | `1.2.3` → `1.2.4` |
+| at least one `feat`                                       | `feat(chart): ...` | `1.2.3` → `1.3.0` |
+| a breaking change (`feat!:` or a `BREAKING CHANGE:` line) | `feat(api)!: ...`  | `1.2.3` → `2.0.0` |
+
+Changes to documentation only (`*.md`, `docs/`, `.claude/`) build no image and
+make no release. The version shows in _Settings > About_; a staging build shows
+the release it builds on and its pull request, e.g. `1.3.0+pr.7`. The list of
+releases is on the repository's _Releases_ page.
+
+Fideko numbers its own releases; the `3.x` versions in `Cargo.toml` and
+`package.json` are the Wealthfolio base and are left as they are.
 
 ### How the update check works
 
-After publishing an image, CI moves the git tag `image-latest` (from `main`) or
-`image-staging` (from a pull request) to the commit it built. Each image knows
-its own commit (`FIDEKO_BUILD_SHA`). The server compares the two through the
-public GitHub API (at most once an hour) and, when they differ, offers the
-update. **Update now** asks the stack's updater (a
+Each image knows its version (`FIDEKO_VERSION`) and commit (`FIDEKO_BUILD_SHA`).
+At most once an hour, through the public GitHub API, the server asks:
+
+- **production** (`WF_UPDATE_CHANNEL=latest`): the newest GitHub release. A
+  higher version than its own is offered as an update.
+- **staging** (`WF_UPDATE_CHANNEL=staging`): the commit of the git tag
+  `image-staging`, which CI moves to each pull request it publishes. A different
+  commit is offered as an update.
+
+**Update now** asks the stack's updater (a
 [Watchtower](https://github.com/nicholas-fedor/watchtower) container) to pull
 the image and recreate the Fideko container; the page reloads when the new
-version answers. Images built locally carry no commit and never offer updates.
+version answers. Images built locally carry no version or commit and never offer
+updates.
+
+### Why each stack has an updater container
+
+A container cannot replace itself: something outside it has to pull the new
+image and recreate it, with the same volume and settings. That is the updater's
+only job, and it needs access to Docker for it. Each stack has its own so that
+it only ever touches its own Fideko container (`WATCHTOWER_SCOPE`):
+
+- in **production** it acts only when you click **Update now**;
+- in **staging** it also checks for a new image every 2 minutes, so green pull
+  requests arrive without clicking.
 
 ## One-time GitHub setup
 
@@ -89,6 +131,11 @@ restore a production backup there (see [backups](../docs/self-host/backups.md)).
 
 The staging image exists only after a first pull request has passed its checks.
 
+Staging runs the **most recent** green pull request. With several pull requests
+open at once, the last one to pass its checks wins. To stay on one of them, add
+the variable `FIDEKO_STAGING_TAG` = `pr-<number>` (e.g. `pr-7`) and update the
+stack; remove it to follow every pull request again.
+
 ## Troubleshooting
 
 - **The update button is missing** (only _View Changelog_): `WF_UPDATER_URL` /
@@ -99,3 +146,8 @@ The staging image exists only after a first pull request has passed its checks.
   Portainer. Pulling needs the package to be public (see above).
 - **Manual update without the button**: Portainer _Stacks > fideko > Editor >
   Update the stack_ with _Re-pull image_ enabled. Data is kept the same way.
+- **Go back to an earlier version**: in the stack editor, replace
+  `fideko:latest` with the version, e.g. `fideko:1.2.0`, and update the stack. A
+  version that ran a migration cannot always read the database of an older one:
+  restore the backup taken before that migration if the older version refuses to
+  start. Put `latest` back to follow new releases again.

@@ -122,7 +122,7 @@ struct AppInfoResponse {
 async fn get_app_info(
     axum::Extension(state): axum::Extension<Arc<AppState>>,
 ) -> ApiResult<Json<AppInfoResponse>> {
-    let version = env!("CARGO_PKG_VERSION").to_string();
+    let version = updates::app_version().to_string();
 
     let db_path = state.db_path.clone();
 
@@ -170,7 +170,8 @@ struct CheckUpdateQuery {
 }
 
 /// Compare this build with the newest image CI published on the configured
-/// channel (see `crate::updates`).
+/// channel: the newest release in production, the newest green pull request
+/// on staging (see `crate::updates`).
 async fn check_update(
     axum::extract::Query(query): axum::extract::Query<CheckUpdateQuery>,
 ) -> ApiResult<Json<UpdateCheckResponse>> {
@@ -185,11 +186,59 @@ async fn check_update(
     }
 
     let config = updates::config();
+    let result = match config.channel {
+        updates::UpdateChannel::Latest => check_release(config).await?,
+        updates::UpdateChannel::Staging => check_staging_build(config).await?,
+    };
+
+    // Cache the response
+    {
+        let mut cache = UPDATE_CACHE.lock().await;
+        *cache = Some((Instant::now(), result.clone()));
+    }
+
+    Ok(Json(result))
+}
+
+fn up_to_date(latest_version: String) -> UpdateCheckResponse {
+    UpdateCheckResponse {
+        update_available: false,
+        latest_version,
+        notes: None,
+        pub_date: None,
+        download_url: None,
+        changelog_url: None,
+        screenshots: None,
+        can_install: false,
+    }
+}
+
+async fn check_release(config: &updates::UpdateConfig) -> ApiResult<UpdateCheckResponse> {
+    let current = updates::release_version();
+    let published = updates::fetch_latest_release(&wealthfolio_http::client()).await?;
+    Ok(match published {
+        Some(release) if updates::is_newer_release(current, &release.version) => {
+            UpdateCheckResponse {
+                update_available: true,
+                latest_version: format!("v{}", release.version),
+                notes: release.notes,
+                pub_date: release.date,
+                download_url: None,
+                changelog_url: Some(release.url),
+                screenshots: None,
+                can_install: config.updater.is_some(),
+            }
+        }
+        _ => up_to_date(updates::app_version().to_string()),
+    })
+}
+
+async fn check_staging_build(config: &updates::UpdateConfig) -> ApiResult<UpdateCheckResponse> {
     let current = updates::build_sha();
     let published =
         updates::fetch_published_build(&wealthfolio_http::client(), config.channel).await?;
 
-    let result = match published {
+    Ok(match published {
         Some(build) if updates::is_newer(current, &build.sha) => UpdateCheckResponse {
             update_available: true,
             latest_version: build.short_sha().to_string(),
@@ -200,27 +249,12 @@ async fn check_update(
             screenshots: None,
             can_install: config.updater.is_some(),
         },
-        _ => UpdateCheckResponse {
-            update_available: false,
-            latest_version: current
+        _ => up_to_date(
+            current
                 .map(|sha| updates::short_sha(sha).to_string())
-                .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string()),
-            notes: None,
-            pub_date: None,
-            download_url: None,
-            changelog_url: None,
-            screenshots: None,
-            can_install: false,
-        },
-    };
-
-    // Cache the response
-    {
-        let mut cache = UPDATE_CACHE.lock().await;
-        *cache = Some((Instant::now(), result.clone()));
-    }
-
-    Ok(Json(result))
+                .unwrap_or_else(|| updates::app_version().to_string()),
+        ),
+    })
 }
 
 /// Ask the configured updater (Watchtower) to pull the newest image and
