@@ -1,13 +1,15 @@
 # Fideko - staging stack for Portainer (Stacks > Add stack > Web editor).
 #
 # Runs the image of the most recent pull request whose checks all passed, to
-# try a feature on the server before merging it. It has its own data volume:
+# try a feature on the server before merging it. The updater installs each new
+# green pull request image on its own within a few minutes; to stay on one pull
+# request, set FIDEKO_STAGING_TAG to pr-<number>. It has its own data volume:
 # a faulty branch can never touch the production data. Set the stack's
 # environment variables as described in deploy/README.md.
 
 services:
   fideko-staging:
-    image: ghcr.io/rubantome/fideko:staging
+    image: ghcr.io/rubantome/fideko:${FIDEKO_STAGING_TAG:-staging}
     container_name: fideko-staging
     restart: unless-stopped
     ports:
@@ -57,6 +59,10 @@ services:
       WATCHTOWER_LABEL_ENABLE: "true"
       WATCHTOWER_SCOPE: fideko-staging
       WATCHTOWER_CLEANUP: "true"
+      # Staging follows pull requests automatically: look for a new image every
+      # 2 minutes, in addition to the in-app "Update now" button.
+      WATCHTOWER_POLL_INTERVAL: "120"
+      WATCHTOWER_HTTP_API_PERIODIC_POLLS: "true"
     labels:
       com.centurylinklabs.watchtower.scope: fideko-staging
     deploy:

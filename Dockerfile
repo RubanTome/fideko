@@ -76,6 +76,10 @@ FROM deps AS backend
 # published image to offer in-app updates (empty for local builds).
 ARG FIDEKO_BUILD_SHA=
 ENV FIDEKO_BUILD_SHA=${FIDEKO_BUILD_SHA}
+# Release version (e.g. 1.2.0) or pull request label (e.g. 1.2.0+pr.7) shown
+# in the app; empty for local builds, which show the crate version.
+ARG FIDEKO_VERSION=
+ENV FIDEKO_VERSION=${FIDEKO_VERSION}
 # Wealthfolio Connect configuration (baked into server binary at build time)
 ARG CONNECT_AUTH_URL=
 ARG CONNECT_AUTH_PUBLISHABLE_KEY=

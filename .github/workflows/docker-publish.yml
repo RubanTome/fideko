@@ -4,11 +4,18 @@ name: Docker image
 # architecture), smoke-tests it, publishes it to GHCR and moves the git tag
 # that the in-app update check reads (apps/server/src/updates.rs):
 #
-#   main (push)             -> ghcr.io/<owner>/fideko:latest, :sha-<commit>; tag image-latest
+#   main (push)             -> ghcr.io/<owner>/fideko:latest, :<version>, :sha-<commit>;
+#                              tags image-latest and v<version>, plus a GitHub release
 #   pull request (called by -> ghcr.io/<owner>/fideko:staging, :pr-<number>,
 #   pr-check.yml once every    :sha-<commit>; tag image-staging
 #   check is green)
 #   manual run              -> build and smoke test only, nothing published
+#
+# Every image built from main is a release: .github/scripts/next_version.py
+# derives its SemVer version from the Conventional Commits since the previous
+# v<version> tag. Pull request images are labelled <last release>+pr.<number>.
+# Tags pushed with GITHUB_TOKEN start no workflow, so release.yml (desktop
+# installers) does not run for them.
 #
 # Docker layers are cached in the Actions cache. Only main writes it, so pull
 # requests start from main's compiled dependencies without evicting them.
@@ -65,10 +72,24 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.BUILD_SHA }}
+          # The version is computed from the tags and commits since the last release.
+          fetch-depth: 0
 
       - name: Resolve image name
         # GHCR names must be lowercase; the owner is "RubanTome".
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Compute the version
+        run: |
+          python3 -m unittest discover -s .github/scripts -p 'test_next_version.py'
+          version=""
+          if [ "$CHANNEL" = latest ]; then
+            version="$(python3 .github/scripts/next_version.py release --notes-file "$RUNNER_TEMP/release-notes.md")"
+          elif [ -n "$PR_NUMBER" ]; then
+            version="$(python3 .github/scripts/next_version.py preview --pr "$PR_NUMBER")"
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Version: ${version:-none}"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -85,6 +106,7 @@ jobs:
             org.opencontainers.image.title=Fideko
           build-args: |
             FIDEKO_BUILD_SHA=${{ env.BUILD_SHA }}
+            FIDEKO_VERSION=${{ env.VERSION }}
           cache-from: type=gha,scope=fideko-server
           cache-to:
             ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' &&
@@ -108,6 +130,8 @@ jobs:
         run: |
           tags=("$CHANNEL" "sha-$BUILD_SHA")
           if [ -n "$PR_NUMBER" ]; then tags+=("pr-$PR_NUMBER"); fi
+          # Releases keep their own tag, to roll back to a known version.
+          if [ "$CHANNEL" = latest ]; then tags+=("$VERSION"); fi
           for tag in "${tags[@]}"; do
             docker tag fideko-smoke:ci "$IMAGE:$tag"
             docker push "$IMAGE:$tag"
@@ -123,3 +147,14 @@ jobs:
         run: |
           git tag --force "image-$CHANNEL" "$BUILD_SHA"
           git push --force origin "refs/tags/image-$CHANNEL"
+
+      - name: Publish the release
+        if: env.CHANNEL == 'latest'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag "v$VERSION" "$BUILD_SHA"
+          git push origin "refs/tags/v$VERSION"
+          gh release create "v$VERSION" --verify-tag --title "Fideko $VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+          echo "- Release: \`v$VERSION\`" >> "$GITHUB_STEP_SUMMARY"

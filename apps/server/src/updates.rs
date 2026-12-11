@@ -1,10 +1,13 @@
 //! Self-hosted Fideko updates.
 //!
-//! CI publishes each tested image to GHCR, then moves a git tag (`image-latest`
-//! for `main`, `image-staging` for pull requests) to the commit it was built
-//! from. The server compares that commit with the one baked into its own
-//! binary (`FIDEKO_BUILD_SHA`, a Docker build argument) to tell whether a newer
-//! image exists. Installing is delegated to a Watchtower sidecar through its
+//! CI publishes each tested image to GHCR. Every image built from `main` is a
+//! release: CI tags it `vX.Y.Z` and publishes a GitHub release, and the
+//! production server compares that version with its own (`FIDEKO_VERSION`, a
+//! Docker build argument). Pull request images are not releases: CI moves the
+//! git tag `image-staging` to the commit it built, and a staging server
+//! compares that commit with its own (`FIDEKO_BUILD_SHA`). CI also keeps moving
+//! `image-latest` for servers built before releases existed. Installing is
+//! delegated to a Watchtower sidecar through its
 //! HTTP API: it pulls the image and recreates this container, keeping the data
 //! volume.
 
@@ -42,6 +45,23 @@ pub fn build_sha() -> Option<&'static str> {
     option_env!("FIDEKO_BUILD_SHA")
         .map(str::trim)
         .filter(|sha| !sha.is_empty())
+}
+
+/// Version shown in the app: the release (e.g. `1.2.0`) or pull request label
+/// (e.g. `1.2.0+pr.7`) of a CI-built image, the crate version otherwise.
+pub fn app_version() -> &'static str {
+    option_env!("FIDEKO_VERSION")
+        .map(str::trim)
+        .filter(|version| !version.is_empty())
+        .unwrap_or(env!("CARGO_PKG_VERSION"))
+}
+
+/// Release version of a CI-built `main` image; absent in local and pull
+/// request builds, which never offer releases.
+pub fn release_version() -> Option<&'static str> {
+    option_env!("FIDEKO_VERSION")
+        .map(str::trim)
+        .filter(|version| parse_version(version).is_some())
 }
 
 const SHORT_SHA_LEN: usize = 7;
@@ -168,6 +188,27 @@ pub fn is_newer(current: Option<&str>, published: &str) -> bool {
     }
 }
 
+/// `X.Y.Z` or `vX.Y.Z` as numbers; anything else (labels such as
+/// `1.2.0+pr.7`, partial versions) is not a release version.
+pub fn parse_version(version: &str) -> Option<(u64, u64, u64)> {
+    let version = version.trim();
+    let version = version.strip_prefix('v').unwrap_or(version);
+    let mut parts = version.split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next()?.parse().ok()?;
+    let patch = parts.next()?.parse().ok()?;
+    parts.next().is_none().then_some((major, minor, patch))
+}
+
+/// Whether the published release is newer than the running one. Builds
+/// without a release version (local, pull request) never report updates.
+pub fn is_newer_release(current: Option<&str>, published: &str) -> bool {
+    match (current.and_then(parse_version), parse_version(published)) {
+        (Some(current), Some(published)) => published > current,
+        _ => false,
+    }
+}
+
 /// One line describing a commit: the pull request title for a merge commit,
 /// otherwise the commit subject.
 pub fn summarize_commit(message: &str) -> String {
@@ -257,6 +298,69 @@ async fn fetch_published_build_from(
             .commit
             .committer
             .and_then(|signature| signature.date),
+    }))
+}
+
+/// Newest GitHub release, published by CI for each `main` image.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PublishedRelease {
+    /// Without the `v` prefix, e.g. `1.2.0`.
+    pub version: String,
+    pub notes: Option<String>,
+    pub date: Option<String>,
+    pub url: String,
+}
+
+#[derive(Deserialize)]
+struct ReleaseResponse {
+    tag_name: String,
+    body: Option<String>,
+    published_at: Option<String>,
+    html_url: String,
+}
+
+/// Read the newest release. `Ok(None)` when none has been published yet.
+pub async fn fetch_latest_release(
+    client: &reqwest::Client,
+) -> anyhow::Result<Option<PublishedRelease>> {
+    fetch_latest_release_from(client, GITHUB_API_BASE).await
+}
+
+async fn fetch_latest_release_from(
+    client: &reqwest::Client,
+    api_base: &str,
+) -> anyhow::Result<Option<PublishedRelease>> {
+    let url = format!("{api_base}/repos/{UPDATE_REPOSITORY}/releases/latest");
+    let response = client
+        .get(&url)
+        .timeout(GITHUB_TIMEOUT)
+        .header(reqwest::header::ACCEPT, "application/vnd.github+json")
+        .header(reqwest::header::USER_AGENT, "Fideko-server")
+        .send()
+        .await
+        .map_err(|error| anyhow::anyhow!("Failed to query the latest release: {error}"))?;
+    if response.status() == reqwest::StatusCode::NOT_FOUND {
+        return Ok(None);
+    }
+    if !response.status().is_success() {
+        anyhow::bail!(
+            "Latest release query failed with status {}",
+            response.status()
+        );
+    }
+    let payload: ReleaseResponse = response
+        .json()
+        .await
+        .map_err(|error| anyhow::anyhow!("Failed to parse the latest release: {error}"))?;
+    let version = payload.tag_name.trim();
+    Ok(Some(PublishedRelease {
+        version: version.strip_prefix('v').unwrap_or(version).to_string(),
+        notes: payload
+            .body
+            .map(|body| body.trim().to_string())
+            .filter(|body| !body.is_empty()),
+        date: payload.published_at,
+        url: payload.html_url,
     }))
 }
 
@@ -361,6 +465,23 @@ mod tests {
     }
 
     #[test]
+    fn only_newer_release_versions_are_updates() {
+        assert_eq!(parse_version("v1.2.3"), Some((1, 2, 3)));
+        assert_eq!(parse_version("1.10.0"), Some((1, 10, 0)));
+        assert_eq!(parse_version("1.2.0+pr.7"), None);
+        assert_eq!(parse_version("1.2"), None);
+        assert_eq!(parse_version("1.2.3.4"), None);
+        assert!(is_newer_release(Some("1.9.0"), "1.10.0"));
+        assert!(is_newer_release(Some("1.2.3"), "v2.0.0"));
+        assert!(!is_newer_release(Some("1.2.3"), "1.2.3"));
+        // A rolled-back server is not pushed forward by an older release.
+        assert!(!is_newer_release(Some("1.3.0"), "1.2.9"));
+        // Local and pull request builds have no release version.
+        assert!(!is_newer_release(None, "9.9.9"));
+        assert!(!is_newer_release(Some("1.2.0+pr.7"), "1.3.0"));
+    }
+
+    #[test]
     fn merge_commits_are_summarized_by_their_pull_request_title() {
         assert_eq!(
             summarize_commit("Merge pull request #4 from RubanTome/ci-cd\n\nfeat(ci): ship images"),
@@ -412,6 +533,44 @@ mod tests {
         // No staging image published yet.
         assert_eq!(
             fetch_published_build_from(&client, &base, UpdateChannel::Staging)
+                .await
+                .unwrap(),
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn reads_the_newest_release() {
+        let base = serve(Router::new().route(
+            "/repos/RubanTome/fideko/releases/latest",
+            axum::routing::get(|| async {
+                Json(serde_json::json!({
+                    "tag_name": "v1.3.0",
+                    "body": "- feat(chart): new chart (#7)\n",
+                    "published_at": "2026-12-11T10:00:00Z",
+                    "html_url": "https://github.com/RubanTome/fideko/releases/tag/v1.3.0"
+                }))
+            }),
+        ))
+        .await;
+        let release = fetch_latest_release_from(&reqwest::Client::new(), &base)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(release.version, "1.3.0");
+        assert_eq!(
+            release.notes.as_deref(),
+            Some("- feat(chart): new chart (#7)")
+        );
+        assert_eq!(release.date.as_deref(), Some("2026-12-11T10:00:00Z"));
+        assert!(release.url.ends_with("/releases/tag/v1.3.0"));
+    }
+
+    #[tokio::test]
+    async fn no_release_yet_is_not_an_error() {
+        let base = serve(Router::new()).await;
+        assert_eq!(
+            fetch_latest_release_from(&reqwest::Client::new(), &base)
                 .await
                 .unwrap(),
             None
