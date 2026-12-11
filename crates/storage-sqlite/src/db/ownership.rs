@@ -1,4 +1,4 @@
-//! Cooperative ownership across Wealthfolio processes. SQLite locks alone cannot
+//! Cooperative ownership across Fideko processes. SQLite locks alone cannot
 //! protect a file replacement: a connection's lock disappears when it closes.
 
 use std::fs::{File, OpenOptions};
@@ -32,7 +32,7 @@ impl DatabaseOwner {
             .open(lock_path)?;
         try_lock(&lock).map_err(|e| {
             Error::Database(DatabaseError::TransactionFailed(format!(
-                "Cannot acquire database ownership for {} ({e}). Stop the other Wealthfolio \
+                "Cannot acquire database ownership for {} ({e}). Stop the other Fideko \
                  instance or wait for database maintenance to finish.",
                 path.display()
             )))

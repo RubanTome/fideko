@@ -6,7 +6,7 @@ web
 ## 1. Purpose
 
 This document scopes a practical v1 for allocation targets and rebalancing in
-Wealthfolio. It is intentionally smaller than the SOTA north-star model in
+Fideko. It is intentionally smaller than the SOTA north-star model in
 `docs/features/allocations/sota-target-model-spec.md`.
 
 V1 should let users:

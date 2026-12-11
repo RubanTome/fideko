@@ -1,11 +1,11 @@
-# Self-Hosting Wealthfolio
+# Self-Hosting Fideko
 
-Wealthfolio ships an official Docker image so you can run the web edition on
-your own hardware.
+Fideko ships an official Docker image so you can run the web edition on your own
+hardware.
 
 For more documentation, including platform setup, configuration, reverse
 proxies, and troubleshooting, see the
-**[full self-hosting guides on the Wealthfolio website](https://wealthfolio.app/docs/guide/self-hosting/)**.
+**[full self-hosting guides on the Fideko website](https://wealthfolio.app/docs/guide/self-hosting/)**.
 
 This guide covers shared deployment configuration. Platform-specific pointers
 are below; artifacts such as the Unraid Community Apps template live in their
@@ -398,12 +398,12 @@ existing-installation steps instead.
 ### Enable encryption on an existing installation
 
 **1. Stop the server and close external SQLite tools.** Conversion replaces the
-database file. Wealthfolio holds an OS-backed `<database-path>.lock` ownership
-lock for the server lifetime and throughout conversion, so maintenance against a
+database file. Fideko holds an OS-backed `<database-path>.lock` ownership lock
+for the server lifetime and throughout conversion, so maintenance against a
 running instance is rejected before cleanup or migration. External SQLite tools
-and older Wealthfolio versions do not honor this lock and must be stopped
-manually. Keep the lock file in the shared data volume and do not delete it; the
-OS releases the lock when its process exits, including after a crash. If the
+and older Fideko versions do not honor this lock and must be stopped manually.
+Keep the lock file in the shared data volume and do not delete it; the OS
+releases the lock when its process exits, including after a crash. If the
 database filename is a symbolic link, use the real database path for conversion;
 maintenance refuses to replace the link itself.
 

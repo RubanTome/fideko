@@ -12,7 +12,7 @@ use wealthfolio_core::addons::{
 use wealthfolio_core::errors::PublicError;
 
 /// Package refusals the add-on screens explain (no manifest, no main file, a
-/// newer Wealthfolio needed) are sent as their reviewed code alone.
+/// newer Fideko needed) are sent as their reviewed code alone.
 fn addon_error(error: String) -> String {
     PublicError::from_control_message(&error).map_or(error, |public| public.error_code)
 }

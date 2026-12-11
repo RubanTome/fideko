@@ -1,6 +1,6 @@
-//! Wealthfolio AI - LLM orchestration using rig-core.
+//! Fideko AI - LLM orchestration using rig-core.
 //!
-//! This crate provides the AI assistant functionality for Wealthfolio,
+//! This crate provides the AI assistant functionality for Fideko,
 //! handling the model ↔ tools ↔ model orchestration loop and streaming
 //! `AiStreamEvent` to Tauri/Axum consumers.
 //!

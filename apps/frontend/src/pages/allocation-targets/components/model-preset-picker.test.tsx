@@ -39,7 +39,7 @@ describe("ModelPresetPicker", () => {
 
     expect(
       screen.getByText(
-        "Example weights only. They are not recommendations, and Wealthfolio has not assessed whether they fit you.",
+        "Example weights only. They are not recommendations, and Fideko has not assessed whether they fit you.",
       ),
     ).toBeInTheDocument();
     expect(buttons).toEqual([

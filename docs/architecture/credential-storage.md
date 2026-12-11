@@ -59,7 +59,7 @@ from legacy full backup, cloud backup, and device-to-device transfer. Tauri
 stores its database directly in Android `dataDir`, so the rules also exclude the
 `root` domain: the database, encryption marker, maintenance files, and internal
 backups cannot be transferred without their device-bound key. This exclusion
-applies whether database encryption is enabled or disabled. Use Wealthfolio’s
+applies whether database encryption is enabled or disabled. Use Fideko’s
 portable export and restore to move portfolio data to another device;
 credentials must be re-entered or recreated.
 

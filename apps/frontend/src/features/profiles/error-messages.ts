@@ -51,7 +51,7 @@ export function profileErrorMessage(error: unknown, t: TFunction<"common">): str
         return t("profiles.errors.passwordLength", { min: 4, max: 128 });
       return t("profiles.errors.invalid");
     case "PROFILE_UNAVAILABLE":
-      if (raw.includes("Another Wealthfolio process")) return t("profiles.errors.inUse");
+      if (raw.includes("Another Fideko process")) return t("profiles.errors.inUse");
       // The web server keeps credentials in its own secrets file, not the device keychain.
       if (raw.includes("credential store"))
         return t(isWeb ? "profiles.errors.serverCredentials" : "profiles.errors.credentials");

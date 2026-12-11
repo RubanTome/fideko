@@ -1,26 +1,37 @@
-# Brand Assets (Trademarks)
+# Brand assets
 
-This directory contains Wealthfolio brand assets (names, logos, wordmarks,
-icons).
+This directory holds the Fideko logo and icons.
 
-These assets are **not** licensed under the project's software license
-(AGPL-3.0). No trademark rights are granted to use these assets except as
-permitted by [TRADEMARKS.md](../../TRADEMARKS.md).
+## The mark
 
-## For Forks and Modified Distributions
+A struck coin (milled edge, double rim) holding an "F" drawn as three parallel
+strands. "Fideko" echoes _fideo_, Spanish for a thin noodle: the strands are
+noodles, the coin is the wealth they carry. The middle bar of the "F" is three
+short wavy strands. Gold (`#fbeec8` → `#e6c983` → `#b98d45`) on a deep warm
+brown (`#4a4230` → `#25211a`).
 
-Forks and modified distributions must:
+## Sources
 
-- Remove or replace these brand assets
-- Use a different name (not "Wealthfolio" or confusingly similar)
-- Not use "Wealthfolio" branding in a way that implies the fork is the official
-  project
+The SVG files are the masters; every PNG, ICO and ICNS is rendered from them.
 
-You may say: "Forked from Wealthfolio (https://wealthfolio.app/)" or "Based on
-Wealthfolio", prominently, with a disclaimer.
+| File                                     | Use                                                        |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| `fideko-mark.svg`                        | Gold mark on transparent (startup screen, `logo-gold.png`) |
+| `fideko-mark-white.svg`                  | White silhouette (macOS Icon Composer layer)               |
+| `fideko-round.svg`                       | Mark on a dark disc (sidebar, login, onboarding, favicon)  |
+| `fideko-app-icon.svg`                    | Desktop app icon, source of `app-icon.png`                 |
+| `fideko-square.svg`                      | Full-bleed square (PWA maskable icon, Apple touch icon)    |
+| `fideko-splash.svg`                      | Light splash image with the wordmark                       |
+| `android-fg.svg`, `-bg.svg`, `-mono.svg` | Android adaptive icon layers                               |
 
-## Contact
+To regenerate the Tauri icons after changing the app icon, render
+`fideko-app-icon.svg` to `app-icon.png` (1024 × 1024), then run
+`pnpm tauri icon app-icon.png -o icons` from `apps/tauri`. That command also
+rewrites the Android adaptive icon foreground and its XML: restore the XML and
+the layers rendered from the `android-*.svg` files afterwards.
 
-For trademark permission requests: hello@wealthfolio.app
+## Attribution
 
-See: [TRADEMARKS.md](../../TRADEMARKS.md)
+Fideko is based on [Wealthfolio](https://wealthfolio.app/). It is not affiliated
+with or endorsed by the Wealthfolio project. Wealthfolio and the Wealthfolio
+logo are trademarks of Teymz Inc.; see [TRADEMARKS.md](../../TRADEMARKS.md).

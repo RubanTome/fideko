@@ -78,10 +78,7 @@ it("the actual update dialog reopens after snooze and a manual check", async () 
 });
 
 it.each([
-  [
-    { kind: "packager", explanation: "Update Wealthfolio with pacman." },
-    "Update Wealthfolio with pacman.",
-  ],
+  [{ kind: "packager", explanation: "Update Fideko with pacman." }, "Update Fideko with pacman."],
   [{ kind: "flatpak" }, common.component.update_external_flatpak],
   [{ kind: "packageManager" }, common.component.update_external_package_manager],
 ] as [ExternalUpdateSource, string][])(

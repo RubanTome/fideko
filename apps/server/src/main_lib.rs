@@ -275,7 +275,7 @@ fn open_database(config: &Config, db_path: &str) -> anyhow::Result<db::DbAccess>
     };
 
     // build_state holds DatabaseOwner before reaching here, excluding other
-    // Wealthfolio instances using this database. Clear abandoned snapshot
+    // Fideko instances using this database. Clear abandoned snapshot
     // staging before this process starts operations that could create live files.
     db::purge_scratch_dir(std::path::Path::new(db_path), database_root(db_path));
 
@@ -1080,7 +1080,7 @@ async fn initialize_profile_state(
 
     // Device enroll service for E2EE sync
     let cloud_api_url = crate::features::cloud_api_base_url().unwrap_or_default();
-    let device_display_name = "Wealthfolio Server".to_string();
+    let device_display_name = "Fideko Server".to_string();
     let app_version = Some(env!("CARGO_PKG_VERSION").to_string());
     let device_enroll_service = Arc::new(DeviceEnrollService::new(
         secret_store.clone(),

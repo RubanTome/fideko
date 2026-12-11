@@ -45,7 +45,7 @@ fn treats_tool_and_attachment_content_as_untrusted() {
 #[test]
 fn is_non_empty_and_has_persona() {
     assert!(SYSTEM_PROMPT.len() > 200);
-    assert!(SYSTEM_PROMPT.to_lowercase().contains("wealthfolio"));
+    assert!(SYSTEM_PROMPT.to_lowercase().contains("fideko"));
 }
 
 #[test]

@@ -25,7 +25,7 @@ export interface IbkrAccountSyncResult {
   error: string | null;
 }
 
-/** Amounts and quantities are normalized decimal strings; difference = Wealthfolio - IBKR. */
+/** Amounts and quantities are normalized decimal strings; difference = Fideko - IBKR. */
 export interface IbkrCashDifference {
   currency: string;
   ibkr: string;

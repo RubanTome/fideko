@@ -43,8 +43,8 @@ being sufficient on their own.
 
 ## 2. Design principle
 
-The product boundary stands: Wealthfolio does not select, rank, optimize,
-recommend, or execute investments.
+The product boundary stands: Fideko does not select, rank, optimize, recommend,
+or execute investments.
 
 The working rule for every decision below is **who supplied the judgment**.
 Arithmetic over inputs the user authored is in scope. Anything that requires an
@@ -377,9 +377,9 @@ Two copy changes the prefill forces:
 - `worksheet.reviewDisclaimer` currently says the changes were entered by the
   user. Replace with the result copy agreed in review:
 
-  > Wealthfolio calculated these adjustments from your target, eligible
-  > securities, and allocation rule. Review and edit them before using the
-  > result. Nothing is submitted or executed.
+  > Fideko calculated these adjustments from your target, eligible securities,
+  > and allocation rule. Review and edit them before using the result. Nothing
+  > is submitted or executed.
 
 - Any hint text describing the worksheet as starting empty is updated in the
   same pass, across all locales, with the copy-contract test extended to catch
@@ -431,8 +431,8 @@ prefill presents it.
 
 Taken from the worksheet branch: quantitative titles generated from the weights,
 no risk or featured metadata, alphabetical order, and the disclosure "Example
-weights only. They are not recommendations, and Wealthfolio has not assessed
-whether they fit you."
+weights only. They are not recommendations, and Fideko has not assessed whether
+they fit you."
 
 Two changes against that branch:
 

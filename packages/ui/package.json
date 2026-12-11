@@ -2,7 +2,7 @@
   "name": "@wealthfolio/ui",
   "version": "3.13.1",
   "type": "module",
-  "description": "Wealthfolio UI components based on shadcn/ui and Tailwind CSS",
+  "description": "Fideko UI components based on shadcn/ui and Tailwind CSS",
   "main": "dist/index.js",
   "types": "dist/src/index.d.ts",
   "exports": {

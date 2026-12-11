@@ -1,9 +1,9 @@
 # Database encryption and backups
 
-Wealthfolio uses SQLCipher for optional database encryption and
-password-protected portable backups. Encryption at rest, saved snapshots and
-portable exports are separate concerns. Restore preserves the destination's
-encryption policy rather than adopting the source's key or setting.
+Fideko uses SQLCipher for optional database encryption and password-protected
+portable backups. Encryption at rest, saved snapshots and portable exports are
+separate concerns. Restore preserves the destination's encryption policy rather
+than adopting the source's key or setting.
 
 This document describes the implemented architecture. See the
 [operator guide](../self-host/backups.md) for backup and restore procedures,

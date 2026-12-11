@@ -1,7 +1,7 @@
-//! Wealthfolio Market Data Crate
+//! Fideko Market Data Crate
 //!
 //! This crate provides provider-agnostic market data fetching capabilities
-//! for the Wealthfolio application.
+//! for the Fideko application.
 //!
 //! # Overview
 //!

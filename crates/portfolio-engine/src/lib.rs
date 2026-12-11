@@ -1,4 +1,4 @@
-//! Wealthfolio portfolio engine: a pure, deterministic calculation kernel.
+//! Fideko portfolio engine: a pure, deterministic calculation kernel.
 //!
 //! Facts in (activities, quotes, FX, observed snapshots, policy), values out
 //! (positions, lots, valuations, performance). No I/O, no clock, no locks, no

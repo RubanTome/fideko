@@ -421,7 +421,7 @@ fn latest_quote_from_tables(
     best.map(|(_, quote)| quote)
 }
 
-/// Map an ISS security `type` to Wealthfolio's search asset types.
+/// Map an ISS security `type` to Fideko's search asset types.
 fn asset_type_for(iss_type: &str) -> &'static str {
     match iss_type {
         "exchange_ppif" | "etf_ppif" => "ETF",

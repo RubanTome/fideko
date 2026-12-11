@@ -1,4 +1,4 @@
-# Wealthfolio AI Assistant Architecture
+# Fideko AI Assistant Architecture
 
 ## Overview
 

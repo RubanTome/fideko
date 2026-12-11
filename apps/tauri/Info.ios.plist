@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Wealthfolio needs camera access to scan QR codes for device pairing.</string>
+	<string>Fideko needs camera access to scan QR codes for device pairing.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
     <false/>
 	<key>UIApplicationSceneManifest</key>

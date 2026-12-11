@@ -533,7 +533,7 @@
     "italian": {
       "title": "意大利退休设置（fondo pensione、TFR、INPS）",
       "portfolio_title": "投资组合（Golden Butterfly、All-Weather……）",
-      "portfolio_desc": "这是您的主投资组合——Wealthfolio 跟踪的价值。在此处设置您的收益率假设、费用拖累和每月供款。它是您退休计划的主要积累引擎。",
+      "portfolio_desc": "这是您的主投资组合——Fideko 跟踪的价值。在此处设置您的收益率假设、费用拖累和每月供款。它是您退休计划的主要积累引擎。",
       "fondo_title": "Fondo pensione integrativo（补充养老基金）",
       "fondo_desc": "使用添加养老基金，输入余额、缴款、假设收益率及付款起始年龄。未输入月付款额时，使用设定支付率估算。提款在基金耗尽时停止；年金付款建模至规划期末。",
       "inps_title": "Pensione INPS（国家养老金——强制性社保）",

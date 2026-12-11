@@ -1931,7 +1931,7 @@ mod service_tests {
         service
             .install_addon_zip(zip_data, true, vec![])
             .await
-            .expect("3.6.2 addon should install on Wealthfolio 3.7");
+            .expect("3.6.2 addon should install on Fideko 3.7");
         let loaded = service
             .load_addon_for_runtime("v3-6-addon")
             .expect("3.6.2 addon should load in the 3.7 runtime");
@@ -2046,7 +2046,7 @@ mod service_tests {
             "install should be rejected when host is older than minWealthfolioVersion"
         );
         assert!(
-            result.unwrap_err().contains("requires Wealthfolio"),
+            result.unwrap_err().contains("requires Fideko"),
             "error should explain the version requirement"
         );
         assert!(
@@ -2165,7 +2165,7 @@ mod service_tests {
             enable.is_err(),
             "enabling should be rejected for too-new minWealthfolioVersion"
         );
-        assert!(enable.unwrap_err().contains("requires Wealthfolio"));
+        assert!(enable.unwrap_err().contains("requires Fideko"));
 
         // ...but disabling is always allowed.
         assert!(

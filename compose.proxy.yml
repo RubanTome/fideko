@@ -1,4 +1,4 @@
-# Wealthfolio - Reverse proxy overrides
+# Fideko - Reverse proxy overrides
 #
 # Usage: docker compose --env-file .env.docker -f compose.yml -f compose.proxy.yml up -d
 #

@@ -1,7 +1,6 @@
-# Wealthfolio on Unraid
+# Fideko on Unraid
 
-Wealthfolio runs as a standard Docker container managed through Unraid's Docker
-tab.
+Fideko runs as a standard Docker container managed through Unraid's Docker tab.
 
 The Community Apps (CA) template is maintained in a dedicated repository so the
 CA scanner picks it up cleanly and doesn't see two competing copies:
@@ -16,8 +15,8 @@ CA scanner picks it up cleanly and doesn't see two competing copies:
 
 ### From Community Apps (one-click)
 
-**Apps** tab → search for **Wealthfolio** → **Install** → fill in
-`WF_SECRET_KEY`, `WF_AUTH_PASSWORD_HASH`, `WF_CORS_ALLOW_ORIGINS` → **Apply**.
+**Apps** tab → search for **Fideko** → **Install** → fill in `WF_SECRET_KEY`,
+`WF_AUTH_PASSWORD_HASH`, `WF_CORS_ALLOW_ORIGINS` → **Apply**.
 
 ### Manual sideload
 
