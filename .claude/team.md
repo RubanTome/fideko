@@ -35,10 +35,17 @@ other agents: the lead starts them all.
 3. **`backend`** then **`frontend`** (sequential by default; in parallel only
    when the contract is stable and the files are disjoint).
 4. **Lead review** (rules below); fixes go back to the agent concerned.
-5. **`tester`**: broad checks and browser walkthrough.
-6. **`git`**: commit, then push and pull request **only** with the user's
-   explicit approval. The user merges.
-7. **Notebook**: the lead updates `.claude/team/memory/lead.md` (a few lines),
+5. **`tester`**: writes the automated tests covering the acceptance criteria,
+   then broad checks and browser walkthrough.
+6. **Local check by the user**: the lead starts the web preview; the user
+   approves or asks for changes (back to step 3).
+7. **`git`**: commit, then, **only** with the user's explicit approval, push
+   and open the pull request. CI runs PR Check; when it is green the staging
+   image is published and the user tries it on the `fideko-staging` container
+   (`deploy/README.md`). CI failures go back to the agent concerned.
+8. The user approves the merge; merging publishes the `latest` image, which the
+   production container offers through its update button.
+9. **Notebook**: the lead updates `.claude/team/memory/lead.md` (a few lines),
    then suggests continuing in a **new session**.
 
 ## Token-saving rules
@@ -77,7 +84,3 @@ other agents: the lead starts them all.
 - `tester`: broad checks, once (both runtimes compile, Clippy on application
   packages, parity tests, i18n, browser).
 
-## Later
-
-A Docker acceptance container on the user's server, reachable by `tester`. Not
-set up yet.
