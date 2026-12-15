@@ -7,11 +7,6 @@ import type { FormattingApi } from "@wealthfolio/ui";
 export const THEME_COLOR = "var(--net-worth)";
 export const THEME_COLOR_LIGHT = "color-mix(in oklab, var(--net-worth) 12%, transparent)";
 
-/** The net-worth colour at the given strength over transparent, for tints. */
-export function themeColorTint(percent: number): string {
-  return `color-mix(in oklab, ${THEME_COLOR} ${percent}%, transparent)`;
-}
-
 /** Text tone for a signed value: gain or loss, muted when flat. */
 export function toneClass(value: number): string {
   if (Math.abs(value) < 0.005) return "text-muted-foreground/60";

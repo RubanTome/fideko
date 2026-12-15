@@ -211,7 +211,7 @@ export function SavingGoals() {
                 <ItemFooter>
                   <div className="bg-muted/60 relative h-1.5 w-full overflow-hidden rounded-full">
                     <div
-                      className="bg-success h-full rounded-full transition-all"
+                      className="bg-primary h-full rounded-full transition-all"
                       style={{ width: `${pct * 100}%` }}
                     />
                   </div>

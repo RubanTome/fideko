@@ -1,3 +1,4 @@
+import { DashboardChartCard } from "@/components/dashboard-chart-card";
 import { isValuationComplete } from "@/lib/valuation";
 import { useTranslation } from "react-i18next";
 import { formatZonedDateKey } from "@/features/spending/lib/timezone";
@@ -187,11 +188,9 @@ export function DashboardContent({
     [selectedInterval],
   );
 
-  const isNegative = totalValue < 0;
-
   return (
     <div className="flex min-h-full flex-col">
-      <div className="px-4 pt-2 pb-6 md:px-6 md:pb-2 lg:px-8">
+      <div className="px-4 pt-2 pb-4 md:px-6 lg:px-8">
         <div className="min-w-0">
           {scope.type === "portfolio" && scopeLabel && (
             <p className="text-muted-foreground mb-1 truncate text-xs" title={scopeLabel}>
@@ -203,7 +202,7 @@ export function DashboardContent({
             data-testid="dashboard-period-header"
           >
             <div
-              className="text-muted-foreground/80 text-2xs font-semibold tracking-[0.12em] uppercase"
+              className="text-muted-foreground text-sm font-medium"
               data-testid="dashboard-period-caption"
             >
               {t("dashboard:tabs.investments")} · {period.label}
@@ -241,12 +240,12 @@ export function DashboardContent({
             ) : (
               <>
                 {gainLossAmount == null ? (
-                  <span className="text-muted-foreground lg:text-md text-sm font-light">
+                  <span className="text-muted-foreground text-sm font-medium">
                     {t("performance:not_available")}
                   </span>
                 ) : (
                   <GainAmount
-                    className="lg:text-md text-sm font-light"
+                    className="text-sm font-medium"
                     value={gainLossAmount}
                     currency={baseCurrency}
                     displayCurrency={false}
@@ -255,12 +254,12 @@ export function DashboardContent({
                 {/* Stretch: the row centres its items, so an empty divider has no height. */}
                 <div className="border-secondary my-1 self-stretch border-e pe-2" />
                 {simpleReturn == null ? (
-                  <span className="text-muted-foreground lg:text-md text-sm font-light">
+                  <span className="text-muted-foreground text-sm font-medium">
                     {t("performance:not_available")}
                   </span>
                 ) : (
                   <GainPercent
-                    className="lg:text-md text-sm font-light"
+                    className="text-sm font-medium"
                     value={simpleReturn}
                     animated={true}
                   />
@@ -268,7 +267,7 @@ export function DashboardContent({
               </>
             )}
             {period.isHistorical && (
-              <span className="text-muted-foreground text-sm font-light">
+              <span className="text-muted-foreground text-sm">
                 {t("common:periodReturn", { period: period.label })}
               </span>
             )}
@@ -276,26 +275,11 @@ export function DashboardContent({
         </div>
       </div>
 
-      <div
-        className="flex grow flex-col"
-        style={{
-          backgroundImage: isNegative
-            ? `linear-gradient(to top, color-mix(in srgb, var(--loss) 30%, transparent), color-mix(in srgb, var(--loss) 15%, transparent) 50%, transparent 100%)`
-            : `linear-gradient(to top, color-mix(in srgb, var(--investments) 30%, transparent), color-mix(in srgb, var(--investments) 15%, transparent) 50%, transparent 100%)`,
-        }}
-      >
-        <div className="h-70">
-          <HistoryChart
-            data={chartData}
-            isLoading={isValuationHistoryLoading}
-            scaleMode="fit-visible"
-            minDomainSpanRatio={chartMinDomainSpanRatio}
-            netContributionMaxDomainSpanRatio={chartNetContributionMaxDomainSpanRatio}
-            color="var(--investments)"
-          />
-          {valuationHistory && chartData.length > 0 && (
-            <div className="flex w-full justify-center">
-              <div className="pointer-events-auto relative z-20 flex w-full max-w-screen-sm min-w-0 items-center justify-center gap-1.5 pe-4 sm:max-w-screen-md md:max-w-2xl md:pe-0 lg:max-w-3xl">
+      <div className="flex grow flex-col">
+        <DashboardChartCard
+          controls={
+            valuationHistory && chartData.length > 0 ? (
+              <>
                 <IntervalSelector
                   className="w-auto"
                   onIntervalSelect={period.selectPreset}
@@ -316,16 +300,25 @@ export function DashboardContent({
                   onCustomMonthChange={period.selectMonth}
                   onCustomRangeChange={period.selectRange}
                 />
-              </div>
-            </div>
-          )}
-        </div>
+              </>
+            ) : undefined
+          }
+        >
+          <HistoryChart
+            data={chartData}
+            isLoading={isValuationHistoryLoading}
+            scaleMode="fit-visible"
+            minDomainSpanRatio={chartMinDomainSpanRatio}
+            netContributionMaxDomainSpanRatio={chartNetContributionMaxDomainSpanRatio}
+            color="var(--investments)"
+          />
+        </DashboardChartCard>
 
-        {/* Two columns once the content area, not the window (the sidebar may be open),
-            fits Accounts beside the 24rem right column. */}
-        <div className="@container grow px-4 pt-14 pb-[var(--mobile-nav-total-offset)] md:px-6 md:pt-12 md:pb-6 lg:px-10 lg:pt-14 lg:pb-8">
-          <div className="grid grid-cols-1 gap-8 @min-[53rem]:grid-cols-[minmax(0,2fr)_minmax(24rem,1fr)] @min-[53rem]:gap-20">
-            <div>
+        {/* Columns follow the content area, not the window (the sidebar may be open): two
+            once Accounts fits beside the holdings, three once the goals fit as well. */}
+        <div className="@container grow px-4 pt-8 pb-[calc(var(--mobile-nav-total-offset)+1rem)] md:px-6 md:pb-6 lg:px-8 lg:pb-8">
+          <div className="grid grid-cols-1 items-start gap-6 @min-[53rem]:grid-cols-2 @min-[66rem]:grid-cols-3">
+            <div className="min-w-0">
               <AccountsSummary
                 accountIds={accountIds}
                 dateRange={dateRange}
@@ -334,15 +327,17 @@ export function DashboardContent({
                 isLoadingCurrentValuations={isCurrentValuationLoading}
               />
             </div>
-            <div className="space-y-6">
-              <HoldingsScopeNotice {...holdingsQuery} />
-              {(holdingsQuery.isComplete || isHoldingsLoading) && (
-                <TopHoldings
-                  holdings={holdings}
-                  isLoading={isHoldingsLoading}
-                  baseCurrency={baseCurrency}
-                />
-              )}
+            <div className="min-w-0 space-y-6 @min-[66rem]:contents">
+              <div className="min-w-0 space-y-6">
+                <HoldingsScopeNotice {...holdingsQuery} />
+                {(holdingsQuery.isComplete || isHoldingsLoading) && (
+                  <TopHoldings
+                    holdings={holdings}
+                    isLoading={isHoldingsLoading}
+                    baseCurrency={baseCurrency}
+                  />
+                )}
+              </div>
               <SavingGoals />
             </div>
           </div>

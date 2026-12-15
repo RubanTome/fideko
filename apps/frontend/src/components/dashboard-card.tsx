@@ -35,9 +35,9 @@ export function DashboardCard({
     <div className="w-full">
       {/* When the title and action don't fit on one row (a phone, a larger text size),
           the action wraps under the title, at the end, instead of running off the card. */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2">
+      <div className="box-content flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2">
         <div className="flex items-baseline gap-2">
-          <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
+          <h2 className="text-base font-semibold tracking-tight">{title}</h2>
           {subtitle != null && subtitle !== "" && (
             <span className="text-muted-foreground/60 text-xs">{subtitle}</span>
           )}

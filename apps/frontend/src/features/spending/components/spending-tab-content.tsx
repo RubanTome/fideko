@@ -15,6 +15,7 @@ import {
 } from "recharts";
 
 import { DashboardCard } from "@/components/dashboard-card";
+import { DashboardChartCard } from "@/components/dashboard-chart-card";
 import { PrivacyToggle } from "@/components/privacy-toggle";
 import { useAccounts } from "@/hooks/use-accounts";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
@@ -77,7 +78,7 @@ import {
   INSIGHTS_PERIOD_STORAGE_KEY,
   SPENDING_INTERVAL_STORAGE_KEY,
 } from "../lib/period-preferences";
-import { SPENDING_THEME, themeBg, type Palette } from "../lib/theme";
+import { SPENDING_THEME, type Palette } from "../lib/theme";
 import {
   addCalendarDays,
   addCalendarMonths,
@@ -1086,7 +1087,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
           </button>
         </div>
       )}
-      <div className="px-4 pt-2 pb-6 md:px-6 md:pb-2 lg:px-8">
+      <div className="px-4 pt-2 pb-4 md:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
           <div>
             <div
@@ -1094,7 +1095,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
               data-testid="dashboard-period-header"
             >
               <div
-                className="text-muted-foreground/80 text-2xs font-semibold tracking-[0.12em] uppercase"
+                className="text-muted-foreground text-sm font-medium"
                 data-testid="dashboard-period-caption"
               >
                 {t("spending:tabContent.spentLabel")}
@@ -1156,269 +1157,37 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
         </div>
       </div>
 
-      <div
-        className="flex grow flex-col"
-        style={{
-          backgroundImage: `linear-gradient(to top, ${themeBg(theme, 0.3)}, ${themeBg(theme, 0.15)} 50%, transparent 100%)`,
-        }}
-      >
-        {showComparison && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 pb-2 md:px-6 lg:px-8">
-            <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden
-                  className="size-2 shrink-0 rounded-sm"
-                  style={{ backgroundColor: theme.deep }}
-                />
-                {comparisonLabels.current}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden
-                  className="bg-muted-foreground size-2 shrink-0 rounded-sm opacity-40"
-                />
-                {comparisonLabels.prior}
-              </span>
-              <span>
-                {t(
-                  `spending:tabContent.${granularity === "day" ? "comparisonDays" : granularity === "week" ? "comparisonWeeks" : "comparisonMonths"}`,
-                )}
-              </span>
-            </div>
-          </div>
-        )}
-        <div className="h-70 [&_.recharts-layer]:outline-none [&_.recharts-rectangle]:outline-none [&_.recharts-surface]:outline-none">
-          {isLoading || (showComparison && isPriorLoading) ? (
-            <div className="flex h-full items-center justify-center">
-              <Skeleton className="h-full w-full" />
-            </div>
-          ) : showComparison && priorReportErrored ? (
-            <div
-              className="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 text-sm"
-              role="alert"
-            >
-              <p>{t("spending:tabContent.loadError")}</p>
-              <button
-                type="button"
-                className="text-foreground underline underline-offset-4"
-                onClick={() => void refetchPriorReport()}
-              >
-                {t("common:retry")}
-              </button>
-            </div>
-          ) : chartData.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center">
-              <Icons.CreditCard className="text-muted-foreground/30 mb-3 h-12 w-12" />
-              <p className="text-muted-foreground text-sm">
-                {t("spending:tabContent.noSpendingInPeriod")}
-              </p>
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartData}
-                barGap={showComparison ? 2 : undefined}
-                margin={{ top: 8, right: 24, left: 16, bottom: 8 }}
-              >
-                <defs>
-                  <linearGradient id="spending-bar" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={theme.deep} stopOpacity={0.95} />
-                    <stop offset="100%" stopColor={theme.mid} stopOpacity={0.7} />
-                  </linearGradient>
-                </defs>
-                <XAxis
-                  dataKey="label"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: "0.6875rem", fill: "var(--muted-foreground)" }}
-                  interval="preserveStartEnd"
-                  minTickGap={granularity === "day" ? 8 : 16}
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--muted)", opacity: 0.3 }}
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const p = payload[0].payload as ComparisonChartRow;
-                    return (
-                      <div className="bg-background max-w-[calc(100vw-2rem)] rounded-md border px-3 py-2 text-xs shadow-sm">
-                        {showComparison ? (
-                          <div className="space-y-2">
-                            <div className="text-muted-foreground">
-                              {t(
-                                `spending:tabContent.${granularity === "day" ? "comparisonDays" : granularity === "week" ? "comparisonWeeks" : "comparisonMonths"}`,
-                              )}{" "}
-                              · {p.label}
-                            </div>
-                            <div className="flex items-center justify-between gap-4">
-                              <span className="flex min-w-0 items-center gap-1.5">
-                                <span
-                                  aria-hidden
-                                  className="size-2 shrink-0 rounded-sm"
-                                  style={{ backgroundColor: theme.deep }}
-                                />
-                                {p.from
-                                  ? comparisonBucketLabel(p.from, p.to)
-                                  : comparisonLabels.current}
-                              </span>
-                              <span className="shrink-0 font-medium tabular-nums">
-                                {p.value === null || p.future ? (
-                                  "—"
-                                ) : (
-                                  <PrivacyAmount value={p.value} currency={currency} />
-                                )}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between gap-4">
-                              <span className="flex min-w-0 items-center gap-1.5">
-                                <span
-                                  aria-hidden
-                                  className="bg-muted-foreground size-2 shrink-0 rounded-sm opacity-40"
-                                />
-                                {p.priorFrom
-                                  ? comparisonBucketLabel(p.priorFrom, p.priorTo)
-                                  : comparisonLabels.prior}
-                              </span>
-                              <span className="shrink-0 font-medium tabular-nums">
-                                {p.priorValue === null ? (
-                                  "—"
-                                ) : (
-                                  <PrivacyAmount value={p.priorValue} currency={currency} />
-                                )}
-                              </span>
-                            </div>
-                            {p.value !== null && p.priorValue !== null && !p.future && (
-                              <div className="border-border flex items-center justify-between gap-4 border-t pt-2">
-                                <span className="text-muted-foreground">
-                                  {t("spending:tabContent.comparisonDifference")}
-                                </span>
-                                <span className="font-medium tabular-nums">
-                                  <PrivacyAmount
-                                    value={p.value - p.priorValue}
-                                    currency={currency}
-                                  />
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        ) : (
-                          <>
-                            <div className="text-muted-foreground">{p.key}</div>
-                            <div className="text-foreground font-semibold tabular-nums">
-                              {p.future || p.value === null ? (
-                                "—"
-                              ) : (
-                                <PrivacyAmount value={p.value} currency={currency} />
-                              )}
-                            </div>
-                          </>
-                        )}
-                        {!showComparison && avgValue > 0 && (
-                          <div className="text-muted-foreground/70 mt-1 flex items-center gap-1.5 tabular-nums">
-                            <span
-                              aria-hidden
-                              className="inline-block h-px w-3 border-t border-dashed border-current opacity-60"
-                            />
-                            <span>
-                              {avgLabel} ·{" "}
-                              {isBalanceHidden
-                                ? "••••"
-                                : formatting.formatCompactAmount(avgValue, currency)}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }}
-                />
-                {!showComparison && avgValue > 0 && (
-                  <ReferenceLine
-                    y={avgValue}
-                    stroke="var(--muted-foreground)"
-                    strokeDasharray="3 3"
-                    strokeOpacity={0.4}
+      <div className="flex grow flex-col">
+        <DashboardChartCard
+          legend={
+            showComparison ? (
+              <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden
+                    className="size-2 shrink-0 rounded-sm"
+                    style={{ backgroundColor: theme.deep }}
                   />
-                )}
-                <Bar
-                  dataKey="value"
-                  name={comparisonLabels.current}
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={showComparison ? 20 : 28}
-                  isAnimationActive={false}
-                  onClick={(data: unknown) => {
-                    const entry = ((data as { payload?: ComparisonChartRow })?.payload ??
-                      data) as ComparisonChartRow;
-                    if (!entry || entry.future || entry.value === null || entry.value <= 0) return;
-                    const bucket =
-                      entry.from && entry.to
-                        ? { from: entry.from, to: entry.to }
-                        : barKeyToRange(entry.key, granularity);
-                    const rangeStart = dateRange?.from
-                      ? formatDateISO(dateRange.from)
-                      : bucket.from;
-                    const rangeEnd = dateRange?.to ? formatDateISO(dateRange.to) : bucket.to;
-                    const from = bucket.from < rangeStart ? rangeStart : bucket.from;
-                    const to = bucket.to > rangeEnd ? rangeEnd : bucket.to;
-                    navigate(`/activities?tab=spending&from=${from}&to=${to}`);
-                  }}
-                >
-                  {chartData.map((entry, i) => (
-                    <Cell
-                      key={`cell-${i}`}
-                      fill={entry.future ? FUTURE_BAR : "url(#spending-bar)"}
-                      opacity={entry.future ? 0.7 : 1}
-                      style={{
-                        cursor:
-                          entry.future || entry.value === null || entry.value <= 0
-                            ? "default"
-                            : "pointer",
-                      }}
-                    />
-                  ))}
-                </Bar>
-                {showComparison && (
-                  <Bar
-                    dataKey="priorValue"
-                    name={comparisonLabels.prior}
-                    fill="var(--muted-foreground)"
-                    fillOpacity={0.4}
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={20}
-                    isAnimationActive={false}
-                    onClick={(data: unknown) => {
-                      const entry = ((data as { payload?: ComparisonChartRow })?.payload ??
-                        data) as ComparisonChartRow;
-                      if (
-                        !entry?.priorFrom ||
-                        !entry.priorTo ||
-                        entry.priorValue === null ||
-                        entry.priorValue <= 0
-                      )
-                        return;
-                      navigate(
-                        `/activities?tab=spending&from=${entry.priorFrom}&to=${entry.priorTo}`,
-                      );
-                    }}
-                  >
-                    {chartData.map((entry, index) => (
-                      <Cell
-                        key={`prior-${index}`}
-                        style={{
-                          cursor:
-                            entry.priorValue !== null && entry.priorValue > 0
-                              ? "pointer"
-                              : "default",
-                        }}
-                      />
-                    ))}
-                  </Bar>
-                )}
-              </BarChart>
-            </ResponsiveContainer>
-          )}
-          <div className="flex w-full justify-center">
+                  {comparisonLabels.current}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden
+                    className="bg-muted-foreground size-2 shrink-0 rounded-sm opacity-40"
+                  />
+                  {comparisonLabels.prior}
+                </span>
+                <span>
+                  {t(
+                    `spending:tabContent.${granularity === "day" ? "comparisonDays" : granularity === "week" ? "comparisonWeeks" : "comparisonMonths"}`,
+                  )}
+                </span>
+              </div>
+            ) : undefined
+          }
+          controls={
             <SpendingPeriodSelector
-              className="pointer-events-auto relative z-20 w-full max-w-screen-sm sm:max-w-screen-md md:max-w-2xl lg:max-w-3xl"
+              className="max-w-full"
               value={selectedPeriod}
               onValueChange={handleIntervalSelect}
               customMonth={customMonth}
@@ -1434,14 +1203,245 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
               onCustomRangeChange={handleCustomRangeSelect}
               isLoading={isLoading}
             />
+          }
+        >
+          <div className="h-full [&_.recharts-layer]:outline-none [&_.recharts-rectangle]:outline-none [&_.recharts-surface]:outline-none">
+            {isLoading || (showComparison && isPriorLoading) ? (
+              <div className="flex h-full items-center justify-center">
+                <Skeleton className="h-full w-full" />
+              </div>
+            ) : showComparison && priorReportErrored ? (
+              <div
+                className="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 text-sm"
+                role="alert"
+              >
+                <p>{t("spending:tabContent.loadError")}</p>
+                <button
+                  type="button"
+                  className="text-foreground underline underline-offset-4"
+                  onClick={() => void refetchPriorReport()}
+                >
+                  {t("common:retry")}
+                </button>
+              </div>
+            ) : chartData.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center">
+                <Icons.CreditCard className="text-muted-foreground/30 mb-3 h-12 w-12" />
+                <p className="text-muted-foreground text-sm">
+                  {t("spending:tabContent.noSpendingInPeriod")}
+                </p>
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chartData}
+                  barGap={showComparison ? 2 : undefined}
+                  margin={{ top: 8, right: 24, left: 16, bottom: 8 }}
+                >
+                  <defs>
+                    <linearGradient id="spending-bar" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={theme.deep} stopOpacity={0.95} />
+                      <stop offset="100%" stopColor={theme.mid} stopOpacity={0.7} />
+                    </linearGradient>
+                  </defs>
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: "0.6875rem", fill: "var(--muted-foreground)" }}
+                    interval="preserveStartEnd"
+                    minTickGap={granularity === "day" ? 8 : 16}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "var(--muted)", opacity: 0.3 }}
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const p = payload[0].payload as ComparisonChartRow;
+                      return (
+                        <div className="bg-background max-w-[calc(100vw-2rem)] rounded-md border px-3 py-2 text-xs shadow-sm">
+                          {showComparison ? (
+                            <div className="space-y-2">
+                              <div className="text-muted-foreground">
+                                {t(
+                                  `spending:tabContent.${granularity === "day" ? "comparisonDays" : granularity === "week" ? "comparisonWeeks" : "comparisonMonths"}`,
+                                )}{" "}
+                                · {p.label}
+                              </div>
+                              <div className="flex items-center justify-between gap-4">
+                                <span className="flex min-w-0 items-center gap-1.5">
+                                  <span
+                                    aria-hidden
+                                    className="size-2 shrink-0 rounded-sm"
+                                    style={{ backgroundColor: theme.deep }}
+                                  />
+                                  {p.from
+                                    ? comparisonBucketLabel(p.from, p.to)
+                                    : comparisonLabels.current}
+                                </span>
+                                <span className="shrink-0 font-medium tabular-nums">
+                                  {p.value === null || p.future ? (
+                                    "—"
+                                  ) : (
+                                    <PrivacyAmount value={p.value} currency={currency} />
+                                  )}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-4">
+                                <span className="flex min-w-0 items-center gap-1.5">
+                                  <span
+                                    aria-hidden
+                                    className="bg-muted-foreground size-2 shrink-0 rounded-sm opacity-40"
+                                  />
+                                  {p.priorFrom
+                                    ? comparisonBucketLabel(p.priorFrom, p.priorTo)
+                                    : comparisonLabels.prior}
+                                </span>
+                                <span className="shrink-0 font-medium tabular-nums">
+                                  {p.priorValue === null ? (
+                                    "—"
+                                  ) : (
+                                    <PrivacyAmount value={p.priorValue} currency={currency} />
+                                  )}
+                                </span>
+                              </div>
+                              {p.value !== null && p.priorValue !== null && !p.future && (
+                                <div className="border-border flex items-center justify-between gap-4 border-t pt-2">
+                                  <span className="text-muted-foreground">
+                                    {t("spending:tabContent.comparisonDifference")}
+                                  </span>
+                                  <span className="font-medium tabular-nums">
+                                    <PrivacyAmount
+                                      value={p.value - p.priorValue}
+                                      currency={currency}
+                                    />
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <>
+                              <div className="text-muted-foreground">{p.key}</div>
+                              <div className="text-foreground font-semibold tabular-nums">
+                                {p.future || p.value === null ? (
+                                  "—"
+                                ) : (
+                                  <PrivacyAmount value={p.value} currency={currency} />
+                                )}
+                              </div>
+                            </>
+                          )}
+                          {!showComparison && avgValue > 0 && (
+                            <div className="text-muted-foreground/70 mt-1 flex items-center gap-1.5 tabular-nums">
+                              <span
+                                aria-hidden
+                                className="inline-block h-px w-3 border-t border-dashed border-current opacity-60"
+                              />
+                              <span>
+                                {avgLabel} ·{" "}
+                                {isBalanceHidden
+                                  ? "••••"
+                                  : formatting.formatCompactAmount(avgValue, currency)}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }}
+                  />
+                  {!showComparison && avgValue > 0 && (
+                    <ReferenceLine
+                      y={avgValue}
+                      stroke="var(--muted-foreground)"
+                      strokeDasharray="3 3"
+                      strokeOpacity={0.4}
+                    />
+                  )}
+                  <Bar
+                    dataKey="value"
+                    name={comparisonLabels.current}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={showComparison ? 20 : 28}
+                    isAnimationActive={false}
+                    onClick={(data: unknown) => {
+                      const entry = ((data as { payload?: ComparisonChartRow })?.payload ??
+                        data) as ComparisonChartRow;
+                      if (!entry || entry.future || entry.value === null || entry.value <= 0)
+                        return;
+                      const bucket =
+                        entry.from && entry.to
+                          ? { from: entry.from, to: entry.to }
+                          : barKeyToRange(entry.key, granularity);
+                      const rangeStart = dateRange?.from
+                        ? formatDateISO(dateRange.from)
+                        : bucket.from;
+                      const rangeEnd = dateRange?.to ? formatDateISO(dateRange.to) : bucket.to;
+                      const from = bucket.from < rangeStart ? rangeStart : bucket.from;
+                      const to = bucket.to > rangeEnd ? rangeEnd : bucket.to;
+                      navigate(`/activities?tab=spending&from=${from}&to=${to}`);
+                    }}
+                  >
+                    {chartData.map((entry, i) => (
+                      <Cell
+                        key={`cell-${i}`}
+                        fill={entry.future ? FUTURE_BAR : "url(#spending-bar)"}
+                        opacity={entry.future ? 0.7 : 1}
+                        style={{
+                          cursor:
+                            entry.future || entry.value === null || entry.value <= 0
+                              ? "default"
+                              : "pointer",
+                        }}
+                      />
+                    ))}
+                  </Bar>
+                  {showComparison && (
+                    <Bar
+                      dataKey="priorValue"
+                      name={comparisonLabels.prior}
+                      fill="var(--muted-foreground)"
+                      fillOpacity={0.4}
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={20}
+                      isAnimationActive={false}
+                      onClick={(data: unknown) => {
+                        const entry = ((data as { payload?: ComparisonChartRow })?.payload ??
+                          data) as ComparisonChartRow;
+                        if (
+                          !entry?.priorFrom ||
+                          !entry.priorTo ||
+                          entry.priorValue === null ||
+                          entry.priorValue <= 0
+                        )
+                          return;
+                        navigate(
+                          `/activities?tab=spending&from=${entry.priorFrom}&to=${entry.priorTo}`,
+                        );
+                      }}
+                    >
+                      {chartData.map((entry, index) => (
+                        <Cell
+                          key={`prior-${index}`}
+                          style={{
+                            cursor:
+                              entry.priorValue !== null && entry.priorValue > 0
+                                ? "pointer"
+                                : "default",
+                          }}
+                        />
+                      ))}
+                    </Bar>
+                  )}
+                </BarChart>
+              </ResponsiveContainer>
+            )}
           </div>
-        </div>
+        </DashboardChartCard>
 
         {/* Two columns once the content area, not the window (the sidebar may be open),
             fits the main column beside the 24rem right column; below that the cards
             interleave in one column (order-*). */}
-        <div className="@container grow px-4 pt-24 pb-[var(--mobile-nav-total-offset)] md:px-6 md:pt-20 md:pb-6 lg:px-10 lg:pt-24 lg:pb-8">
-          <div className="flex flex-col gap-6 @min-[53rem]:grid @min-[53rem]:grid-cols-[minmax(0,2fr)_minmax(24rem,1fr)] @min-[53rem]:gap-20">
+        <div className="@container grow px-4 pt-8 pb-[calc(var(--mobile-nav-total-offset)+1rem)] md:px-6 md:pb-6 lg:px-8 lg:pb-8">
+          <div className="flex flex-col gap-6 @min-[53rem]:grid @min-[53rem]:grid-cols-[minmax(0,2fr)_minmax(24rem,1fr)] @min-[53rem]:gap-6">
             <div className="contents @min-[53rem]:block @min-[53rem]:space-y-6">
               <DashboardCard
                 title={t("spending:tabContent.whereItWent")}
