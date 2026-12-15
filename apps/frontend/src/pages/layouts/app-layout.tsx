@@ -107,6 +107,15 @@ const AppLayoutContent = () => {
           ...(titleBarNudge ? { ["--titlebar-nudge" as string]: titleBarNudge } : {}),
         }}
       >
+        {/* Desktop only: a faint wash of the accent behind the glass sidebar, which is
+            what lets the glass read as glass instead of a flat panel. */}
+        {hasSidebar && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 bg-[radial-gradient(38rem_30rem_at_0%_0%,color-mix(in_srgb,var(--primary)_14%,transparent),transparent_70%)] rtl:bg-[radial-gradient(38rem_30rem_at_100%_0%,color-mix(in_srgb,var(--primary)_14%,transparent),transparent_70%)]"
+          />
+        )}
+
         {/* Mobile sync loading indicator */}
         {shouldUseMobileNavigation && <MobileLoadingIndicator />}
 

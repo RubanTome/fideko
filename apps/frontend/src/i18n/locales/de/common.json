@@ -104,7 +104,9 @@
     "label_holdings": "Bestände anzeigen",
     "label_activities": "Aktivitäten anzeigen",
     "label_goals": "Ziele",
-    "label_assistant": "KI-Assistent"
+    "label_assistant": "KI-Assistent",
+    "section_portfolio": "Portfolio",
+    "section_planning": "Planung"
   },
   "layout": {
     "search": "Suchen...",

@@ -107,7 +107,9 @@
     "label_holdings": "保有銘柄を表示",
     "label_activities": "取引を表示",
     "label_goals": "目標",
-    "label_assistant": "AIアシスタント"
+    "label_assistant": "AIアシスタント",
+    "section_portfolio": "ポートフォリオ",
+    "section_planning": "プランニング"
   },
   "layout": {
     "search": "検索...",

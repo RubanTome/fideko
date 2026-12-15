@@ -148,12 +148,14 @@ export function PageHeader({
     <div data-tauri-drag-region={dragRegion ? "true" : undefined} className="flex min-w-0 items-center gap-3">
       {headingPrefix && (
         <>
-          <h1 className="text-muted-foreground truncate text-lg font-semibold md:text-xl">{headingPrefix}</h1>
+          <h1 className="text-muted-foreground truncate text-xl font-bold tracking-tight md:text-2xl">
+            {headingPrefix}
+          </h1>
           <div className="bg-border h-5 w-px md:h-6" />
         </>
       )}
       <div className="flex min-w-0 flex-col">
-        <h1 className="truncate text-lg font-semibold md:text-xl">{heading}</h1>
+        <h1 className="truncate text-xl font-bold tracking-tight md:text-2xl">{heading}</h1>
         {text && <p className="text-muted-foreground truncate text-sm md:text-base">{text}</p>}
       </div>
     </div>

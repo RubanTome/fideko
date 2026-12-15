@@ -107,7 +107,9 @@
     "label_holdings": "보유 종목 보기",
     "label_activities": "활동 보기",
     "label_goals": "목표",
-    "label_assistant": "AI 어시스턴트"
+    "label_assistant": "AI 어시스턴트",
+    "section_portfolio": "포트폴리오",
+    "section_planning": "계획"
   },
   "layout": {
     "search": "검색...",

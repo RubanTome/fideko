@@ -107,7 +107,9 @@
     "label_holdings": "Visualizza posizioni",
     "label_activities": "Visualizza movimenti",
     "label_goals": "Obiettivi",
-    "label_assistant": "Assistente IA"
+    "label_assistant": "Assistente IA",
+    "section_portfolio": "Portafoglio",
+    "section_planning": "Pianificazione"
   },
   "layout": {
     "search": "Cerca...",

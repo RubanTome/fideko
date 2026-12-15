@@ -107,7 +107,9 @@
     "label_holdings": "View Holdings",
     "label_activities": "View Activities",
     "label_goals": "Goals",
-    "label_assistant": "AI Assistant"
+    "label_assistant": "AI Assistant",
+    "section_portfolio": "Portfolio",
+    "section_planning": "Planning"
   },
   "layout": {
     "search": "Search...",

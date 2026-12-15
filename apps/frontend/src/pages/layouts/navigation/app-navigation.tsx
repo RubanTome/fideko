@@ -4,9 +4,13 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { getAddonNavPinKey, useAddonNavigationPins } from "./addon-navigation-pins";
 
+/** Sidebar group a primary destination belongs to. */
+export type NavSection = "portfolio" | "planning";
+
 export interface NavLink {
   id?: string;
   title: string;
+  section?: NavSection;
   href: string;
   icon?: ReactNode;
   keywords?: string[];
@@ -31,6 +35,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         icon: <Icons.Insight className="size-6" />,
         title: t("common:dashboard"),
         href: "/dashboard",
+        section: "portfolio",
         keywords: ["home", "overview", "summary"],
         label: t("common:nav.label_dashboard"),
       },
@@ -38,6 +43,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         icon: <Icons.Dashboard className="size-6" />,
         title: t("common:insights"),
         href: "/insights",
+        section: "portfolio",
         keywords: ["insights", "Analytics"],
         label: t("common:nav.label_insights"),
       },
@@ -45,6 +51,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         icon: <Icons.Holdings className="size-6" />,
         title: t("common:holdings"),
         href: "/holdings",
+        section: "portfolio",
         keywords: ["Holdings", "portfolio", "assets", "positions", "stocks"],
         label: t("common:nav.label_holdings"),
       },
@@ -52,6 +59,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         icon: <Icons.Activity className="size-6" />,
         title: t("common:activities"),
         href: "/activities",
+        section: "portfolio",
         keywords: ["transactions", "trades", "history"],
         label: t("common:nav.label_activities"),
       },
@@ -59,6 +67,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         icon: <Icons.Goals className="size-6" />,
         title: t("common:goals"),
         href: "/goals",
+        section: "planning",
         keywords: ["goals", "fire", "retire", "retirement", "savings", "planner"],
         label: t("common:nav.label_goals"),
       },
@@ -66,6 +75,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         icon: <Icons.Sparkles className="size-6" />,
         title: t("common:assistant"),
         href: "/assistant",
+        section: "planning",
         keywords: ["ai", "assistant", "chat", "help", "ask"],
         label: t("common:nav.label_assistant"),
       },

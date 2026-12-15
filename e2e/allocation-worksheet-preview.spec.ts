@@ -342,8 +342,9 @@ async function checkWorksheetPreview(page: Page, region: "US" | "ES") {
     // 1024 px with the sidebar open it is within a few pixels of that under any font
     // (586 px with Sans, 567 px with Mono), so check the narrow layout clearly below it.
     await page.setViewportSize({ width: 960, height: 768 });
+    // The sidebar opens expanded; expand it only if an earlier step collapsed it.
     const expandSidebar = page.getByRole("button", { name: "Expand Sidebar", exact: true });
-    await expandSidebar.click();
+    if (await expandSidebar.isVisible()) await expandSidebar.click();
     await expect(page.getByRole("button", { name: "Collapse Sidebar", exact: true })).toBeVisible();
     await expect
       .poll(async () => {
