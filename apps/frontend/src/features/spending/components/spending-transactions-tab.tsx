@@ -73,6 +73,7 @@ import type { AmountRange } from "./amount-range-filter";
 import { DeleteTransactionsDialog, type DeletePreview } from "./delete-transactions-dialog";
 import { TransactionCard } from "./transaction-card";
 import { SelectionToolbar } from "./selection-toolbar";
+import { joinedDayCardClass } from "@/components/day-list-card";
 import { flattenDayGroups } from "@/lib/day-groups";
 import { TransactionDayHeader, TransactionDayHeading } from "./transaction-day-header";
 import { TransactionRow } from "./transaction-row";
@@ -131,9 +132,7 @@ const SAVINGS_TAXONOMY = "savings_categories";
 const ROW_HEIGHT = 45;
 const ROW_HEIGHT_HEADER = 34;
 const MOBILE_CARD_HEIGHT = 61;
-const MOBILE_HEADING_HEIGHT = 32;
-/** `space-y-2`, which positioned rows no longer inherit. */
-const MOBILE_CARD_GAP = 8;
+const MOBILE_HEADING_HEIGHT = 40;
 /** Rows kept mounted past the viewport edge, so a fast flick stays painted. */
 const OVERSCAN = 8;
 
@@ -1051,9 +1050,6 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       getItemKey,
       overscan: OVERSCAN,
       scrollMargin,
-      // The card list spaced its children with `space-y-2`; positioned rows
-      // need that gap in the layout maths instead.
-      gap: isMobile ? MOBILE_CARD_GAP : 0,
     });
 
     const virtualItems = virtualizer.getVirtualItems();
@@ -1131,6 +1127,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
                 {...sharedRowProps(item.item)}
                 showAccount={showAccount}
                 selectionMode={selectionMode}
+                className={joinedDayCardClass(listItems, virtualItem.index)}
               />
             )}
           </div>

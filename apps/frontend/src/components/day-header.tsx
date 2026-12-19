@@ -30,26 +30,16 @@ export function DayHeading({
   count,
   isPartial,
   countLabel,
-  muted = false,
 }: {
   label: string;
   count: number;
   isPartial: boolean;
   countLabel: (count: number) => string;
-  /** On a card list the heading stays muted, so it never reads as loudly as the cards. */
-  muted?: boolean;
 }) {
   return (
     <>
-      <span
-        className={
-          muted
-            ? "text-muted-foreground text-xs font-medium whitespace-nowrap"
-            : "text-xs font-medium"
-        }
-      >
-        {label}
-      </span>
+      {/* Muted, so the heading never reads as loudly as the rows it separates. */}
+      <span className="text-muted-foreground text-xs font-medium whitespace-nowrap">{label}</span>
       {!isPartial && count > 1 && (
         <span className="text-muted-foreground text-xs whitespace-nowrap">{countLabel(count)}</span>
       )}

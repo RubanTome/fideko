@@ -587,7 +587,12 @@ export const ActivityTable = ({
               {activityType === "SPLIT" ? (
                 "-"
               ) : (
-                <AmountDisplay value={fee} currency={currency} isHidden={isBalanceHidden} />
+                <AmountDisplay
+                  value={fee}
+                  currency={currency}
+                  isHidden={isBalanceHidden}
+                  className={fee === 0 ? "text-muted-foreground" : undefined}
+                />
               )}
             </div>
           );
@@ -622,7 +627,12 @@ export const ActivityTable = ({
               {activityType === "SPLIT" ? (
                 "-"
               ) : (
-                <AmountDisplay value={tax} currency={currency} isHidden={isBalanceHidden} />
+                <AmountDisplay
+                  value={tax}
+                  currency={currency}
+                  isHidden={isBalanceHidden}
+                  className={tax === 0 ? "text-muted-foreground" : undefined}
+                />
               )}
             </div>
           );

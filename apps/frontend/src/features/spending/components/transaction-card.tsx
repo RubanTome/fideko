@@ -51,6 +51,7 @@ interface TransactionCardProps {
   onUnlinkTransfer?: (row: TransactionRowVM) => void;
   /** Count a withdrawal as a loan payment, or stop counting it. */
   onLoanPayment?: (row: TransactionRowVM) => void;
+  className?: string;
 }
 
 /**
@@ -82,6 +83,7 @@ function TransactionCardImpl({
   onLinkTransfer,
   onUnlinkTransfer,
   onLoanPayment,
+  className,
 }: TransactionCardProps) {
   const { formatTime } = useDateFormatting();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -112,7 +114,11 @@ function TransactionCardImpl({
   return (
     <Card
       data-state={isSelected ? "selected" : undefined}
-      className={cn("relative overflow-hidden p-2.5", row.needsReview && NEEDS_REVIEW_CARD_CLASS)}
+      className={cn(
+        "relative overflow-hidden px-4 py-2.5",
+        row.needsReview && NEEDS_REVIEW_CARD_CLASS,
+        className,
+      )}
     >
       {/* Same leading marker the table row uses, so review state costs no width
           in the name and no height in the card. */}
