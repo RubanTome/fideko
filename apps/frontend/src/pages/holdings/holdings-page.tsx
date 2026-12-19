@@ -36,6 +36,7 @@ import {
 } from "@/lib/types";
 import { canAddHoldings } from "@/lib/activity-restrictions";
 import { useIsMobileViewport } from "@/hooks/use-platform";
+import { HoldingsOverview } from "./components/holdings-overview";
 import { HoldingsTable } from "./components/holdings-table";
 import { HoldingsTableMobile } from "./components/holdings-table-mobile";
 import { AlternativeHoldingsTable } from "./components/alternative-holdings-table";
@@ -361,21 +362,25 @@ export const HoldingsPage = () => {
     [unlinkLiabilityMutation],
   );
 
+  // Investment holdings of the account scope, before the list's own filters
+  const scopedHoldings = useMemo(() => {
+    const allHoldings = holdings ?? [];
+    if (!investmentsFilter?.assetKinds) return allHoldings;
+    const allowedKinds = investmentsFilter.assetKinds as readonly string[];
+    return allHoldings.filter((holding) => {
+      return (
+        holding.holdingType?.toLowerCase() === HoldingType.CASH ||
+        (holding.assetKind && allowedKinds.includes(holding.assetKind))
+      );
+    });
+  }, [holdings, investmentsFilter]);
+  const openHoldings = useMemo(
+    () => scopedHoldings.filter((holding) => !isClosedPosition(holding)),
+    [scopedHoldings],
+  );
+
   // Process investment holdings
   const { filteredHoldings, availableTypeOptions } = useMemo(() => {
-    const allHoldings = holdings ?? [];
-
-    let scopedHoldings = allHoldings;
-    if (investmentsFilter?.assetKinds) {
-      const allowedKinds = investmentsFilter.assetKinds as readonly string[];
-      scopedHoldings = allHoldings.filter((holding) => {
-        return (
-          holding.holdingType?.toLowerCase() === HoldingType.CASH ||
-          (holding.assetKind && allowedKinds.includes(holding.assetKind))
-        );
-      });
-    }
-
     // Build available type options from taxonomy classifications
     const typeSet = new Set<string>();
     const typeOptions: { value: string; label: string }[] = [];
@@ -406,7 +411,7 @@ export const HoldingsPage = () => {
       filteredHoldings: filtered,
       availableTypeOptions: typeOptions,
     };
-  }, [holdings, effectiveVisibilityFilters, selectedTypes, investmentsFilter, healthFilter, t]);
+  }, [scopedHoldings, effectiveVisibilityFilters, selectedTypes, healthFilter, t]);
 
   // Combined loading state
   const isDataLoading = isLoading || isAccountsLoading || isAlternativeHoldingsLoading;
@@ -526,6 +531,15 @@ export const HoldingsPage = () => {
         </div>
       ) : (
         <>
+          {/* Partial holdings would give wrong totals; HoldingsScopeNotice explains them. */}
+          {isComplete && (isDataLoading || openHoldings.length > 0) && (
+            <HoldingsOverview
+              holdings={openHoldings}
+              baseCurrency={baseCurrency}
+              isLoading={isDataLoading}
+            />
+          )}
+
           {/* Desktop View */}
           <div className="hidden md:block">
             <HoldingsTable

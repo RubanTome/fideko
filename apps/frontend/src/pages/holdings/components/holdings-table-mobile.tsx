@@ -4,7 +4,6 @@ import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
 import { HoldingType } from "@/lib/constants";
 import { formatOptionSubtitle, parseOccSymbol } from "@/lib/occ-symbol";
 import { Account, AccountScope, Holding } from "@/lib/types";
-import { cn } from "@/lib/utils";
 import {
   AmountDisplay,
   Badge,
@@ -15,7 +14,7 @@ import {
   useNumberFormatting,
 } from "@wealthfolio/ui";
 import { Button } from "@wealthfolio/ui/components/ui/button";
-import { Card, cardSurfaceClassName } from "@wealthfolio/ui/components/ui/card";
+import { Card } from "@wealthfolio/ui/components/ui/card";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
@@ -184,151 +183,147 @@ export const HoldingsTableMobile = ({
           {toolbarActions}
         </div>
       )}
-      <div className="space-y-2">
+      <div>
         {isLoading ? (
-          <>
+          <div className="space-y-2">
             <Skeleton className="h-20 w-full rounded-lg" />
             <Skeleton className="h-20 w-full rounded-lg" />
             <Skeleton className="h-20 w-full rounded-lg" />
             <Skeleton className="h-20 w-full rounded-lg" />
-          </>
+          </div>
         ) : filteredHoldings.length > 0 ? (
-          filteredHoldings.map((holding) => {
-            const symbol = holding.instrument?.symbol ?? holding.id;
-            const isCash = holding.holdingType === HoldingType.CASH || symbol.startsWith("$CASH");
-            const isClosed = isClosedPosition(holding);
-            const parsedOption = isCash ? null : parseOccSymbol(symbol);
-            const avatarSymbol = isCash
-              ? `CASH:${holding.localCurrency}`
-              : parsedOption
-                ? parsedOption.underlying
-                : symbol;
-            const displaySymbol = isCash
-              ? symbol.split("-")[0]
-              : parsedOption
-                ? parsedOption.underlying
-                : symbol;
-            const subtitle = isCash
-              ? t("holdings:cash_balance")
-              : parsedOption
-                ? formatOptionSubtitle(
-                    parsedOption,
-                    holding.instrument?.currency ?? holding.localCurrency,
-                    formatting,
-                  )
-                : (holding.instrument?.name ?? null);
-            const assetId = holding.instrument?.id;
-            const isNavigable = !isCash && assetId && !assetId.startsWith("$CASH");
-            const content = (
-              <div className="flex items-center justify-between">
-                <div className="flex flex-1 items-center gap-3 overflow-hidden">
-                  <TickerAvatar
-                    symbol={avatarSymbol}
-                    exchangeMic={holding.instrument?.exchangeMic}
-                    instrumentType={holding.instrument?.instrumentType}
-                    assetId={holding.instrument?.id}
-                    className="h-10 w-10"
-                  />
-                  <div className="flex-1 overflow-hidden">
-                    <div className="flex items-center gap-1.5">
-                      <p className="truncate font-semibold">{displaySymbol}</p>
-                      {isClosed && (
-                        <Badge variant="outline" className="text-2xs h-4 px-1 py-0">
-                          {t("holdings:closed")}
-                        </Badge>
+          <Card className="divide-border/50 divide-y overflow-hidden">
+            {filteredHoldings.map((holding) => {
+              const symbol = holding.instrument?.symbol ?? holding.id;
+              const isCash = holding.holdingType === HoldingType.CASH || symbol.startsWith("$CASH");
+              const isClosed = isClosedPosition(holding);
+              const parsedOption = isCash ? null : parseOccSymbol(symbol);
+              const avatarSymbol = isCash
+                ? `CASH:${holding.localCurrency}`
+                : parsedOption
+                  ? parsedOption.underlying
+                  : symbol;
+              const displaySymbol = isCash
+                ? symbol.split("-")[0]
+                : parsedOption
+                  ? parsedOption.underlying
+                  : symbol;
+              const subtitle = isCash
+                ? t("holdings:cash_balance")
+                : parsedOption
+                  ? formatOptionSubtitle(
+                      parsedOption,
+                      holding.instrument?.currency ?? holding.localCurrency,
+                      formatting,
+                    )
+                  : (holding.instrument?.name ?? null);
+              const assetId = holding.instrument?.id;
+              const isNavigable = !isCash && assetId && !assetId.startsWith("$CASH");
+              const content = (
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-1 items-center gap-3 overflow-hidden">
+                    <TickerAvatar
+                      symbol={avatarSymbol}
+                      exchangeMic={holding.instrument?.exchangeMic}
+                      instrumentType={holding.instrument?.instrumentType}
+                      assetId={holding.instrument?.id}
+                      className="h-10 w-10"
+                    />
+                    <div className="flex-1 overflow-hidden">
+                      <div className="flex items-center gap-1.5">
+                        <p className="truncate font-semibold">{displaySymbol}</p>
+                        {isClosed && (
+                          <Badge variant="outline" className="text-2xs h-4 px-1 py-0">
+                            {t("holdings:closed")}
+                          </Badge>
+                        )}
+                      </div>
+                      {subtitle && (
+                        <p className="text-muted-foreground truncate text-sm">{subtitle}</p>
                       )}
                     </div>
-                    {subtitle && (
-                      <p className="text-muted-foreground truncate text-sm">{subtitle}</p>
+                  </div>
+                  <div className="ms-2 text-end">
+                    {isClosed ? (
+                      <p className="text-muted-foreground font-medium">—</p>
+                    ) : (
+                      <AmountDisplay
+                        value={holding.marketValue?.local}
+                        currency={holding.localCurrency}
+                        isHidden={isBalanceHidden}
+                        className="font-medium"
+                      />
                     )}
+                    {isCash && (
+                      <p className="text-muted-foreground text-xs">
+                        {t("holdings:weight_value", {
+                          value:
+                            holding.weight == null ? "—" : formatting.formatPercent(holding.weight),
+                        })}
+                      </p>
+                    )}
+                    {!isCash &&
+                      (isClosed && performanceMode === "daily" ? (
+                        <p className="text-muted-foreground text-xs">—</p>
+                      ) : (
+                        <div className="flex items-center justify-end gap-1">
+                          <AmountDisplay
+                            value={
+                              performanceMode === "return"
+                                ? holding.totalReturn?.local
+                                : performanceMode === "pnl"
+                                  ? holding.totalGain?.local
+                                  : holding.dayChange?.local
+                            }
+                            currency={holding.localCurrency}
+                            isHidden={isBalanceHidden}
+                            colorFormat
+                            className="text-xs"
+                          />
+                          <Separator orientation="vertical" className="mx-1 h-4" />
+                          <HoldingPerformancePercent
+                            value={
+                              performanceMode === "return"
+                                ? holding.totalReturnPct
+                                : performanceMode === "pnl"
+                                  ? holding.totalGainPct
+                                  : holding.dayChangePct
+                            }
+                            className="text-xs"
+                          />
+                        </div>
+                      ))}
                   </div>
                 </div>
-                <div className="ms-2 text-end">
-                  {isClosed ? (
-                    <p className="text-muted-foreground font-medium">—</p>
-                  ) : (
-                    <AmountDisplay
-                      value={holding.marketValue?.local}
-                      currency={holding.localCurrency}
-                      isHidden={isBalanceHidden}
-                      className="font-medium"
-                    />
-                  )}
-                  {isCash && (
-                    <p className="text-muted-foreground text-xs">
-                      {t("holdings:weight_value", {
-                        value:
-                          holding.weight == null ? "—" : formatting.formatPercent(holding.weight),
-                      })}
-                    </p>
-                  )}
-                  {!isCash &&
-                    (isClosed && performanceMode === "daily" ? (
-                      <p className="text-muted-foreground text-xs">—</p>
-                    ) : (
-                      <div className="flex items-center justify-end gap-1">
-                        <AmountDisplay
-                          value={
-                            performanceMode === "return"
-                              ? holding.totalReturn?.local
-                              : performanceMode === "pnl"
-                                ? holding.totalGain?.local
-                                : holding.dayChange?.local
-                          }
-                          currency={holding.localCurrency}
-                          isHidden={isBalanceHidden}
-                          colorFormat
-                          className="text-xs"
-                        />
-                        <Separator orientation="vertical" className="mx-1 h-4" />
-                        <HoldingPerformancePercent
-                          value={
-                            performanceMode === "return"
-                              ? holding.totalReturnPct
-                              : performanceMode === "pnl"
-                                ? holding.totalGainPct
-                                : holding.dayChangePct
-                          }
-                          className="text-xs"
-                        />
-                      </div>
-                    ))}
+              );
+              return isCash ? (
+                <button
+                  key={holding.id}
+                  type="button"
+                  onClick={() => setCashCurrency(holding.localCurrency)}
+                  aria-label={t("holdings:details_for", {
+                    name: t("holdings:cash_with_currency", { currency: holding.localCurrency }),
+                  })}
+                  className="hover:bg-muted/50 focus-visible:ring-ring block w-full px-4 py-3 text-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                >
+                  {content}
+                </button>
+              ) : isNavigable ? (
+                <Link
+                  key={holding.id}
+                  to={`/holdings/${encodeURIComponent(assetId)}`}
+                  state={{ holding }}
+                  className="hover:bg-muted/50 focus-visible:ring-ring block px-4 py-3 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <div key={holding.id} className="px-4 py-3">
+                  {content}
                 </div>
-              </div>
-            );
-            return isCash ? (
-              <button
-                key={holding.id}
-                type="button"
-                onClick={() => setCashCurrency(holding.localCurrency)}
-                aria-label={t("holdings:details_for", {
-                  name: t("holdings:cash_with_currency", { currency: holding.localCurrency }),
-                })}
-                className={cn(
-                  cardSurfaceClassName,
-                  "hover:bg-muted/50 focus-visible:ring-ring block w-full p-3 text-start outline-none transition-colors focus-visible:ring-2",
-                )}
-              >
-                {content}
-              </button>
-            ) : isNavigable ? (
-              <Link
-                key={holding.id}
-                to={`/holdings/${encodeURIComponent(assetId)}`}
-                state={{ holding }}
-                className={cn(
-                  cardSurfaceClassName,
-                  "hover:bg-muted/50 block p-3 transition-colors",
-                )}
-              >
-                {content}
-              </Link>
-            ) : (
-              <Card key={holding.id} className="p-3">
-                {content}
-              </Card>
-            );
-          })
+              );
+            })}
+          </Card>
         ) : (
           <div className="flex h-48 flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center">
             <h3 className="text-lg font-medium">{t("holdings:no_positions_found")}</h3>
