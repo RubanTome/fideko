@@ -281,14 +281,14 @@ describe("Where I am subcategories", () => {
 describe("Where I am comparison labels", () => {
   it("labels a custom span as a period and shows the actual prior dates across DST", () => {
     setup(true);
-    expect(screen.getByText("SPENT THIS PERIOD")).toBeInTheDocument();
+    expect(screen.getByText("Spent this period")).toBeInTheDocument();
     expect(screen.getByText(/vs Mar 5, 2025 – Mar 7, 2025/)).toBeInTheDocument();
-    expect(screen.queryByText("SPENT THIS MONTH")).not.toBeInTheDocument();
+    expect(screen.queryByText("Spent this month")).not.toBeInTheDocument();
     expect(screen.queryByText(/vs Feb/)).not.toBeInTheDocument();
   });
   it("retains month labels for preset month selections", () => {
     setup(false);
-    expect(screen.getByText("SPENT THIS MONTH")).toBeInTheDocument();
+    expect(screen.getByText("Spent this month")).toBeInTheDocument();
     expect(screen.getByText(/vs Feb/)).toBeInTheDocument();
   });
   it("keeps the whole short month in a right-to-left page", () => {
@@ -336,7 +336,7 @@ describe("Net cashflow with money brought back from savings", () => {
       </MemoryRouter>,
     );
     // The label sits in the card's header row.
-    return screen.getByText("NET CASHFLOW").parentElement!.parentElement!;
+    return screen.getByText("Net cashflow").parentElement!.parentElement!;
   }
 
   it("adds back what was drawn from savings, with no Net saved bar for a net withdrawal", () => {

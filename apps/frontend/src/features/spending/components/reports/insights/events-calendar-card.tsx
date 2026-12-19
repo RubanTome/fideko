@@ -20,7 +20,7 @@ import { getEventColors } from "./event-colors";
 import { Card } from "@wealthfolio/ui/components/ui/card";
 
 const CARD_CLASS = "p-4";
-const LABEL_CLASS = "text-muted-foreground/70 text-2xs font-normal uppercase tracking-[0.12em]";
+const LABEL_CLASS = "text-muted-foreground text-xs font-normal";
 
 interface Props {
   events: EventSpendingSummary[];

@@ -14,11 +14,7 @@ interface ValueWidgetProps {
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="text-muted-foreground text-2xs font-semibold tracking-wider uppercase">
-      {children}
-    </div>
-  );
+  return <div className="text-muted-foreground text-xs font-medium">{children}</div>;
 }
 
 function CurrencyExposurePill({
@@ -84,11 +80,11 @@ export function ValueWidget({
 
   const gain = data.unrealizedPnl;
   const bookCostRatio = data.total > 0 ? data.bookCost / data.total : 0;
-  const pad = "px-3.5 py-2.5";
+  const pad = "px-4 py-3";
   const gap = "space-y-0.5";
   const totalSize = "whitespace-nowrap text-[clamp(0.875rem,10cqi,1.375rem)] leading-7";
   const secSize = "whitespace-nowrap text-[clamp(0.75rem,9cqi,1.125rem)] leading-6 sm:text-lg";
-  const subSize = "text-2xs leading-4";
+  const subSize = "text-xs leading-4";
 
   if (isLoading) {
     return (
@@ -113,16 +109,13 @@ export function ValueWidget({
   return (
     <Card className="overflow-hidden">
       {metric === "value" && (
-        <div
-          data-value-content
-          className={cn(gap, pad, "from-muted/60 bg-gradient-to-b to-transparent to-[60%]")}
-        >
+        <div data-value-content className={cn(gap, pad)}>
           <Eyebrow>{t("insights:insights.value_strip.portfolio_value")}</Eyebrow>
           {/* The amount gives way (ending in "…") so a narrow widget never pushes the toggle out. */}
           <div className="flex min-w-0 items-center gap-1">
             <div
               className={cn(
-                "text-foreground min-w-0 truncate font-bold tabular-nums tracking-tight",
+                "text-foreground min-w-0 truncate font-semibold tabular-nums tracking-tight",
                 totalSize,
               )}
             >
@@ -149,7 +142,7 @@ export function ValueWidget({
       {metric === "cash" && (
         <div data-value-content className={cn(gap, pad)}>
           <Eyebrow>{t("insights:insights.value_strip.cash_balance")}</Eyebrow>
-          <div className={cn("text-foreground font-bold tabular-nums tracking-tight", secSize)}>
+          <div className={cn("text-foreground font-semibold tabular-nums tracking-tight", secSize)}>
             <AmountDisplay value={data.cash} currency={currency} isHidden={isBalanceHidden} />
           </div>
           {data.cashCurrencySplit.length > 1 ? (
@@ -178,7 +171,7 @@ export function ValueWidget({
       {metric === "invested" && (
         <div data-value-content className={cn(gap, pad)}>
           <Eyebrow>{t("insights:insights.value_strip.invested")}</Eyebrow>
-          <div className={cn("text-foreground font-bold tabular-nums tracking-tight", secSize)}>
+          <div className={cn("text-foreground font-semibold tabular-nums tracking-tight", secSize)}>
             <AmountDisplay value={data.invested} currency={currency} isHidden={isBalanceHidden} />
           </div>
           <div className={cn("text-muted-foreground tabular-nums", subSize)}>
@@ -191,7 +184,7 @@ export function ValueWidget({
       {metric === "pnl" && (
         <div data-value-content className={cn(gap, pad)}>
           <Eyebrow>{t("holdings:unrealized_pnl")}</Eyebrow>
-          <div className={cn("text-foreground font-bold tabular-nums tracking-tight", secSize)}>
+          <div className={cn("text-foreground font-semibold tabular-nums tracking-tight", secSize)}>
             {gain == null ? (
               <span className="text-muted-foreground">{isBalanceHidden ? "••••" : "—"}</span>
             ) : (
@@ -211,7 +204,7 @@ export function ValueWidget({
       {metric === "bookCost" && (
         <div data-value-content className={cn(gap, pad)}>
           <Eyebrow>{t("insights:insights.value_strip.book_cost")}</Eyebrow>
-          <div className={cn("text-foreground font-bold tabular-nums tracking-tight", secSize)}>
+          <div className={cn("text-foreground font-semibold tabular-nums tracking-tight", secSize)}>
             <AmountDisplay value={data.bookCost} currency={currency} isHidden={isBalanceHidden} />
           </div>
           {data.bookCostCurrencySplit.length > 1 ? (

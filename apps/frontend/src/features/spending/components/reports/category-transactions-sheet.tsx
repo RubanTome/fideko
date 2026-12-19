@@ -209,11 +209,6 @@ export function CategoryTransactionsSheet({
 
   const accent = category?.color ?? "var(--muted-foreground)";
   const tintBg = category?.color ? `${category.color}24` : "var(--muted)";
-  // Strong-at-top, fade-to-transparent — gives the header the warm "drill-down"
-  // panel feel from the inspiration. Falls back to a neutral muted wash so the
-  // anatomy is visible even when a category has no color set.
-  const headerFill = category?.color ? `${category.color}40` : "rgba(120,120,120,0.18)";
-  const headerFillMid = category?.color ? `${category.color}1A` : "rgba(120,120,120,0.06)";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -221,12 +216,9 @@ export function CategoryTransactionsSheet({
         {/* ── Header ─────────────────────────────────────────────────── */}
         <header
           className="border-border/60 relative border-b px-6 pb-5"
-          style={{
-            paddingTop: "1.5rem",
-            backgroundImage: `linear-gradient(to bottom, ${headerFill} 0%, ${headerFillMid} 55%, transparent 100%)`,
-          }}
+          style={{ paddingTop: "1.5rem" }}
         >
-          <div className="text-muted-foreground/80 text-2xs font-semibold tracking-[0.14em] uppercase">
+          <div className="text-muted-foreground text-xs font-medium">
             {t("spending:categorySheet.eyebrow")}
           </div>
           <div className="mt-2 flex items-start gap-3">
@@ -429,9 +421,7 @@ export function CategoryTransactionsSheet({
                         {isOutflow ? "−" : "+"}
                         <PrivacyAmount value={displayAmount} currency={it.currency} />
                         {it.currency !== currency && (
-                          <span className="text-muted-foreground/70 text-2xs ms-1 tracking-wide uppercase">
-                            {it.currency}
-                          </span>
+                          <span className="text-muted-foreground ms-1 text-xs">{it.currency}</span>
                         )}
                       </div>
                     </li>
@@ -491,9 +481,7 @@ function Stat({
 }) {
   return (
     <div>
-      <div className="text-muted-foreground/70 text-2xs font-semibold tracking-[0.12em] uppercase">
-        {label}
-      </div>
+      <div className="text-muted-foreground text-xs font-medium">{label}</div>
       <div className="text-foreground mt-1 text-base font-semibold tracking-tight tabular-nums">
         {value}
       </div>

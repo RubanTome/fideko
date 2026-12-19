@@ -243,9 +243,9 @@ export default function IncomePage() {
           baseCurrency={currency}
         />
         <div className="grid gap-6 md:grid-cols-3">
-          <Card className="border-warning/10 bg-warning/10">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
+              <CardTitle className="text-muted-foreground text-sm font-medium">
                 {selectedPeriod === "ALL"
                   ? t("income:all_time_income")
                   : selectedPeriod === "LAST_YEAR"
@@ -261,7 +261,7 @@ export default function IncomePage() {
                   beside the pie rather than spill out of the card. */}
               <div className="flex items-center justify-between overflow-visible!">
                 <div className="[@media(width<=1024px)]:min-w-0">
-                  <div className="text-2xl font-bold">
+                  <div className="text-2xl font-semibold">
                     <AmountDisplay
                       value={totalIncome}
                       currency={currency}
@@ -362,13 +362,15 @@ export default function IncomePage() {
               </div>
             </CardContent>
           </Card>
-          <Card className="border-warning/10 bg-warning/10">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{t("income:monthly_average")}</CardTitle>
+              <CardTitle className="text-muted-foreground text-sm font-medium">
+                {t("income:monthly_average")}
+              </CardTitle>
               <Icons.DollarSign className="text-muted-foreground h-4 w-4" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-semibold">
                 <AmountDisplay
                   value={currentMonthlyAverageNumber}
                   currency={currency}
@@ -391,9 +393,11 @@ export default function IncomePage() {
               )}
             </CardContent>
           </Card>
-          <Card className="border-warning/10 bg-warning/10">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">{t("income:income_sources")}</CardTitle>
+              <CardTitle className="text-muted-foreground text-sm font-medium">
+                {t("income:income_sources")}
+              </CardTitle>
               <Icons.PieChart className="text-muted-foreground h-4 w-4" />
             </CardHeader>
             <CardContent>
@@ -426,29 +430,32 @@ export default function IncomePage() {
                   return (
                     <div key={index} className="flex items-center">
                       <div className="w-full">
-                        <div className="mb-0 flex justify-between">
+                        <div className="mb-1.5 flex justify-between">
                           <span className="text-xs">{source.name}</span>
-                          <span className="text-muted-foreground text-xs">{source.amount}</span>
+                          <span className="text-muted-foreground text-xs tabular-nums">
+                            {source.amount}
+                            {source.percentage > 0 && (
+                              <span className="text-foreground ms-2 font-medium">
+                                {numberFormatting.formatPercent(source.percentage / 100, {
+                                  digits: 1,
+                                })}
+                              </span>
+                            )}
+                          </span>
                         </div>
                         <div
-                          className="relative h-4 w-full rounded-full"
+                          className="h-1.5 w-full overflow-hidden rounded-full"
                           style={{
                             backgroundColor: `color-mix(in srgb, ${chartColor} 20%, transparent)`,
                           }}
                         >
                           <div
-                            className="text-background flex h-4 items-center justify-center rounded-full text-xs"
+                            className="h-full rounded-full"
                             style={{
                               width: `${source.percentage}%`,
                               backgroundColor: chartColor,
                             }}
-                          >
-                            {source.percentage > 0
-                              ? numberFormatting.formatPercent(source.percentage / 100, {
-                                  digits: 1,
-                                })
-                              : ""}
-                          </div>
+                          />
                         </div>
                       </div>
                     </div>
@@ -469,7 +476,7 @@ export default function IncomePage() {
           />
           <Card className="flex flex-col">
             <CardHeader>
-              <CardTitle className="text-sm font-medium">
+              <CardTitle className="text-muted-foreground text-sm font-medium">
                 {t("income:top_10_dividend_sources")}
               </CardTitle>
             </CardHeader>

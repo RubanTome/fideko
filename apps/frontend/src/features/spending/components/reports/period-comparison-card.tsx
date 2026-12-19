@@ -137,7 +137,7 @@ function ComparisonMetric({ row, currency }: { row: MetricRow; currency: string 
 
   return (
     <div className="flex flex-col">
-      <span className="text-muted-foreground text-2xs font-light tracking-wide">{label}</span>
+      <span className="text-muted-foreground text-xs">{label}</span>
       <span className="text-foreground text-base font-semibold tabular-nums">
         {isBalanceHidden
           ? "••••"

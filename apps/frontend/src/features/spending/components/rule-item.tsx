@@ -154,9 +154,7 @@ export function RuleItem({
                     {preset.flag}
                   </span>
                 )}
-                <span className="font-medium tracking-wide uppercase">
-                  {preset?.name ?? rule.presetId}
-                </span>
+                <span className="font-medium">{preset?.name ?? rule.presetId}</span>
                 {rule.presetModified && (
                   <span className="text-muted-foreground/60" aria-hidden="true">
                     ·{t("spending:rules.edited")}

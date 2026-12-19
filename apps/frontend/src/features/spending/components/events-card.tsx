@@ -261,7 +261,7 @@ export function EventsCard({
           <div className="text-muted-foreground/70 text-2xs">{dateRangeLabel}</div>
         </div>
         <span
-          className="text-2xs rounded-full px-1.5 py-0.5 font-bold tracking-wide"
+          className="text-2xs rounded-full px-1.5 py-0.5 font-medium"
           style={{ backgroundColor: themeBg(theme, 0.2), color: theme.deep }}
         >
           {tag}
@@ -270,7 +270,7 @@ export function EventsCard({
 
       {pick.mode === "upcoming" && eventSpent <= 0 ? (
         <div className="mt-3">
-          <div className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
+          <div className="text-foreground text-2xl font-semibold tracking-tight tabular-nums">
             {t("spending:eventsCard.daysValue", { count: pick.days })}
           </div>
           <div className="text-muted-foreground/80 text-xs">
@@ -283,7 +283,7 @@ export function EventsCard({
       ) : eventSpent > 0 ? (
         <>
           <div className="mt-3">
-            <div className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
+            <div className="text-foreground text-2xl font-semibold tracking-tight tabular-nums">
               <PrivacyAmount value={eventSpent} currency={currency} />
             </div>
             <div className="text-muted-foreground/80 text-xs">
@@ -341,7 +341,7 @@ export function EventsCard({
 
       {eventSpent > 0 && topCategories.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-muted-foreground/60 text-2xs font-semibold tracking-wide uppercase">
+          <span className="text-muted-foreground text-xs font-medium">
             {t("spending:eventsCard.top")}
           </span>
           {topCategories.map((c) => {

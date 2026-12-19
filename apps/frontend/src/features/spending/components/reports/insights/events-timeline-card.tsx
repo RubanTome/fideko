@@ -260,13 +260,13 @@ export const EventsTimelineCard: FC<EventsTimelineCardProps> = ({
           {usedTypes.map((t) => (
             <span
               key={t.id}
-              className="text-muted-foreground/80 text-2xs inline-flex items-center gap-1.5 tracking-wider"
+              className="text-muted-foreground/80 text-2xs inline-flex items-center gap-1.5"
             >
               <span
                 className="inline-block h-2.5 w-2.5 rounded-[2px]"
                 style={{ background: t.fill, border: `1.5px solid ${t.stroke}` }}
               />
-              {t.name.toUpperCase()}
+              {t.name}
             </span>
           ))}
           <div className="ms-1 inline-flex items-center gap-1">

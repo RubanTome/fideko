@@ -218,7 +218,7 @@ export function CategoryHierarchyTable({
         </ul>
         <div className="mt-4">
           <div className="border-border/30 flex items-baseline justify-between gap-3 border-t pt-4">
-            <span className="text-muted-foreground/80 text-2xs font-semibold tracking-[0.14em] uppercase">
+            <span className="text-muted-foreground text-xs font-medium">
               {tr("spending:hierarchy.totalSpent")}
             </span>
             <span className="text-foreground text-xl font-semibold tracking-tight tabular-nums">
@@ -241,7 +241,7 @@ export function CategoryHierarchyTable({
     <div className="overflow-x-auto">
       <table className="text-foreground w-full text-sm">
         <thead>
-          <tr className="border-border/60 text-muted-foreground/80 text-2xs border-b tracking-wide uppercase">
+          <tr className="border-border/60 text-muted-foreground border-b text-xs">
             <th className="px-3 py-2 text-start font-medium">
               <div className="flex items-center gap-3">
                 <span>{tr("spending:filters.category")}</span>
@@ -424,9 +424,7 @@ const GroupRow = memo(function GroupRow({
               className="block h-2 w-2 shrink-0 rounded-full"
               style={{ backgroundColor: accent }}
             />
-            <span className="text-foreground text-sm font-semibold tracking-wide uppercase">
-              {group.name}
-            </span>
+            <span className="text-foreground text-sm font-medium">{group.name}</span>
             <span className="text-muted-foreground/70 text-2xs font-medium tabular-nums">
               {numberFormatting.formatPercent(sharePct / 100, { digits: 1 })}
             </span>
@@ -681,9 +679,7 @@ const MobileGroupRow = memo(function MobileGroupRow({
     return (
       <li className={cn(MOBILE_CARD, "flex items-center gap-2.5 px-4 py-3")}>
         <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: accent }} />
-        <span className="text-foreground/75 text-2xs flex-1 truncate font-semibold tracking-[0.14em] uppercase">
-          {group.name}
-        </span>
+        <span className="text-foreground/75 flex-1 truncate text-xs font-medium">{group.name}</span>
         <span className="text-foreground/90 shrink-0 text-sm font-medium tabular-nums">
           <PrivacyAmount value={group.spent} currency={currency} />
         </span>
@@ -705,7 +701,7 @@ const MobileGroupRow = memo(function MobileGroupRow({
             className="block h-1.5 w-1.5 shrink-0 rounded-full"
             style={{ backgroundColor: accent }}
           />
-          <span className="text-foreground/75 text-2xs flex-1 truncate font-semibold tracking-[0.14em] uppercase">
+          <span className="text-foreground/75 flex-1 truncate text-xs font-medium">
             {group.name}
           </span>
           <DeltaPill delta={delta} priorSpent={group.priorSpent} />

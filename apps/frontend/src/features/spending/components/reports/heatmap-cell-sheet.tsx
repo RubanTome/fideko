@@ -132,16 +132,9 @@ export function HeatmapCellSheet({
         {/* ── Header ─────────────────────────────────────────────────── */}
         <header
           className="border-border/60 relative border-b px-6 pb-5"
-          style={{
-            paddingTop: "1.5rem",
-            backgroundImage:
-              "linear-gradient(to bottom, color-mix(in oklch, var(--heatmap-accent) 25%, transparent) 0%, color-mix(in oklch, var(--heatmap-accent) 10%, transparent) 55%, transparent 100%)",
-          }}
+          style={{ paddingTop: "1.5rem" }}
         >
-          <div
-            className="text-2xs font-semibold tracking-[0.14em] uppercase"
-            style={{ color: "var(--heatmap-accent)" }}
-          >
+          <div className="text-xs font-medium" style={{ color: "var(--heatmap-accent)" }}>
             {t("spending:heatmapSheet.eyebrow")}
           </div>
           <div className="mt-2 flex items-start gap-3">
@@ -214,9 +207,7 @@ export function HeatmapCellSheet({
               {grouped.map((group) => (
                 <section key={group.key}>
                   <header className="mb-2 flex items-baseline justify-between">
-                    <h3 className="text-foreground text-xs font-semibold tracking-wide uppercase">
-                      {group.label}
-                    </h3>
+                    <h3 className="text-foreground text-xs font-medium">{group.label}</h3>
                     <span className="text-muted-foreground/80 text-2xs tabular-nums">
                       {group.items.length} ·{" "}
                       {isBalanceHidden
@@ -250,7 +241,7 @@ export function HeatmapCellSheet({
                                 )}
                               </span>
                               {isOutlier && (
-                                <span className="text-2xs bg-warning-subtle text-warning-subtle-foreground rounded-full px-1.5 py-px font-semibold tracking-wide uppercase">
+                                <span className="bg-warning-subtle text-warning-subtle-foreground rounded-full px-1.5 py-px text-xs font-medium">
                                   {t("spending:heatmapSheet.outlier")}
                                 </span>
                               )}
@@ -274,7 +265,7 @@ export function HeatmapCellSheet({
                             {isOutflow ? "−" : "+"}
                             <PrivacyAmount value={safeAmt} currency={it.currency} />
                             {it.currency !== currency && (
-                              <span className="text-muted-foreground/70 text-2xs ms-1 tracking-wide uppercase">
+                              <span className="text-muted-foreground ms-1 text-xs">
                                 {it.currency}
                               </span>
                             )}
@@ -316,9 +307,7 @@ function Stat({
 }) {
   return (
     <div>
-      <div className="text-muted-foreground/70 text-2xs font-semibold tracking-[0.12em] uppercase">
-        {label}
-      </div>
+      <div className="text-muted-foreground text-xs font-medium">{label}</div>
       <div className="text-foreground mt-1 text-base font-semibold tracking-tight tabular-nums">
         {value}
       </div>

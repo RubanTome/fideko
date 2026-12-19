@@ -46,7 +46,7 @@ import { Card } from "@wealthfolio/ui/components/ui/card";
 // Padding and the soft diagonal sheen these cards keep over the theme's card surface.
 const CARD_CLASS =
   "bg-linear-to-br from-white/[0.07] via-transparent to-black/[0.04] p-5 dark:from-white/[0.025] dark:to-black/[0.06]";
-const LABEL_CLASS = "text-muted-foreground/70 text-2xs font-semibold uppercase tracking-[0.12em]";
+const LABEL_CLASS = "text-muted-foreground text-xs font-medium";
 const SPENDING_TAXONOMY = "spending_categories";
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -448,7 +448,7 @@ function buildLiveNarrative({
             ? "••••"
             : formatting.formatCompactAmount(Math.abs(diffFromPace), currency)}
         </span>{" "}
-        <span className="font-serif">{direction}</span>
+        <span>{direction}</span>
       </div>
       <div className="text-foreground/90 text-sm">
         {t("spending:whereIAm.projectedPrefix")}{" "}
@@ -1027,15 +1027,15 @@ function BreakdownCanvas({
               className={cn(
                 "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-xs transition-colors",
                 active
-                  ? "bg-foreground text-background"
-                  : "border-border/60 text-muted-foreground hover:text-foreground border bg-transparent",
+                  ? "bg-primary/15 text-foreground"
+                  : "bg-muted/50 text-muted-foreground hover:text-foreground",
               )}
             >
               <span>{chip.label}</span>
               <span
                 className={cn(
                   "text-2xs rounded-full px-1.5 font-medium tabular-nums",
-                  active ? "bg-background/20" : "bg-muted/60",
+                  active ? "bg-primary/15" : "bg-muted",
                 )}
               >
                 {chip.count}

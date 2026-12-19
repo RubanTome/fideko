@@ -212,7 +212,7 @@ export function SpendingInsightContentImpl({ result, status }: InsightProps) {
         <PrivacyNumber
           value={headline.spent}
           currency={currency}
-          className="text-xl font-bold tabular-nums"
+          className="text-xl font-semibold tabular-nums"
         />
         {headline.budget > 0 && (
           <span className="text-muted-foreground text-xs">

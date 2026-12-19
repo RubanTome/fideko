@@ -364,7 +364,7 @@ export const EventDetailPanel: FC<EventDetailPanelProps> = ({
 
       {/* TAKEAWAY */}
       <p className="text-foreground/90 mt-6 text-sm leading-relaxed">
-        <span className="text-primary text-2xs me-2 font-semibold tracking-[0.12em] uppercase">
+        <span className="text-primary me-2 text-xs font-medium">
           {t("spending:eventDetail.takeaway")}
         </span>
         {caption}
@@ -627,7 +627,7 @@ function DailyBars({
           ];
         })}
       </div>
-      <div className="text-muted-foreground/80 text-2xs mt-2 flex items-center justify-between tracking-wide">
+      <div className="text-muted-foreground/80 text-2xs mt-2 flex items-center justify-between">
         <span className="tabular-nums">{formatPeakDay(chartStartDate, dateFormatting)}</span>
         <span className="text-muted-foreground/60">
           {t("spending:eventDetail.daysCount", { count: eventDays })}
@@ -692,7 +692,7 @@ function RhythmCard({
           <span
             className={cn(
               badgeVariants({ variant: hangoverPct > 0 ? "destructive-subtle" : "success-subtle" }),
-              "text-2xs rounded-sm px-1 font-normal tracking-wider",
+              "text-2xs rounded-sm px-1 font-normal",
             )}
           >
             {hangoverPct > 0

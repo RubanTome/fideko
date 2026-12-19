@@ -716,12 +716,12 @@ function SuggestedTransactions({
                       {c.notes || c.activityType}
                     </span>
                     {c.eventId && checked && (
-                      <span className="text-2xs border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground shrink-0 rounded border px-1 py-px tracking-wide uppercase">
+                      <span className="border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground shrink-0 rounded border px-1 py-px text-xs">
                         {t("spending:eventForm.willReplaceTag")}
                       </span>
                     )}
                     {c.eventId && !checked && (
-                      <span className="text-muted-foreground/80 border-muted-foreground/30 text-2xs shrink-0 rounded border px-1 py-px tracking-wide uppercase">
+                      <span className="text-muted-foreground border-muted-foreground/30 shrink-0 rounded border px-1 py-px text-xs">
                         {t("spending:eventForm.alreadyTagged")}
                       </span>
                     )}

@@ -1565,7 +1565,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
                     {insights.map((ins, i) => (
                       <div key={i} className="flex gap-2 text-xs">
                         <span
-                          className="w-4 shrink-0 text-base leading-none font-bold"
+                          className="w-4 shrink-0 text-base leading-none font-semibold"
                           style={{
                             color: ins.icon === "!" ? "var(--status-warn)" : theme.deep,
                           }}
@@ -2218,7 +2218,7 @@ function GroupedCategoryBlock({
           className="block h-2.5 w-2.5 shrink-0 rounded-sm"
           style={{ backgroundColor: accent }}
         />
-        <span className="text-foreground min-w-0 flex-1 truncate text-start text-xs font-semibold tracking-wide uppercase">
+        <span className="text-foreground min-w-0 flex-1 truncate text-start text-xs font-medium">
           {getBudgetGroupLabel(t, bucket.id, bucket.name)}
         </span>
         <span className="text-muted-foreground/80 text-2xs w-12 text-end font-medium tabular-nums">

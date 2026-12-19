@@ -36,11 +36,11 @@ export function StageNav({ stage, onStageChange, actions }: StageNavProps) {
   }, [stage]);
 
   return (
-    <div className="border-border/60 bg-card/40 @container rounded-2xl border p-1 backdrop-blur-xl">
+    <div className="bg-card @container rounded-2xl p-1">
       <div className="flex flex-col gap-1 @min-[40rem]:flex-row @min-[40rem]:items-center @min-[40rem]:gap-3">
         <nav
           aria-label={t("spending:insights.stagesLabel")}
-          className="flex min-w-0 items-center gap-1 overflow-x-auto @min-[40rem]:flex-1"
+          className="scrollbar-hide flex min-w-0 items-center gap-1 overflow-x-auto @min-[40rem]:flex-1"
         >
           {STAGES.map((s) => {
             const active = stage === s.id;
@@ -51,10 +51,10 @@ export function StageNav({ stage, onStageChange, actions }: StageNavProps) {
                 ref={active ? activeRef : undefined}
                 onClick={() => onStageChange(s.id)}
                 className={cn(
-                  "group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2.5 text-xs transition-colors",
+                  "group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors",
                   "focus-visible:outline-ring focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2",
                   active
-                    ? "bg-foreground text-background"
+                    ? "bg-(--segmented-thumb) bg-(image:--segmented-thumb-image) text-foreground shadow-(--segmented-thumb-shadow)"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
                 )}
                 aria-current={active ? "step" : undefined}
