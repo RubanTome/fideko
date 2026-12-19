@@ -97,7 +97,7 @@ export function ContributionLimitItem({
             <div className="flex flex-col gap-0.5">
               <div className="flex items-baseline gap-1">
                 <span
-                  className={`text-xl font-bold ${
+                  className={`text-xl font-semibold ${
                     isOverLimit ? "text-destructive" : isComplete ? "text-success" : ""
                   }`}
                 >
@@ -195,7 +195,7 @@ export function ContributionLimitItem({
               <div className="flex flex-col items-end">
                 <div className="flex items-baseline space-x-1">
                   <span
-                    className={`text-lg font-bold ${
+                    className={`text-lg font-semibold ${
                       isOverLimit ? "text-destructive" : isComplete ? "text-success" : ""
                     }`}
                   >

@@ -132,7 +132,7 @@ export function AddonStoreCard({
                 <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   <div className="space-y-1">
                     <p className="text-sm font-medium">{t("settings:addon_card_downloads")}</p>
-                    <p className="text-primary text-2xl font-bold">
+                    <p className="text-primary text-2xl font-semibold">
                       {formatDownloads(listing.downloads)}
                     </p>
                   </div>
@@ -338,7 +338,7 @@ export function AddonStoreCard({
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <div className="space-y-1">
                   <p className="text-sm font-medium">{t("settings:addon_card_downloads")}</p>
-                  <p className="text-primary text-2xl font-bold">
+                  <p className="text-primary text-2xl font-semibold">
                     {formatDownloads(listing.downloads)}
                   </p>
                 </div>

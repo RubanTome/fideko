@@ -75,7 +75,6 @@ export default function AboutSettingsPage() {
         heading={t("settings:nav.items.about")}
         text={t("settings:about_description")}
       />
-      <Separator />
 
       <Card>
         <CardHeader className="flex flex-row items-center gap-4">
@@ -130,9 +129,7 @@ export default function AboutSettingsPage() {
 
               <div className="grid min-w-0 grid-cols-1 gap-4">
                 <div className="space-y-1">
-                  <p className="text-muted-foreground text-xs tracking-wide uppercase">
-                    {t("settings:about_db_path")}
-                  </p>
+                  <p className="text-muted-foreground text-xs">{t("settings:about_db_path")}</p>
                   <div className="flex min-w-0 items-center gap-2">
                     <p
                       className="bg-muted text-muted-foreground min-w-0 flex-1 truncate rounded-md px-3 py-2 font-mono text-xs"
@@ -153,7 +150,7 @@ export default function AboutSettingsPage() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-muted-foreground text-xs tracking-wide uppercase">
+                  <p className="text-muted-foreground text-xs">
                     {t("settings:about_logs_directory")}
                   </p>
                   <div className="flex min-w-0 items-center gap-2">

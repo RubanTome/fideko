@@ -319,7 +319,7 @@ export const ExportForm = () => {
             <section key={group} aria-labelledby={`export-group-${group}`} className="space-y-1">
               <h3
                 id={`export-group-${group}`}
-                className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+                className="text-muted-foreground text-xs font-medium"
               >
                 {t(`settings:data_export.groups.${group}`)}
               </h3>

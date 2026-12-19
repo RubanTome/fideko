@@ -66,11 +66,11 @@ export function SettingsHeader({
           </Button>
         )}
         <div className="grid min-w-0 gap-1">
-          <h1 className="font-heading text-base font-bold break-words sm:text-lg lg:text-xl">
+          <h1 className="font-heading text-lg font-semibold tracking-tight break-words lg:text-xl">
             {heading}
           </h1>
           {text && (
-            <p className="text-muted-foreground lg:text-md hidden text-sm font-light break-words sm:block">
+            <p className="text-muted-foreground lg:text-md hidden text-sm break-words sm:block">
               {text}
             </p>
           )}

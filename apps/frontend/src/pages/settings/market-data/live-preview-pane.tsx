@@ -268,7 +268,7 @@ function HtmlTableResponse({
     <div className="space-y-3">
       {/* Table selector — shown always when html_table, as a legend + switcher */}
       <div className="flex flex-wrap items-center gap-1">
-        <span className="text-muted-foreground text-2xs me-1 font-medium tracking-wide uppercase">
+        <span className="text-muted-foreground me-1 text-xs font-medium">
           {t("settings:market_data_page.table")}
         </span>
         {tables.map((tbl, i) => (
@@ -557,9 +557,7 @@ function ExtractedRow({
   return (
     <div className="flex items-center gap-3 px-3 py-2">
       <span className={cn("h-2 w-2 shrink-0 rounded-sm", color)} />
-      <span className="text-muted-foreground w-16 shrink-0 text-xs font-medium tracking-wide uppercase">
-        {label}
-      </span>
+      <span className="text-muted-foreground w-16 shrink-0 text-xs font-medium">{label}</span>
       <span className="text-foreground min-w-0 flex-1 truncate text-sm font-semibold">
         {display ?? (
           <span className="text-muted-foreground/60 italic">
@@ -583,9 +581,7 @@ function TestField({
 }) {
   return (
     <div className={cn("space-y-1", className)}>
-      <Label className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
-        {label}
-      </Label>
+      <Label className="text-muted-foreground text-xs font-medium">{label}</Label>
       {children}
     </div>
   );
@@ -641,14 +637,14 @@ function FieldMappingRow({
       {required ? (
         <span
           className={cn(
-            "text-2xs shrink-0 font-medium uppercase tracking-wide",
+            "text-xs shrink-0 font-medium",
             assigned ? "text-muted-foreground" : "text-destructive",
           )}
         >
           {t("settings:market_data_page.required")}
         </span>
       ) : (
-        <span className="text-muted-foreground text-2xs shrink-0 font-medium tracking-wide uppercase">
+        <span className="text-muted-foreground shrink-0 text-xs font-medium">
           {t("settings:market_data_page.optional")}
         </span>
       )}
@@ -725,7 +721,7 @@ export function LivePreviewPane({ form, prefix, runtime }: LivePreviewPaneProps)
       {/* Request URL preview */}
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+          <Label className="text-muted-foreground text-xs font-medium">
             {t("settings:market_data_page.request_url_preview")}
           </Label>
           <span className="text-muted-foreground text-2xs">
@@ -745,7 +741,7 @@ export function LivePreviewPane({ form, prefix, runtime }: LivePreviewPaneProps)
       {/* Request body preview (POST only) */}
       {method === "POST" && (
         <section className="space-y-2">
-          <Label className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+          <Label className="text-muted-foreground text-xs font-medium">
             {t("settings:market_data_page.request_body_preview")}
           </Label>
           <div className="bg-background relative min-h-10 rounded-lg border px-3 py-2 pe-10">
@@ -837,7 +833,7 @@ export function LivePreviewPane({ form, prefix, runtime }: LivePreviewPaneProps)
       {/* Response */}
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+          <Label className="text-muted-foreground text-xs font-medium">
             {t("settings:market_data_page.response")} · {formatLabel}
           </Label>
           {runtime.detectedTables[0] && (
@@ -890,7 +886,7 @@ export function LivePreviewPane({ form, prefix, runtime }: LivePreviewPaneProps)
       {/* Extraction preview — verifies the current mapping against the response */}
       {runtime.testResult && (
         <section className="space-y-2">
-          <Label className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+          <Label className="text-muted-foreground text-xs font-medium">
             {t("settings:market_data_page.extracted")}
           </Label>
           {runtime.testResult.success ? (
@@ -1002,7 +998,7 @@ export function LivePreviewPane({ form, prefix, runtime }: LivePreviewPaneProps)
       {/* Field mapping */}
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+          <Label className="text-muted-foreground text-xs font-medium">
             {isHistorical
               ? t("settings:market_data_page.field_mapping_historical")
               : t("settings:market_data_page.field_mapping_latest")}

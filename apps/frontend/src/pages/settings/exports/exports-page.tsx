@@ -1,4 +1,3 @@
-import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@wealthfolio/ui/components/ui/tabs";
 import { useTranslation } from "react-i18next";
 import { SettingsHeader } from "../settings-header";
@@ -14,7 +13,6 @@ const ExportSettingsPage = () => {
         heading={t("settings:nav.items.backup_export")}
         text={t("settings:export_description")}
       />
-      <Separator />
 
       <Tabs defaultValue="backup" className="w-full">
         <TabsList className="grid w-full grid-cols-2">

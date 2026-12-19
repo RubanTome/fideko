@@ -116,7 +116,6 @@ const SettingsContributionLimitPage = () => {
             </Button>
           </>
         </SettingsHeader>
-        <Separator />
         <div className="w-full pt-8">
           <h2 className="text-md text-muted-foreground mb-3 font-semibold">
             {t("settings:limits_current_year", { year: currentYear })}

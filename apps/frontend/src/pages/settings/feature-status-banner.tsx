@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Switch } from "@wealthfolio/ui/components/ui/switch";
+import { cardSurfaceClassName } from "@wealthfolio/ui/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface FeatureStatusBannerProps {
@@ -33,9 +34,6 @@ interface FeatureStatusBannerProps {
 
 /**
  * The banner at the top of a settings page that turns a whole feature on or off.
- * It stands out on the theme's text colour, the strongest contrast every theme
- * has; its secondary text stays at 75% so it keeps 4.5:1 in all of them. The
- * switch inverts the same way, so it stays visible on that surface.
  */
 export function FeatureStatusBanner({
   label,
@@ -51,7 +49,7 @@ export function FeatureStatusBanner({
   return (
     <section
       aria-label={label}
-      className="feature-status-banner bg-foreground text-background relative overflow-hidden rounded-lg shadow-lg"
+      className={cn(cardSurfaceClassName, "feature-status-banner relative overflow-hidden")}
     >
       <div className="p-5 sm:px-7 sm:py-6">
         {/* Status and switch share the top row, so the headline gets the full width on phones. */}
@@ -61,25 +59,29 @@ export function FeatureStatusBanner({
               <span
                 className={cn(
                   "absolute inline-flex h-full w-full rounded-full opacity-60",
-                  active ? "bg-success animate-ping" : "bg-background/40",
+                  active
+                    ? "bg-success animate-ping motion-reduce:animate-none"
+                    : "bg-muted-foreground/50",
                 )}
               />
               <span
                 className={cn(
                   "relative inline-flex h-2 w-2 rounded-full",
-                  active ? "bg-success" : "bg-background/40",
+                  active ? "bg-success" : "bg-muted-foreground/50",
                 )}
               />
             </span>
             <span className="truncate">{status}</span>
             {statusDetail && (
-              <span className="text-background/75 hidden truncate sm:inline">· {statusDetail}</span>
+              <span className="text-muted-foreground hidden truncate sm:inline">
+                · {statusDetail}
+              </span>
             )}
           </div>
 
           {toggle && (
             <label className="flex shrink-0 cursor-pointer items-center gap-2 select-none">
-              <span className="text-background/75 hidden text-xs font-medium sm:inline">
+              <span className="text-muted-foreground hidden text-xs font-medium sm:inline">
                 {toggle.stateLabel}
               </span>
               <Switch
@@ -87,7 +89,6 @@ export function FeatureStatusBanner({
                 checked={toggle.checked}
                 onCheckedChange={toggle.onCheckedChange}
                 disabled={toggle.disabled}
-                className="focus-visible:outline-background data-checked:bg-background data-unchecked:bg-background/25 [&_[data-slot=switch-thumb]]:data-checked:bg-foreground [&_[data-slot=switch-thumb]]:data-unchecked:bg-background"
               />
             </label>
           )}
@@ -97,7 +98,7 @@ export function FeatureStatusBanner({
         {note && (
           <div
             className={cn(
-              "text-background/75 mt-2 text-xs",
+              "text-muted-foreground mt-2 text-xs",
               noteHiddenOnPhone && "hidden sm:block",
             )}
           >

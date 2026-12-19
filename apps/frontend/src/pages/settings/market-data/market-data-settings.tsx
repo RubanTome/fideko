@@ -35,7 +35,6 @@ import {
 } from "@wealthfolio/ui/components/ui/dropdown-menu";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@wealthfolio/ui/components/ui/popover";
-import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -359,7 +358,7 @@ function ProviderSettings({
             <div className="grid gap-6 md:grid-cols-2">
               {/* Left column - Capabilities */}
               <div className="space-y-4">
-                <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                <h4 className="text-muted-foreground text-xs font-medium">
                   {t("settings:market_data_page.capabilities")}
                 </h4>
                 {provider.description && (
@@ -442,7 +441,7 @@ function ProviderSettings({
 
               {/* Right column - Settings */}
               <div className="space-y-4">
-                <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                <h4 className="text-muted-foreground text-xs font-medium">
                   {t("common:settings")}
                 </h4>
                 <div className="space-y-4">
@@ -891,7 +890,6 @@ export default function MarketDataSettingsPage() {
           heading={t("settings:nav.items.market_data")}
           text={t("settings:market_data_page.subtitle")}
         />
-        <Separator />
         <Card>
           <CardContent className="pt-6">
             <ul
@@ -933,7 +931,6 @@ export default function MarketDataSettingsPage() {
           heading={t("settings:nav.items.market_data")}
           text={t("settings:market_data_page.subtitle")}
         />
-        <Separator />
         <Alert variant="destructive" className="p-6">
           <Icons.XCircle className="size-5" />
           <AlertTitle role="heading" aria-level={3}>
@@ -1063,7 +1060,6 @@ export default function MarketDataSettingsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <Separator />
       {showHealthBanner && (
         <div className="border-border bg-muted/30 flex items-center justify-between gap-3 rounded-md border px-3 py-2">
           <div className="flex min-w-0 items-center gap-2">

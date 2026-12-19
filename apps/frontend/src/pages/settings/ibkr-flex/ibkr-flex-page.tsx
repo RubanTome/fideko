@@ -26,7 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@wealthfolio/ui/components/ui/select";
-import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
 import { Switch } from "@wealthfolio/ui/components/ui/switch";
 import {
@@ -406,7 +405,6 @@ export default function IbkrFlexSettingsPage() {
     return (
       <div className="space-y-6">
         {header}
-        <Separator />
         <Alert variant="destructive">
           <Icons.AlertCircle className="size-4" />
           <AlertDescription>{backendErrorText(statusQuery.error, t)}</AlertDescription>
@@ -419,7 +417,6 @@ export default function IbkrFlexSettingsPage() {
     return (
       <div className="space-y-6">
         {header}
-        <Separator />
         <Skeleton className="h-64 w-full" />
       </div>
     );
@@ -451,7 +448,6 @@ export default function IbkrFlexSettingsPage() {
   return (
     <div className="space-y-6">
       {header}
-      <Separator />
 
       <Alert>
         <Icons.ShieldCheck className="size-4" />

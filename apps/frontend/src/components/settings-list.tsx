@@ -20,7 +20,7 @@ export function SettingsList({
       aria-label={label}
       className={cn(
         // settings-list: globals.css keeps its rows from clipping their controls below lg.
-        "settings-list divide-y [&>li]:py-3 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0",
+        "settings-list divide-border/50 divide-y [&>li]:py-3 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0",
         className,
       )}
     >

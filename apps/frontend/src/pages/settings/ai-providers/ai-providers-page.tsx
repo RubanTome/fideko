@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { Skeleton } from "@wealthfolio/ui/components/ui/skeleton";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { Button } from "@wealthfolio/ui/components/ui/button";
@@ -83,9 +82,8 @@ export default function AiProvidersPage() {
           heading={t("settings:nav.items.ai_providers")}
           text={t("settings:ai_providers_description")}
         />
-        <Separator />
         <Card>
-          <CardContent className="pt-6">
+          <CardContent className="p-4">
             <ul
               className="divide-y [&>li]:py-3 [&>li:first-child]:pt-0 [&>li:last-child]:pb-0"
               aria-hidden
@@ -120,7 +118,6 @@ export default function AiProvidersPage() {
           heading={t("settings:nav.items.ai_providers")}
           text={t("settings:ai_providers_description")}
         />
-        <Separator />
         <Alert variant="destructive" className="p-6">
           <Icons.XCircle className="size-5" />
           <AlertTitle role="heading" aria-level={3}>
@@ -153,7 +150,6 @@ export default function AiProvidersPage() {
         heading={t("settings:nav.items.ai_providers")}
         text={t("settings:ai_providers_description")}
       />
-      <Separator />
       <div>
         {sortedProviders.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
@@ -165,7 +161,7 @@ export default function AiProvidersPage() {
           </div>
         ) : (
           <Card>
-            <CardContent className="pt-6">
+            <CardContent className="p-4">
               <SettingsList label={t("settings:nav.items.ai_providers")}>
                 {sortedProviders.map((provider) => (
                   <li key={provider.id}>

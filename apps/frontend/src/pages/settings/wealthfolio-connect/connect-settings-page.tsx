@@ -2,7 +2,6 @@ import { ConnectSessionUnavailable } from "@/features/wealthfolio-connect/compon
 import { ConnectedView, LoginForm, useWealthfolioConnect } from "@/features/wealthfolio-connect";
 import { Card, CardDescription, CardHeader, CardTitle, Spinner } from "@wealthfolio/ui";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
-import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { useTranslation } from "react-i18next";
 import { SettingsHeader } from "../settings-header";
 
@@ -18,7 +17,6 @@ export default function ConnectSettingsPage() {
           heading={t("settings:nav.items.connect")}
           text={t("settings:connect_description")}
         />
-        <Separator />
         <Card>
           <CardHeader className="items-center text-center">
             <div className="bg-muted mb-2 flex h-12 w-12 items-center justify-center rounded-full">
@@ -39,7 +37,6 @@ export default function ConnectSettingsPage() {
           heading={t("settings:nav.items.connect")}
           text={t("settings:connect_description")}
         />
-        <Separator />
         <div className="flex items-center justify-center py-12">
           <Spinner className="text-muted-foreground h-8 w-8" />
         </div>
@@ -53,7 +50,6 @@ export default function ConnectSettingsPage() {
         heading={t("settings:nav.items.connect")}
         text={t("settings:connect_description_full")}
       />
-      <Separator />
       {isSessionUnavailable ? (
         <ConnectSessionUnavailable />
       ) : isConnected ? (

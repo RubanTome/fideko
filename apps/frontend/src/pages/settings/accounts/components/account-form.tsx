@@ -141,8 +141,7 @@ const accountTypeIcons = {
 
 const formCardClassName =
   "rounded-xl border border-border bg-background p-4 sm:p-5 dark:border-border/70 dark:bg-muted/20";
-const formSectionLabelClassName =
-  "text-muted-foreground text-xs font-semibold uppercase tracking-[0.18em]";
+const formSectionLabelClassName = "text-muted-foreground text-xs font-medium";
 const trackingOptionClassName =
   "hover:bg-accent/50 relative flex cursor-pointer gap-3 rounded-xl border bg-card p-4 transition-colors dark:bg-muted/20 dark:hover:bg-muted/30";
 // Input type (what the form receives)
@@ -852,7 +851,7 @@ function AccountFormMessage() {
   const message = error?.message;
   if (!message) return null;
   return (
-    <p id={formMessageId} className="text-destructive text-xs font-light">
+    <p id={formMessageId} className="text-destructive text-xs">
       {message.startsWith("common:validation.") ? t(message) : message}
     </p>
   );

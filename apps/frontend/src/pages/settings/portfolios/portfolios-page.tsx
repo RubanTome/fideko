@@ -35,7 +35,6 @@ import {
   Button,
   Checkbox,
   Icons,
-  Separator,
   Skeleton,
   Empty,
   EmptyHeader,
@@ -128,7 +127,6 @@ export default function PortfoliosPage() {
             </Button>
           </>
         </SettingsHeader>
-        <Separator />
 
         {portfolios.length === 0 ? (
           <Empty>
