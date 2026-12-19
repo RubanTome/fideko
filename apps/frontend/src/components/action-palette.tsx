@@ -83,7 +83,7 @@ export function ActionPalette({
         {/* Header - only show if title provided */}
         {title && (
           <div className="flex items-center justify-between gap-2 px-5 pt-5 pb-3 lg:pointer-fine:px-4 lg:pointer-fine:pt-3 lg:pointer-fine:pb-1">
-            <h3 className="text-foreground text-lg font-bold lg:pointer-fine:text-sm lg:pointer-fine:font-semibold">
+            <h3 className="text-foreground text-lg font-semibold lg:pointer-fine:text-sm lg:pointer-fine:font-semibold">
               {title}
             </h3>
             <button
@@ -112,7 +112,7 @@ export function ActionPalette({
           {groups.map((group, groupIndex) => (
             <div key={groupIndex}>
               {group.title && (
-                <div className="text-muted-foreground px-2 py-1.5 text-xs font-medium tracking-wider uppercase">
+                <div className="text-muted-foreground px-2 py-1.5 text-xs font-medium">
                   {group.title}
                 </div>
               )}

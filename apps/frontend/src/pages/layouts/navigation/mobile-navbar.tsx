@@ -418,7 +418,7 @@ export function MobileNavBar({ navigation }: MobileNavBarProps) {
 
                 {addonItems.length > 0 && (
                   <div className="pt-6">
-                    <div className="text-muted-foreground pb-3 text-xs font-semibold tracking-[0.35em] uppercase">
+                    <div className="text-muted-foreground pb-3 text-xs font-medium">
                       {t("common:addons")}
                     </div>
                     <div className="divide-border/70 divide-y">

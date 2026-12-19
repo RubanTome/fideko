@@ -8,7 +8,7 @@ interface DashboardCardProps {
   subtitle?: ReactNode;
   /** Right-aligned slot — a toggle, link, etc. Takes precedence over `meta`. */
   action?: ReactNode;
-  /** Convenience: right-aligned uppercase meta text (e.g. "vs prior 6M"). */
+  /** Convenience: right-aligned meta text (e.g. "vs prior 6M"). */
   meta?: string;
   /** Whether the body has padding. Set false for full-bleed content (e.g. lists). */
   padded?: boolean;
@@ -44,11 +44,7 @@ export function DashboardCard({
         </div>
         {(action != null || meta) && (
           <div className="ms-auto">
-            {action ?? (
-              <span className="text-muted-foreground/70 text-xs font-medium tracking-wide uppercase">
-                {meta}
-              </span>
-            )}
+            {action ?? <span className="text-muted-foreground text-xs font-medium">{meta}</span>}
           </div>
         )}
       </div>

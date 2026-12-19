@@ -143,9 +143,7 @@ export function CompactAllocationStrip({
   if (processedCategories.length === 0) {
     return (
       <Card className="p-3">
-        <p className="text-muted-foreground text-sm font-medium tracking-wider uppercase">
-          {title}
-        </p>
+        <p className="text-muted-foreground text-sm font-medium">{title}</p>
         <p className="text-muted-foreground mt-2 text-xs">{t("holdings:no_data")}</p>
       </Card>
     );
@@ -155,9 +153,7 @@ export function CompactAllocationStrip({
     <Card className="p-3">
       <TooltipProvider>
         {/* Title */}
-        <p className="text-muted-foreground mb-2 text-sm font-medium tracking-wider uppercase">
-          {title}
-        </p>
+        <p className="text-muted-foreground mb-2 text-sm font-medium">{title}</p>
 
         {/* Stacked bar - prominent height with 1px separators */}
         <div className="mb-2 flex h-5 w-full overflow-hidden rounded">

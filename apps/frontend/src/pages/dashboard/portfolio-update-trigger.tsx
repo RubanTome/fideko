@@ -60,7 +60,7 @@ export function PortfolioUpdateTrigger({
               <Icons.AlertTriangle className="text-warning mt-0.5 h-4 w-4 shrink-0" />
               <div className="space-y-1.5">
                 {notices.map((notice) => (
-                  <p key={notice} className="text-foreground/80 text-xs leading-relaxed font-light">
+                  <p key={notice} className="text-foreground/80 text-xs leading-relaxed">
                     {notice}
                   </p>
                 ))}
@@ -68,7 +68,7 @@ export function PortfolioUpdateTrigger({
             </div>
           )}
           <div className="space-y-2">
-            <h4 className="flex text-sm font-light">
+            <h4 className="flex text-sm">
               <Icons.Calendar className="me-2 h-4 w-4" />
               {t("dashboard:update.as_of")}{" "}
               <Badge className="ms-1 font-medium" variant="secondary">

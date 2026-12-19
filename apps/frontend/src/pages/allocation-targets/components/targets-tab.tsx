@@ -207,10 +207,7 @@ function StepHeader({
 }) {
   return (
     <div
-      className={cn(
-        "text-muted-foreground text-2xs flex items-center gap-2 font-medium uppercase tracking-normal",
-        className,
-      )}
+      className={cn("text-muted-foreground text-xs flex items-center gap-2 font-medium", className)}
     >
       <span className="bg-muted text-2xs inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-semibold tracking-normal tabular-nums">
         {number}
@@ -339,7 +336,7 @@ function SellProtectionSection({
               key={a.assetId}
               className="border-border bg-background text-2xs inline-flex items-center gap-1.5 rounded-full border py-1 ps-2 pe-1 font-mono"
             >
-              <span className="bg-muted text-muted-foreground text-2xs flex h-5 w-5 items-center justify-center rounded-full font-bold uppercase">
+              <span className="bg-muted text-muted-foreground text-2xs flex h-5 w-5 items-center justify-center rounded-full font-semibold uppercase">
                 {a.symbol.slice(0, 2)}
               </span>
               <span className="text-foreground font-semibold">{a.symbol}</span>
@@ -397,7 +394,7 @@ function SellProtectionSection({
                       }}
                       className="hover:bg-muted flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-start"
                     >
-                      <span className="bg-muted text-muted-foreground text-2xs flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full font-mono font-bold uppercase">
+                      <span className="bg-muted text-muted-foreground text-2xs flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full font-mono font-semibold uppercase">
                         {a.symbol.slice(0, 2)}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -943,7 +940,7 @@ function TargetEditor({
               {t("allocation:editor.step1")}
             </StepHeader>
             <label className="block">
-              <span className="text-muted-foreground text-2xs mb-1.5 block font-medium tracking-wider uppercase">
+              <span className="text-muted-foreground mb-1.5 block text-xs font-medium">
                 {t("allocation:editor.targetName")}
               </span>
               <input
@@ -958,7 +955,7 @@ function TargetEditor({
               />
             </label>
             <div className="mt-4">
-              <div className="text-muted-foreground text-2xs mb-1.5 font-medium tracking-wider uppercase">
+              <div className="text-muted-foreground mb-1.5 text-xs font-medium">
                 {t("allocation:editor.accountScope")}
               </div>
               {target ? (
@@ -1055,7 +1052,7 @@ function TargetEditor({
           </section>
 
           <section className={cn(cardSurfaceClassName, "p-5")}>
-            <div className="text-muted-foreground text-2xs mb-4 font-medium tracking-wider uppercase">
+            <div className="text-muted-foreground mb-4 text-xs font-medium">
               {t("allocation:editor.rebalanceSettings")}
             </div>
             <div className="divide-border/50 divide-y [&>*]:py-4 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">

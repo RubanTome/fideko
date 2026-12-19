@@ -564,7 +564,7 @@ export function ValueHistoryDataGrid({
                 return (
                   <div key={draft.id} className="bg-background w-full space-y-3 p-3">
                     <div>
-                      <span className="text-xs font-medium tracking-wide uppercase">
+                      <span className="text-xs font-medium">
                         {draft.isNew
                           ? isLiability
                             ? t("asset:valueToolbar.add_balance")

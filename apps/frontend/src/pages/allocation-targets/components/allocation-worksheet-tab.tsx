@@ -425,11 +425,7 @@ function buildPositions(
 }
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-muted-foreground text-2xs font-mono tracking-[0.16em] uppercase">
-      {children}
-    </p>
-  );
+  return <p className="text-muted-foreground font-mono text-xs">{children}</p>;
 }
 
 interface FundingSummaryProps {
@@ -2526,7 +2522,7 @@ export function AllocationWorksheetTab({
                           className={cn(
                             "rounded-full px-3.5 py-1.5 text-xs transition-colors",
                             editMode === option
-                              ? "bg-foreground text-background"
+                              ? "bg-(--segmented-thumb) bg-(image:--segmented-thumb-image) text-foreground shadow-(--segmented-thumb-shadow)"
                               : "text-muted-foreground hover:text-foreground",
                           )}
                         >
@@ -2811,7 +2807,7 @@ function WorksheetStepper({ panel, onSelect, setupChanged }: WorksheetStepperPro
           className={cn(
             "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition-colors",
             panel === step.id
-              ? "bg-foreground text-background"
+              ? "bg-(--segmented-thumb) bg-(image:--segmented-thumb-image) text-foreground shadow-(--segmented-thumb-shadow)"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

@@ -288,7 +288,7 @@ const AccountHoldings = ({
     <div>
       {showHeader && (
         <div className={`flex items-center gap-3 ${showTitle ? "justify-between" : "justify-end"}`}>
-          {showTitle && <h3 className="text-lg font-bold">{t("account:holdings")}</h3>}
+          {showTitle && <h3 className="text-lg font-semibold">{t("account:holdings")}</h3>}
           {canEditHoldingsDirectly && onAddHoldings && (
             <TooltipProvider>
               <Tooltip>

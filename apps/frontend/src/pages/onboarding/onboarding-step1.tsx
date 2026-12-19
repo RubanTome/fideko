@@ -22,7 +22,7 @@ export const OnboardingStep1: React.FC = () => {
               <Icons.Holdings className="text-success h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold md:text-xl">
+              <h3 className="text-lg font-semibold md:text-xl">
                 {t("onboarding:steps.chooseMode.holdings.title")}
               </h3>
               <p className="text-muted-foreground text-sm">
@@ -82,7 +82,7 @@ export const OnboardingStep1: React.FC = () => {
               <Icons.Activity className="text-info h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold md:text-xl">
+              <h3 className="text-lg font-semibold md:text-xl">
                 {t("onboarding:steps.chooseMode.transactions.title")}
               </h3>
               <p className="text-muted-foreground text-sm">

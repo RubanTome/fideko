@@ -113,7 +113,7 @@ export function VelocityCard({
   return (
     <DashboardCard title={t("insights:networth.velocity.monthly_pace")} meta={periodLabel}>
       <div className="flex items-baseline gap-1">
-        <span className={`text-2xl font-bold tabular-nums ${toneClass(perMonth)}`}>
+        <span className={`text-2xl font-semibold tabular-nums ${toneClass(perMonth)}`}>
           {signOf(perMonth)}
           <CompactAmount value={Math.abs(perMonth)} currency={currency} />
         </span>

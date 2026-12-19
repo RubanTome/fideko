@@ -200,7 +200,7 @@ function SymbolToolTip({ active, payload }: SymbolTooltipProps) {
     <div className="bg-popover pointer-events-none grid grid-cols-1 gap-1.5 rounded-md border p-2 shadow-md">
       <p className="text-muted-foreground text-xs">{formatDate(data.timestamp, dateFormatting)}</p>
 
-      <p className="text-base font-bold">
+      <p className="text-base font-semibold">
         {amountFormatting.formatPrice(payload[0].value, data.currency, false)}
       </p>
 

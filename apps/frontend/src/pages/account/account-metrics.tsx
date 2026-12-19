@@ -267,7 +267,7 @@ const AccountMetrics: React.FC<AccountMetricsProps> = ({
     <>
       <Card className={cn("flex flex-col", className)}>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-x-3 pb-2">
-          <CardTitle className="text-lg font-bold">{resolvedBalanceLabel}</CardTitle>
+          <CardTitle className="text-lg font-semibold">{resolvedBalanceLabel}</CardTitle>
           <div className="ms-auto flex items-center gap-2">
             {balanceWarning ? (
               <TooltipProvider>

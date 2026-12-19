@@ -179,11 +179,8 @@ export function ContextResultStep() {
     >
       {/* Success icon with animated checkmark */}
       <motion.div className="relative mb-8" variants={checkmarkVariants}>
-        {/* Outer glow ring */}
-        <div className="bg-success-subtle absolute inset-0 rounded-full blur-xl" />
-
         {/* Background circle */}
-        <div className="from-success/80 to-success shadow-success/25 relative flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br shadow-lg">
+        <div className="bg-success relative flex h-24 w-24 items-center justify-center rounded-full">
           <motion.svg
             className="h-12 w-12 text-white"
             viewBox="0 0 24 24"

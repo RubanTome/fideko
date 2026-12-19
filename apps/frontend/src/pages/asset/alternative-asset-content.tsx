@@ -233,7 +233,7 @@ export const AlternativeAssetContent: React.FC<AlternativeAssetContentProps> = (
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
                 <CardTitle className="text-md">
                   <div>
-                    <p className="pt-3 text-xl font-bold">
+                    <p className="pt-3 text-xl font-semibold">
                       <AmountDisplay
                         value={marketValue}
                         currency={holding.currency}
@@ -296,7 +296,7 @@ export const AlternativeAssetContent: React.FC<AlternativeAssetContentProps> = (
 
         {/* Second row: About section */}
         <div className="space-y-4">
-          <h3 className="text-lg font-bold">{t("asset:altContent.about")}</h3>
+          <h3 className="text-lg font-semibold">{t("asset:altContent.about")}</h3>
 
           {/* Kind and subtype badges */}
           <div className="flex flex-wrap items-center gap-2">
@@ -518,7 +518,7 @@ const AlternativeAssetDetailCard: React.FC<AlternativeAssetDetailCardProps> = ({
       {/* Header: Net Equity for property/vehicle */}
       {showNetEquityHeader && (
         <CardHeader className="flex flex-row items-center justify-between pb-0">
-          <CardTitle className="flex w-full justify-between text-lg font-bold">
+          <CardTitle className="flex w-full justify-between text-lg font-semibold">
             <div>
               <div className="text-muted-foreground text-sm font-normal">
                 {t("asset:altContent.net_equity")}

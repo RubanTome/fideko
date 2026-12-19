@@ -223,7 +223,7 @@ function SectionTitle({ collapsed, children }: { collapsed: boolean; children: s
     );
   }
   return (
-    <div className="text-muted-foreground px-2.5 pt-4 pb-1 text-[0.6875rem] font-semibold tracking-wide uppercase">
+    <div className="text-muted-foreground px-2.5 pt-4 pb-1 text-[0.6875rem] font-medium">
       {children}
     </div>
   );

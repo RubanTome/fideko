@@ -158,9 +158,7 @@ export function DrillableDonutChart({
     >
       <CardHeader className="px-5 pt-5 pb-1">
         {isAtRoot ? (
-          <CardTitle className="text-muted-foreground text-xs font-semibold tracking-[0.18em] uppercase">
-            {title}
-          </CardTitle>
+          <CardTitle className="text-base font-semibold">{title}</CardTitle>
         ) : (
           <div onClick={(e) => e.stopPropagation()}>
             <AllocationBreadcrumb

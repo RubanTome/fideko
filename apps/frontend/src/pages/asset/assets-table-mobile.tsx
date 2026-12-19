@@ -158,29 +158,31 @@ export function AssetsTableMobile({
           <Skeleton className="h-10 flex-1" />
           <Skeleton className="h-10 w-10" />
         </div>
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Card key={index} className="p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex flex-1 items-center gap-3">
-                <Skeleton className="h-10 w-10 rounded-full" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-3 w-32" />
+        <Card className="divide-border/50 divide-y overflow-hidden">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="px-4 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-1 items-center gap-3">
+                  <Skeleton className="h-10 w-10 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-3 w-32" />
+                  </div>
                 </div>
+                <Skeleton className="h-9 w-9" />
               </div>
-              <Skeleton className="h-9 w-9" />
+              <div className="mt-3 flex gap-2">
+                <Skeleton className="h-6 w-12" />
+                <Skeleton className="h-6 w-16" />
+                <Skeleton className="h-6 w-14" />
+              </div>
+              <div className="mt-3 flex justify-between">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-4 w-24" />
+              </div>
             </div>
-            <div className="mt-3 flex gap-2">
-              <Skeleton className="h-6 w-12" />
-              <Skeleton className="h-6 w-16" />
-              <Skeleton className="h-6 w-14" />
-            </div>
-            <div className="mt-3 flex justify-between">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-4 w-24" />
-            </div>
-          </Card>
-        ))}
+          ))}
+        </Card>
       </div>
     );
   }
@@ -208,161 +210,163 @@ export function AssetsTableMobile({
         </Button>
       </div>
 
-      <div className="space-y-2">
-        {filteredAssets.map((asset) => (
-          <Card key={asset.id} className="p-4">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => navigate(`/holdings/${encodeURIComponent(asset.id)}`)}
-                className="hover:bg-muted/60 focus-visible:ring-ring flex flex-1 items-center gap-3 overflow-hidden rounded-md text-start transition"
-              >
-                {(() => {
-                  const rawSymbol = asset.displayCode ?? "";
-                  const parsedOption = parseOccSymbol(rawSymbol);
-                  const displaySymbol = parsedOption
-                    ? parsedOption.underlying
-                    : (asset.displayCode ?? asset.name ?? t("asset:table.unknown"));
-                  const subtitle = parsedOption
-                    ? formatOptionSubtitle(parsedOption, asset.quoteCcy, {
-                        ...formatting,
-                        ...dateFormatting,
-                      })
-                    : (asset.name ?? "-");
-                  const avatarSymbol = parsedOption ? parsedOption.underlying : rawSymbol;
-                  return (
-                    <>
-                      <TickerAvatar
-                        symbol={avatarSymbol}
-                        exchangeMic={asset.instrumentExchangeMic}
-                        instrumentType={asset.instrumentType}
-                        assetId={asset.id}
-                        className="h-10 w-10 flex-shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <p className="truncate font-semibold">{displaySymbol}</p>
-                          {parsedOption ? (
-                            <Badge variant="secondary" className="text-2xs">
-                              {t("asset:mobileTable.option")}
-                            </Badge>
-                          ) : null}
-                          <Badge variant="secondary" className="text-2xs uppercase">
-                            {asset.quoteCcy}
-                          </Badge>
-                        </div>
-                        <p className="text-muted-foreground truncate text-sm">{subtitle}</p>
-                      </div>
-                    </>
-                  );
-                })()}
-              </button>
-
-              <div className="flex flex-shrink-0 items-center gap-2">
-                <div className="text-end text-sm">
+      {filteredAssets.length > 0 && (
+        <Card className="divide-border/50 divide-y overflow-hidden">
+          {filteredAssets.map((asset) => (
+            <div key={asset.id} className="px-4 py-3">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate(`/holdings/${encodeURIComponent(asset.id)}`)}
+                  className="hover:bg-muted/60 focus-visible:ring-ring flex flex-1 items-center gap-3 overflow-hidden rounded-md text-start transition"
+                >
                   {(() => {
-                    const snapshot = latestQuotes[asset.id];
-                    const quote = snapshot?.quote;
-
-                    if (quote) {
-                      return (
-                        <>
-                          <div className="flex items-center justify-end gap-1 font-semibold">
-                            {formatting.formatPrice(
-                              quote.close,
-                              quote.currency ?? asset.quoteCcy ?? baseCurrency,
-                            )}
-                            {isStaleQuote(snapshot, asset) ? (
-                              <Tooltip>
-                                <TooltipTrigger
-                                  render={
-                                    <Icons.AlertTriangle
-                                      className="text-destructive h-3.5 w-3.5"
-                                      aria-label={t("asset:mobileTable.quote_behind_aria")}
-                                    />
-                                  }
-                                />
-                                <TooltipContent>
-                                  {t("asset:mobileTable.quote_behind_tooltip")}
-                                </TooltipContent>
-                              </Tooltip>
-                            ) : null}
-                          </div>
-                          <p className="text-muted-foreground text-xs">
-                            {formatDate(quote.timestamp, dateFormatting)}
-                          </p>
-                        </>
-                      );
-                    }
-
-                    const noQuoteReason = getNoQuoteReasonText(snapshot, asset);
-
+                    const rawSymbol = asset.displayCode ?? "";
+                    const parsedOption = parseOccSymbol(rawSymbol);
+                    const displaySymbol = parsedOption
+                      ? parsedOption.underlying
+                      : (asset.displayCode ?? asset.name ?? t("asset:table.unknown"));
+                    const subtitle = parsedOption
+                      ? formatOptionSubtitle(parsedOption, asset.quoteCcy, {
+                          ...formatting,
+                          ...dateFormatting,
+                        })
+                      : (asset.name ?? "-");
+                    const avatarSymbol = parsedOption ? parsedOption.underlying : rawSymbol;
                     return (
-                      <div className="flex items-center justify-end gap-1">
-                        <Tooltip>
-                          <TooltipTrigger
-                            render={
-                              <Icons.AlertTriangle
-                                className="text-warning h-3.5 w-3.5"
-                                aria-label={noQuoteReason}
-                              />
-                            }
-                          />
-                          <TooltipContent>{noQuoteReason}</TooltipContent>
-                        </Tooltip>
-                        <span className="text-muted-foreground text-xs">
-                          {t("asset:mobileTable.no_quotes")}
-                        </span>
-                      </div>
+                      <>
+                        <TickerAvatar
+                          symbol={avatarSymbol}
+                          exchangeMic={asset.instrumentExchangeMic}
+                          instrumentType={asset.instrumentType}
+                          assetId={asset.id}
+                          className="h-10 w-10 flex-shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <p className="truncate font-semibold">{displaySymbol}</p>
+                            {parsedOption ? (
+                              <Badge variant="secondary" className="text-2xs">
+                                {t("asset:mobileTable.option")}
+                              </Badge>
+                            ) : null}
+                            <Badge variant="secondary" className="text-2xs uppercase">
+                              {asset.quoteCcy}
+                            </Badge>
+                          </div>
+                          <p className="text-muted-foreground truncate text-sm">{subtitle}</p>
+                        </div>
+                      </>
                     );
                   })()}
-                </div>
+                </button>
 
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <button
-                        type="button"
-                        className="hover:bg-muted text-muted-foreground inline-flex h-9 w-9 items-center justify-center rounded-md border transition"
-                        aria-label={t("asset:mobileTable.open_actions")}
-                      />
-                    }
-                  >
-                    <Icons.MoreVertical className="h-4 w-4" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      onClick={() => onUpdateQuotes(asset)}
-                      disabled={isUpdatingQuotes}
+                <div className="flex flex-shrink-0 items-center gap-2">
+                  <div className="text-end text-sm">
+                    {(() => {
+                      const snapshot = latestQuotes[asset.id];
+                      const quote = snapshot?.quote;
+
+                      if (quote) {
+                        return (
+                          <>
+                            <div className="flex items-center justify-end gap-1 font-semibold">
+                              {formatting.formatPrice(
+                                quote.close,
+                                quote.currency ?? asset.quoteCcy ?? baseCurrency,
+                              )}
+                              {isStaleQuote(snapshot, asset) ? (
+                                <Tooltip>
+                                  <TooltipTrigger
+                                    render={
+                                      <Icons.AlertTriangle
+                                        className="text-destructive h-3.5 w-3.5"
+                                        aria-label={t("asset:mobileTable.quote_behind_aria")}
+                                      />
+                                    }
+                                  />
+                                  <TooltipContent>
+                                    {t("asset:mobileTable.quote_behind_tooltip")}
+                                  </TooltipContent>
+                                </Tooltip>
+                              ) : null}
+                            </div>
+                            <p className="text-muted-foreground text-xs">
+                              {formatDate(quote.timestamp, dateFormatting)}
+                            </p>
+                          </>
+                        );
+                      }
+
+                      const noQuoteReason = getNoQuoteReasonText(snapshot, asset);
+
+                      return (
+                        <div className="flex items-center justify-end gap-1">
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <Icons.AlertTriangle
+                                  className="text-warning h-3.5 w-3.5"
+                                  aria-label={noQuoteReason}
+                                />
+                              }
+                            />
+                            <TooltipContent>{noQuoteReason}</TooltipContent>
+                          </Tooltip>
+                          <span className="text-muted-foreground text-xs">
+                            {t("asset:mobileTable.no_quotes")}
+                          </span>
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <button
+                          type="button"
+                          className="hover:bg-muted text-muted-foreground inline-flex h-9 w-9 items-center justify-center rounded-md border transition"
+                          aria-label={t("asset:mobileTable.open_actions")}
+                        />
+                      }
                     >
-                      {t("asset:mobileTable.update_quotes")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => onRefetchQuotes(asset)}
-                      disabled={isRefetchingQuotes}
-                    >
-                      {t("asset:mobileTable.refetch_price_history")}
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => onClassify?.(asset)}>
-                      {t("asset:mobileTable.classify")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => onEdit(asset)}>
-                      {t("asset:mobileTable.edit")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      className="text-destructive focus:text-destructive"
-                      onClick={() => onDelete(asset)}
-                    >
-                      {t("asset:mobileTable.delete")}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                      <Icons.MoreVertical className="h-4 w-4" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onClick={() => onUpdateQuotes(asset)}
+                        disabled={isUpdatingQuotes}
+                      >
+                        {t("asset:mobileTable.update_quotes")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => onRefetchQuotes(asset)}
+                        disabled={isRefetchingQuotes}
+                      >
+                        {t("asset:mobileTable.refetch_price_history")}
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => onClassify?.(asset)}>
+                        {t("asset:mobileTable.classify")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => onEdit(asset)}>
+                        {t("asset:mobileTable.edit")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive"
+                        onClick={() => onDelete(asset)}
+                      >
+                        {t("asset:mobileTable.delete")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
               </div>
             </div>
-          </Card>
-        ))}
-      </div>
+          ))}
+        </Card>
+      )}
 
       {/* Filter Sheet */}
       <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
@@ -375,7 +379,7 @@ export function AssetsTableMobile({
               {/* Status Filter */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
+                  <h4 className="text-muted-foreground text-xs font-medium">
                     {t("asset:mobileTable.portfolio")}
                   </h4>
                   {selectedStatus.length > 0 &&
@@ -448,7 +452,7 @@ export function AssetsTableMobile({
               {/* Data Source Filter */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
+                  <h4 className="text-muted-foreground text-xs font-medium">
                     {t("asset:mobileTable.data_source")}
                   </h4>
                   {selectedDataSources.length > 0 && (
@@ -509,7 +513,7 @@ export function AssetsTableMobile({
               {/* Asset Kind Filter */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
+                  <h4 className="text-muted-foreground text-xs font-medium">
                     {t("asset:mobileTable.asset_kind")}
                   </h4>
                   {selectedAssetKinds.length > 0 && (
@@ -572,7 +576,7 @@ export function AssetsTableMobile({
               {/* Price Status Filter */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
+                  <h4 className="text-muted-foreground text-xs font-medium">
                     {t("asset:mobileTable.price_status")}
                   </h4>
                   {selectedPriceStatus.length > 0 && (

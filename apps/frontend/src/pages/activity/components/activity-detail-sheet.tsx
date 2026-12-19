@@ -217,15 +217,15 @@ export function ActivityDetailSheet({ activity, open, onOpenChange }: ActivityDe
 
         <div className="space-y-6 pb-6 md:pb-8">
           {/* Header Summary */}
-          <div className="from-primary/5 to-primary/10 rounded-xl border bg-gradient-to-br p-4">
+          <div className="bg-muted/50 rounded-xl p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-muted-foreground mb-1 text-xs tracking-wide uppercase">
+                <div className="text-muted-foreground mb-1 text-xs">
                   {localizeActivityTypeName(t, activity.activityType)}
                 </div>
                 {parsedOption ? (
                   <>
-                    <div className="text-xl font-bold">{parsedOption.underlying}</div>
+                    <div className="text-xl font-semibold">{parsedOption.underlying}</div>
                     <div className="text-muted-foreground text-sm">
                       {formatOptionSubtitle(parsedOption, optionCurrency, {
                         ...amountFormatting,
@@ -236,7 +236,7 @@ export function ActivityDetailSheet({ activity, open, onOpenChange }: ActivityDe
                 ) : (
                   <>
                     {activity.assetSymbol && (
-                      <div className="text-xl font-bold">{activity.assetSymbol}</div>
+                      <div className="text-xl font-semibold">{activity.assetSymbol}</div>
                     )}
                     {activity.assetName && (
                       <div className="text-muted-foreground text-sm">{activity.assetName}</div>
@@ -262,7 +262,7 @@ export function ActivityDetailSheet({ activity, open, onOpenChange }: ActivityDe
               </div>
               <div className="text-end">
                 <div className="text-muted-foreground text-xs">{t("activity:field_amount")}</div>
-                <div className="text-lg font-bold">
+                <div className="text-lg font-semibold">
                   <StoredAmount activity={activity} isHidden={isBalanceHidden} />
                 </div>
               </div>

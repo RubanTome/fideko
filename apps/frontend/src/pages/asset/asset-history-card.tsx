@@ -199,7 +199,7 @@ const AssetHistoryCard: React.FC<AssetHistoryProps> = ({
           <CardTitle className="text-md">
             <HoverCard>
               <HoverCardTrigger className="cursor-pointer" render={<div />}>
-                <p className="pt-3 text-xl font-bold">
+                <p className="pt-3 text-xl font-semibold">
                   <PriceDisplay
                     value={marketPrice}
                     currency={currency}
@@ -218,7 +218,7 @@ const AssetHistoryCard: React.FC<AssetHistoryProps> = ({
               <HoverCardContent align="start" className="w-80 shadow-none">
                 <div className="flex flex-col space-y-4">
                   <div className="space-y-2">
-                    <h4 className="flex text-sm font-light">
+                    <h4 className="flex text-sm">
                       <Icons.Calendar className="me-2 h-4 w-4" />
                       {t("asset:historyCard.as_of")}{" "}
                       <Badge className="ms-1 font-medium" variant="secondary">

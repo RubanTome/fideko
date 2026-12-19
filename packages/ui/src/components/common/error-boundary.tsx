@@ -87,7 +87,7 @@ function ErrorFallback({ error, variant, onGoHome }: Omit<Props, "children"> & {
         {showDetails && error && (
           <div className="bg-muted/50 mt-4 w-full overflow-hidden rounded-lg border">
             <div className="border-b px-3 py-2">
-              <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+              <span className="text-muted-foreground text-xs font-medium">
                 {t("ui:errorBoundary.errorDetails", "Error details")}
               </span>
             </div>

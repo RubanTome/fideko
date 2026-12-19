@@ -240,10 +240,7 @@ export const NetWorthWidget = ({
         {/* Header with title and staleness warning */}
         <div className="flex items-center justify-between">
           <span
-            className={cn(
-              "text-muted-foreground font-medium uppercase tracking-wider",
-              compact ? "text-2xs" : "text-xs",
-            )}
+            className={cn("text-muted-foreground font-medium", compact ? "text-2xs" : "text-xs")}
           >
             {t("holdings:net_worth")}
           </span>

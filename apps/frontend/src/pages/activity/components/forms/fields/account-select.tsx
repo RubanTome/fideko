@@ -56,7 +56,7 @@ export function AccountSelect<TFieldValues extends FieldValues = FieldValues>({
                 label: (
                   <>
                     {account.label}
-                    <span className="text-muted-foreground font-light">({account.currency})</span>
+                    <span className="text-muted-foreground">({account.currency})</span>
                   </>
                 ),
               }))}
@@ -76,7 +76,7 @@ export function AccountSelect<TFieldValues extends FieldValues = FieldValues>({
                     data-account-currency={account.currency}
                   >
                     {account.label}
-                    <span className="text-muted-foreground font-light">({account.currency})</span>
+                    <span className="text-muted-foreground">({account.currency})</span>
                   </SelectItem>
                 ))}
               </SelectContent>

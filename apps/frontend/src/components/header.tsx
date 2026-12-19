@@ -54,15 +54,17 @@ export function ApplicationHeader({
         <div data-tauri-drag-region="true" className="draggable flex items-center space-x-4">
           {headingPrefix && (
             <>
-              <h1 className="font-heading text-muted-foreground text-xl font-bold tracking-tight md:text-2xl">
+              <h1 className="font-heading text-muted-foreground text-xl font-semibold tracking-tight md:text-2xl">
                 {headingPrefix}
               </h1>
               <span className="h-6 border-s-2"></span>
             </>
           )}
 
-          <h1 className="font-heading text-xl font-bold tracking-tight md:text-2xl">{heading}</h1>
-          {text && <p className="text-muted-foreground ms-4 text-lg font-light">{text}</p>}
+          <h1 className="font-heading text-xl font-semibold tracking-tight md:text-2xl">
+            {heading}
+          </h1>
+          {text && <p className="text-muted-foreground ms-4 text-lg">{text}</p>}
         </div>
       </div>
       <div className="flex-shrink-0">{children}</div>

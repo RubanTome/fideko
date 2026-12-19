@@ -1071,7 +1071,7 @@ const AccountPage = () => {
                     >
                       <div className="flex items-start gap-2">
                         <div>
-                          <p className="pt-3 text-xl font-bold">
+                          <p className="pt-3 text-xl font-semibold">
                             {isCurrentValuationLoading ? (
                               <Skeleton className="h-8 w-36" />
                             ) : isCurrentValuationUnavailable ? (
@@ -1094,19 +1094,19 @@ const AccountPage = () => {
                               className="flex h-5 items-center gap-2 text-sm"
                             >
                               {gainLossAmountToDisplay == null ? (
-                                <span className="text-muted-foreground text-sm font-light">
+                                <span className="text-muted-foreground text-sm">
                                   {t("account:not_available")}
                                 </span>
                               ) : (
                                 <GainAmount
-                                  className="text-sm font-light"
+                                  className="text-sm"
                                   value={gainLossAmountToDisplay}
                                   currency={gainLossCurrencyToDisplay}
                                   displayCurrency={showGainLossCurrency}
                                 />
                               )}
                               {percentageToDisplay == null ? (
-                                <span className="text-muted-foreground bg-foreground/10 rounded-md px-2 py-px text-xs font-light">
+                                <span className="text-muted-foreground bg-foreground/10 rounded-md px-2 py-px text-xs">
                                   {t("account:not_available")}
                                 </span>
                               ) : (

@@ -135,7 +135,7 @@ function PlanCard({ plan, billingPeriod, isDefault, isComingSoon }: PlanCardProp
 
       <div className="mb-4">
         <div className="flex items-baseline gap-1">
-          <span className="text-2xl font-bold">{formatPrice(priceAmount)}</span>
+          <span className="text-2xl font-semibold">{formatPrice(priceAmount)}</span>
           <span className="text-muted-foreground text-xs">
             /
             {billingPeriod === "monthly"

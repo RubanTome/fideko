@@ -933,7 +933,6 @@ export function UploadStep() {
         {/* Account */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5">
-            <span className="text-muted-foreground text-2xs font-mono tabular-nums">01</span>
             <h2 className="text-sm font-semibold">{t("activity:import.upload.selectAccount")}</h2>
             <HelpTooltip content={t("activity:import.upload.selectAccountHelp")} />
           </div>
@@ -988,7 +987,6 @@ export function UploadStep() {
         {/* File upload */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-1.5">
-            <span className="text-muted-foreground text-2xs font-mono tabular-nums">02</span>
             <h2 className="text-sm font-semibold">{t("activity:import.upload.uploadCsv")}</h2>
             <HelpTooltip content={t("activity:import.upload.uploadCsvHelp")} />
           </div>
@@ -1008,7 +1006,6 @@ export function UploadStep() {
       {/* Select Format */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-1.5">
-          <span className="text-muted-foreground text-2xs font-mono tabular-nums">03</span>
           <h2 className="text-sm font-semibold">{t("activity:import.upload.selectFormat")}</h2>
           <span className="text-muted-foreground text-2xs rounded border px-1.5 py-px leading-none">
             {t("activity:import.upload.optional")}

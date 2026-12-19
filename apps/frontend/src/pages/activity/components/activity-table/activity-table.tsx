@@ -297,10 +297,7 @@ export const ActivityTable = ({
                     </span>
                   ) : null}
                 </span>
-                <span
-                  dir="auto"
-                  className="text-muted-foreground truncate text-xs font-light rtl:text-right"
-                >
+                <span dir="auto" className="text-muted-foreground truncate text-xs rtl:text-right">
                   {isCash
                     ? cashPayee
                       ? `${t("activity:table.cash")} · ${String(currency)}`
@@ -361,7 +358,7 @@ export const ActivityTable = ({
           return (
             <div className="ms-2 flex flex-col">
               <span>{formattedDate.date}</span>
-              <span className="text-muted-foreground text-xs font-light">{formattedDate.time}</span>
+              <span className="text-muted-foreground text-xs">{formattedDate.time}</span>
             </div>
           );
         },
@@ -389,7 +386,7 @@ export const ActivityTable = ({
                 className="text-xs font-normal whitespace-nowrap"
               />
               {subtypeLabel && (
-                <span className="text-muted-foreground max-w-full truncate text-xs font-light">
+                <span className="text-muted-foreground max-w-full truncate text-xs">
                   {subtypeLabel}
                 </span>
               )}
@@ -724,9 +721,7 @@ export const ActivityTable = ({
               <span>
                 <bdi>{String(accountName)}</bdi>
               </span>
-              <span className="text-muted-foreground text-xs font-light">
-                {String(accountCurrency)}
-              </span>
+              <span className="text-muted-foreground text-xs">{String(accountCurrency)}</span>
             </div>
           );
         },
