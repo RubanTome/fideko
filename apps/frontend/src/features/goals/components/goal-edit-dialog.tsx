@@ -195,7 +195,7 @@ export function GoalEditDialog({ goal, open, onClose }: Props) {
                         >
                           <Icon className="h-4 w-4" />
                         </span>
-                        <span className="text-muted-foreground text-2xs font-medium tracking-wider uppercase">
+                        <span className="text-muted-foreground text-xs font-medium">
                           {option.hint}
                         </span>
                       </span>

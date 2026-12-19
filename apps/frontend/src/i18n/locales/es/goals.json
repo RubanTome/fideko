@@ -71,13 +71,7 @@
     "years_left_one": "Queda {{count}} año",
     "years_left_other": "Quedan {{count}} años",
     "years_left_many": "Quedan {{count}} años",
-    "years_months_left": "Quedan {{years}}a {{months}}m",
-    "quote_car": "para el camino por delante",
-    "quote_home": "un lugar al que volver",
-    "quote_education": "para el aprendizaje que viene",
-    "quote_retirement": "la larga y tranquila tarde",
-    "quote_wedding": "el día para recordar",
-    "quote_custom_save_up": "poco a poco"
+    "years_months_left": "Quedan {{years}}a {{months}}m"
   },
   "dashboard": {
     "subtitle": "Sigue y planifica tus objetivos financieros",
@@ -88,10 +82,10 @@
     "archived_count_one": "Archivado ({{count}})",
     "archived_count_other": "Archivados ({{count}})",
     "archived_count_many": "Archivados ({{count}})",
-    "stat_saved": "AHORRADO",
-    "stat_target": "OBJETIVO",
-    "stat_overall": "GLOBAL",
-    "stat_on_track": "EN CAMINO",
+    "stat_saved": "Ahorrado",
+    "stat_target": "Objetivo",
+    "stat_overall": "Global",
+    "stat_on_track": "En camino",
     "pending": {
       "failed_to_load": "Error al cargar la proyección de jubilación.",
       "calculating": "Calculando la proyección de jubilación",
@@ -181,7 +175,7 @@
       "fat_hint": "150% del gasto planificado",
       "fat_tip": "Capital estimado para el 150% de tus gastos previstos, sin cambiar los demás supuestos. Es el escenario Fat FIRE del planificador.",
       "more_info_about": "Más información sobre {{label}}",
-      "done": "HECHO"
+      "done": "Hecho"
     },
     "coverage": {
       "kicker": "Cobertura",

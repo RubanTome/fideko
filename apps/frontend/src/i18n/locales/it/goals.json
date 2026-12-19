@@ -71,13 +71,7 @@
     "years_left_one": "Manca {{count}} anno",
     "years_left_many": "Mancano {{count}} anni",
     "years_left_other": "Mancano {{count}} anni",
-    "years_months_left": "Mancano {{years}}a {{months}}m",
-    "quote_car": "per la strada che ti aspetta",
-    "quote_home": "un posto dove tornare",
-    "quote_education": "per ciò che imparerai",
-    "quote_retirement": "il lungo pomeriggio tranquillo",
-    "quote_wedding": "il giorno da ricordare",
-    "quote_custom_save_up": "un po' alla volta"
+    "years_months_left": "Mancano {{years}}a {{months}}m"
   },
   "dashboard": {
     "subtitle": "Monitora e pianifica i tuoi obiettivi finanziari",
@@ -88,10 +82,10 @@
     "archived_count_one": "Archiviato ({{count}})",
     "archived_count_many": "Archiviati ({{count}})",
     "archived_count_other": "Archiviati ({{count}})",
-    "stat_saved": "RISPARMIATO",
-    "stat_target": "OBIETTIVO",
-    "stat_overall": "COMPLESSIVO",
-    "stat_on_track": "IN LINEA",
+    "stat_saved": "Risparmiato",
+    "stat_target": "Obiettivo",
+    "stat_overall": "Complessivo",
+    "stat_on_track": "In linea",
     "pending": {
       "failed_to_load": "Impossibile caricare la proiezione pensionistica.",
       "calculating": "Calcolo della proiezione pensionistica in corso",
@@ -181,7 +175,7 @@
       "fat_hint": "150% della spesa pianificata",
       "fat_tip": "Capitale stimato per il 150% delle spese pianificate, con le altre ipotesi invariate. È lo scenario Fat FIRE del pianificatore.",
       "more_info_about": "Maggiori informazioni su {{label}}",
-      "done": "FATTO"
+      "done": "Fatto"
     },
     "coverage": {
       "kicker": "Copertura",

@@ -69,13 +69,7 @@
     "months_left_other": "{{count}}개월 남음",
     "years_left_one": "{{count}}년 남음",
     "years_left_other": "{{count}}년 남음",
-    "years_months_left": "{{years}}년 {{months}}개월 남음",
-    "quote_car": "앞으로의 여정을 위해",
-    "quote_home": "돌아올 곳을 위해",
-    "quote_education": "다가올 배움을 위해",
-    "quote_retirement": "길고 여유로운 오후를 위해",
-    "quote_wedding": "기억할 그날을 위해",
-    "quote_custom_save_up": "조금씩 차근차근"
+    "years_months_left": "{{years}}년 {{months}}개월 남음"
   },
   "dashboard": {
     "subtitle": "재무 목표를 추적하고 계획하세요",

@@ -71,13 +71,7 @@
     "years_left_one": "Falta {{count}} ano",
     "years_left_other": "Faltam {{count}} anos",
     "years_left_many": "Faltam {{count}} anos",
-    "years_months_left": "Faltam {{years}}a {{months}}m",
-    "quote_car": "para a estrada à frente",
-    "quote_home": "um lugar para chamar de lar",
-    "quote_education": "para o aprendizado que vem",
-    "quote_retirement": "a longa e tranquila tarde",
-    "quote_wedding": "o dia para lembrar",
-    "quote_custom_save_up": "pouco a pouco"
+    "years_months_left": "Faltam {{years}}a {{months}}m"
   },
   "dashboard": {
     "subtitle": "Acompanhe e planeje suas metas financeiras",
@@ -88,10 +82,10 @@
     "archived_count_one": "Arquivado ({{count}})",
     "archived_count_other": "Arquivados ({{count}})",
     "archived_count_many": "Arquivados ({{count}})",
-    "stat_saved": "ECONOMIZADO",
-    "stat_target": "ALVO",
-    "stat_overall": "GERAL",
-    "stat_on_track": "NO CAMINHO CERTO",
+    "stat_saved": "Economizado",
+    "stat_target": "Alvo",
+    "stat_overall": "Geral",
+    "stat_on_track": "No caminho certo",
     "pending": {
       "failed_to_load": "Erro ao carregar a projeção de aposentadoria.",
       "calculating": "Calculando a projeção de aposentadoria",
@@ -181,7 +175,7 @@
       "fat_hint": "150% dos gastos planejados",
       "fat_tip": "Capital estimado para 150% dos gastos planejados, com as demais premissas iguais. Este é o cenário Fat FIRE do planejador.",
       "more_info_about": "Mais informações sobre {{label}}",
-      "done": "CONCLUÍDO"
+      "done": "Concluído"
     },
     "coverage": {
       "kicker": "Cobertura",

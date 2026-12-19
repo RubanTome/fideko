@@ -69,13 +69,7 @@
     "months_left_other": "{{count}}m left",
     "years_left_one": "{{count}} yr left",
     "years_left_other": "{{count}} yrs left",
-    "years_months_left": "{{years}}y {{months}}m left",
-    "quote_car": "for the road ahead",
-    "quote_home": "a place to come home to",
-    "quote_education": "for learning ahead",
-    "quote_retirement": "the long slow afternoon",
-    "quote_wedding": "the day to remember",
-    "quote_custom_save_up": "a little by a little"
+    "years_months_left": "{{years}}y {{months}}m left"
   },
   "dashboard": {
     "subtitle": "Track and plan your financial goals",
@@ -85,10 +79,10 @@
     "create_first_goal": "Create Your First Goal",
     "archived_count_one": "Archived ({{count}})",
     "archived_count_other": "Archived ({{count}})",
-    "stat_saved": "SAVED",
-    "stat_target": "TARGET",
-    "stat_overall": "OVERALL",
-    "stat_on_track": "ON TRACK",
+    "stat_saved": "Saved",
+    "stat_target": "Target",
+    "stat_overall": "Overall",
+    "stat_on_track": "On track",
     "pending": {
       "failed_to_load": "Failed to load retirement projection.",
       "calculating": "Calculating retirement projection",
@@ -177,7 +171,7 @@
       "fat_hint": "150% of planned spending",
       "fat_tip": "Capital estimated for 150% of your planned spending, with other assumptions unchanged. This is the planner's Fat FIRE scenario.",
       "more_info_about": "More info about {{label}}",
-      "done": "DONE"
+      "done": "Done"
     },
     "coverage": {
       "kicker": "Coverage",

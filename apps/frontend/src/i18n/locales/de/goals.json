@@ -69,13 +69,7 @@
     "months_left_other": "Noch {{count}} Monate",
     "years_left_one": "Noch {{count}} Jahr",
     "years_left_other": "Noch {{count}} Jahre",
-    "years_months_left": "Noch {{years}} J {{months}} M",
-    "quote_car": "für den Weg voraus",
-    "quote_home": "ein Ort zum Nachhausekommen",
-    "quote_education": "für das Lernen von morgen",
-    "quote_retirement": "der lange, ruhige Nachmittag",
-    "quote_wedding": "der Tag zum Erinnern",
-    "quote_custom_save_up": "Stück für Stück"
+    "years_months_left": "Noch {{years}} J {{months}} M"
   },
   "dashboard": {
     "subtitle": "Verfolgen und planen Sie Ihre finanziellen Ziele",
@@ -85,10 +79,10 @@
     "create_first_goal": "Erstellen Sie Ihr erstes Ziel",
     "archived_count_one": "Archiviert ({{count}})",
     "archived_count_other": "Archiviert ({{count}})",
-    "stat_saved": "GESPART",
-    "stat_target": "ZIEL",
-    "stat_overall": "GESAMT",
-    "stat_on_track": "AUF KURS",
+    "stat_saved": "Gespart",
+    "stat_target": "Ziel",
+    "stat_overall": "Gesamt",
+    "stat_on_track": "Auf Kurs",
     "pending": {
       "failed_to_load": "Ruhestandsprognose konnte nicht geladen werden.",
       "calculating": "Ruhestandsprognose wird berechnet",
@@ -177,7 +171,7 @@
       "fat_hint": "150 % der geplanten Ausgaben",
       "fat_tip": "Geschätztes Kapital für 150 % Ihrer geplanten Ausgaben bei unveränderten übrigen Annahmen. Dies ist das Fat-FIRE-Szenario des Planers.",
       "more_info_about": "Mehr Infos zu {{label}}",
-      "done": "ERREICHT"
+      "done": "Erreicht"
     },
     "coverage": {
       "kicker": "Deckung",

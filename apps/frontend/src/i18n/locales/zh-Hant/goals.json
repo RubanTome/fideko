@@ -69,13 +69,7 @@
     "months_left_other": "剩 {{count}} 個月",
     "years_left_one": "剩 {{count}} 年",
     "years_left_other": "剩 {{count}} 年",
-    "years_months_left": "剩 {{years}} 年 {{months}} 個月",
-    "quote_car": "為未來的旅程",
-    "quote_home": "一個屬於自己的家",
-    "quote_education": "為下一段學習旅程",
-    "quote_retirement": "悠長而從容的退休生活",
-    "quote_wedding": "值得紀念的那一天",
-    "quote_custom_save_up": "一點一滴累積"
+    "years_months_left": "剩 {{years}} 年 {{months}} 個月"
   },
   "dashboard": {
     "subtitle": "追蹤並規劃你的財務目標",

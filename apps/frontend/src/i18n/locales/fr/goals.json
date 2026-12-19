@@ -71,13 +71,7 @@
     "years_left_one": "{{count}} an restant",
     "years_left_other": "{{count}} ans restants",
     "years_left_many": "{{count}} ans restants",
-    "years_months_left": "{{years}} a {{months}} m restants",
-    "quote_car": "pour la route à venir",
-    "quote_home": "un endroit où rentrer",
-    "quote_education": "pour l'apprentissage à venir",
-    "quote_retirement": "le long après-midi tranquille",
-    "quote_wedding": "le jour à retenir",
-    "quote_custom_save_up": "petit à petit"
+    "years_months_left": "{{years}} a {{months}} m restants"
   },
   "dashboard": {
     "subtitle": "Suivez et planifiez vos objectifs financiers",
@@ -88,10 +82,10 @@
     "archived_count_one": "Archivé ({{count}})",
     "archived_count_other": "Archivés ({{count}})",
     "archived_count_many": "Archivés ({{count}})",
-    "stat_saved": "ÉPARGNÉ",
-    "stat_target": "OBJECTIF",
-    "stat_overall": "GLOBAL",
-    "stat_on_track": "SUR LA BONNE VOIE",
+    "stat_saved": "Épargné",
+    "stat_target": "Objectif",
+    "stat_overall": "Global",
+    "stat_on_track": "Sur la bonne voie",
     "pending": {
       "failed_to_load": "Échec du chargement de la projection de retraite.",
       "calculating": "Calcul de la projection de retraite",
@@ -181,7 +175,7 @@
       "fat_hint": "150 % des dépenses prévues",
       "fat_tip": "Capital estimé pour 150 % de vos dépenses prévues, les autres hypothèses restant inchangées. Il s’agit du scénario Fat FIRE du planificateur.",
       "more_info_about": "Plus d’infos sur {{label}}",
-      "done": "ATTEINT"
+      "done": "Atteint"
     },
     "coverage": {
       "kicker": "Couverture",

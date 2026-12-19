@@ -133,9 +133,9 @@ describe("retirement spending milestones", () => {
 
   it("distinguishes a valid zero target from an unavailable target", () => {
     renderOverview(0, null);
-    expect(milestone("Lean FIRE").getByText("DONE")).toBeInTheDocument();
+    expect(milestone("Lean FIRE").getByText("Done")).toBeInTheDocument();
     expect(milestone("Fat FIRE").getByText("—")).toBeInTheDocument();
-    expect(milestone("Fat FIRE").queryByText("DONE")).not.toBeInTheDocument();
+    expect(milestone("Fat FIRE").queryByText("Done")).not.toBeInTheDocument();
   });
 });
 

@@ -620,7 +620,7 @@ export function GoalFundingEditor({
               {/* Available accounts to add */}
               {availableAccounts.length > 0 && (
                 <div className="space-y-1">
-                  <p className="text-muted-foreground text-2xs px-1 tracking-wider uppercase">
+                  <p className="text-muted-foreground px-1 text-xs">
                     {t("goals:funding.add_accounts")}
                   </p>
                   {availableAccounts.map((a) => (
@@ -767,7 +767,7 @@ function AllocationDetailsSheet({
             <div className="overflow-x-auto">
               <table className="w-full min-w-160 border-separate border-spacing-0 text-sm">
                 <thead>
-                  <tr className="text-muted-foreground text-2xs text-start tracking-[0.18em] uppercase">
+                  <tr className="text-muted-foreground text-start text-xs">
                     <th className="border-border border-b py-2 pe-4 font-medium">
                       {t("common:account")}
                     </th>

@@ -178,7 +178,7 @@ function InlineAmountTooltip({
         {formatting.formatCompactAmount(value, currency)}
       </TooltipTrigger>
       <TooltipContent className="max-w-xs text-xs">
-        <div className="text-2xs font-semibold tracking-wider uppercase">{label}</div>
+        <div className="text-xs font-medium">{label}</div>
         <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 tabular-nums">
           <span className="text-background/70">{t("goals:risk_lab.results.base_plan")}</span>
           <span className="text-end">{fmt(baseline, currency, formatting)}</span>
@@ -300,9 +300,7 @@ function HeroMetric({
 }) {
   return (
     <div className="border-border/70 px-3 py-3 first:rounded-s-lg last:rounded-e-lg md:border-s md:first:border-s-0">
-      <p className="text-muted-foreground text-2xs font-semibold tracking-[0.18em] uppercase">
-        {label}
-      </p>
+      <p className="text-muted-foreground text-xs font-medium">{label}</p>
       <div
         className={cn(
           "mt-1.5 text-xl font-semibold leading-none tracking-tight",
@@ -402,14 +400,14 @@ function PlanResilienceHero({
         <div className="flex gap-4">
           <div className="min-w-0 space-y-3">
             <div>
-              <p className="text-muted-foreground text-2xs font-semibold tracking-[0.22em] uppercase">
+              <p className="text-muted-foreground text-xs font-medium">
                 {t("goals:risk_lab.hero.base_case")}
               </p>
-              <h2 className="mt-2 max-w-[95%] font-serif text-2xl leading-[1.15] font-normal tracking-tight">
+              <h2 className="mt-2 max-w-[95%] text-2xl leading-tight font-semibold tracking-tight">
                 {t("goals:risk_lab.hero.your_base_plan_is")}{" "}
                 <span
                   className={cn(
-                    "whitespace-nowrap font-medium",
+                    "whitespace-nowrap",
                     isBaselineHealthy ? "text-success" : "text-destructive",
                   )}
                 >
@@ -559,9 +557,7 @@ function StressMetric({
   const { t } = useTranslation();
   return (
     <div>
-      <p className="text-muted-foreground text-2xs font-semibold tracking-[0.18em] uppercase">
-        {label}
-      </p>
+      <p className="text-muted-foreground text-xs font-medium">{label}</p>
       <p className={cn("mt-2 text-sm font-semibold tabular-nums", tone)}>{value}</p>
       <p className="text-muted-foreground mt-2 text-xs tabular-nums">
         {t("goals:risk_lab.results.from")} {from}
@@ -583,9 +579,7 @@ function SimulationMetric({
 }) {
   return (
     <div className="border-border/70 px-4 py-4 first:border-s-0 md:border-s">
-      <p className="text-muted-foreground text-2xs font-semibold tracking-[0.18em] uppercase">
-        {label}
-      </p>
+      <p className="text-muted-foreground text-xs font-medium">{label}</p>
       <p
         className={cn(
           "mt-2 text-xl font-semibold tabular-nums leading-none",
@@ -635,10 +629,10 @@ function StressTestsSection({
     <section className="space-y-4">
       <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
         <div>
-          <p className="text-muted-foreground/55 text-2xs leading-none font-normal tracking-[0.24em] uppercase">
+          <p className="text-muted-foreground text-xs leading-none font-normal">
             {t("goals:risk_lab.stress.eyebrow_with_count", { count: sorted.length || 6 })}
           </p>
-          <h2 className="mt-2 font-serif text-2xl leading-[1.05] font-normal tracking-[-0.02em]">
+          <h2 className="mt-2 text-xl leading-tight font-semibold tracking-tight">
             {t("goals:risk_lab.stress.heading")}
           </h2>
         </div>
@@ -690,7 +684,7 @@ function StressTestsSection({
                   <Badge
                     variant={severityBadgeVariant(stress.severity)}
                     className={cn(
-                      "text-2xs rounded-full px-3 font-semibold uppercase tracking-[0.14em]",
+                      "text-xs rounded-full px-3 font-medium",
                       severityBadgeVariant(stress.severity) === "secondary" &&
                         "bg-muted text-muted-foreground",
                     )}
@@ -966,10 +960,10 @@ function MonteCarloDistributionSection({
       <CardHeader className="border-b p-0">
         <div className="flex flex-col gap-5 p-5 md:flex-row md:items-start md:justify-between md:p-6">
           <div className="min-w-0 flex-1">
-            <p className="text-muted-foreground/60 text-2xs leading-none font-normal tracking-[0.24em] uppercase">
+            <p className="text-muted-foreground text-xs leading-none font-normal">
               {t("goals:risk_lab.montecarlo.eyebrow")}
             </p>
-            <CardTitle className="mt-2 font-serif text-2xl leading-[1.05] font-normal tracking-[-0.02em]">
+            <CardTitle className="mt-2 text-xl leading-tight font-semibold tracking-tight">
               {t("goals:risk_lab.montecarlo.heading")}
             </CardTitle>
             <p className="text-muted-foreground mt-4 max-w-225 text-sm leading-relaxed">
@@ -1142,7 +1136,7 @@ function MonteCarloDistributionSection({
                     {t("goals:risk_lab.chart.median_fi_age")}
                   </span>
                 )}
-                <span className="ms-auto italic">
+                <span className="ms-auto">
                   {t("goals:risk_lab.chart.market_paths_count", {
                     count: numberFormatting.formatDecimal(result.nSimulations),
                   })}
@@ -1397,7 +1391,7 @@ function DecisionHeatmap({
                         {decisionCellLabel(t, cell, currency, amountFormatting)}
                       </TooltipTrigger>
                       <TooltipContent className="max-w-xs text-xs">
-                        <div className="text-2xs font-semibold tracking-wider uppercase">
+                        <div className="text-xs font-medium">
                           {localizedBackendLabel(t, matrix.rowLabel)} ×{" "}
                           {localizedBackendLabel(t, matrix.columnLabel)}
                         </div>
@@ -1510,10 +1504,10 @@ function WhatMovesThePlanSection({
     <section className="space-y-4">
       <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
         <div>
-          <p className="text-muted-foreground/55 text-2xs leading-none font-normal tracking-[0.24em] uppercase">
+          <p className="text-muted-foreground text-xs leading-none font-normal">
             {t("goals:risk_lab.moves.eyebrow")}
           </p>
-          <h2 className="mt-2 font-serif text-2xl leading-[1.05] font-normal tracking-[-0.02em]">
+          <h2 className="mt-2 text-xl leading-tight font-semibold tracking-tight">
             {t("goals:risk_lab.moves.heading")}
           </h2>
           <p className="text-muted-foreground mt-2 max-w-4xl text-sm leading-relaxed xl:whitespace-nowrap">
@@ -1811,7 +1805,7 @@ function AdvancedSection({
         <div className="flex min-w-0 items-start gap-3">
           <Icons.ChevronDown className="text-muted-foreground mt-3 size-3.5 transition-transform group-open:rotate-180" />
           <div className="min-w-0">
-            <p className="text-muted-foreground/60 text-2xs leading-none font-normal tracking-[0.24em] uppercase">
+            <p className="text-muted-foreground text-xs leading-none font-normal">
               {t("goals:risk_lab.advanced.eyebrow")}
             </p>
             <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.01em]">
@@ -1851,7 +1845,7 @@ function AdvancedSection({
             </p>
             <div className="bg-muted/10 grid gap-3 border-y px-4 py-3 text-sm sm:grid-cols-3">
               <div>
-                <p className="text-muted-foreground text-2xs font-semibold tracking-[0.16em] uppercase">
+                <p className="text-muted-foreground text-xs font-medium">
                   {t("goals:risk_lab.advanced.earliest_shortfall")}
                 </p>
                 <p className="mt-1 font-semibold tabular-nums">
@@ -1861,7 +1855,7 @@ function AdvancedSection({
                 </p>
               </div>
               <div>
-                <p className="text-muted-foreground text-2xs font-semibold tracking-[0.16em] uppercase">
+                <p className="text-muted-foreground text-xs font-medium">
                   {t("goals:risk_lab.advanced.paths_survive")}
                 </p>
                 <p className="mt-1 font-semibold tabular-nums">
@@ -1869,7 +1863,7 @@ function AdvancedSection({
                 </p>
               </div>
               <div>
-                <p className="text-muted-foreground text-2xs font-semibold tracking-[0.16em] uppercase">
+                <p className="text-muted-foreground text-xs font-medium">
                   {t("goals:risk_lab.advanced.base_case")}
                 </p>
                 <p className="mt-1 font-semibold tabular-nums">
