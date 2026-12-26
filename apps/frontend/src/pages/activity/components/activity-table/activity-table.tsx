@@ -114,12 +114,12 @@ const COLUMN_WIDTHS: Partial<Record<string, number>> = {
   tax: 5.5,
   value: 9,
   cashBalance: 9,
-  account: 11.5,
+  account: 9,
   currency: 5.5,
   actions: 3.5,
 };
 /** Below this the symbol column stops shrinking and the table scrolls sideways. */
-const SYMBOL_MIN_WIDTH = 10;
+const SYMBOL_MIN_WIDTH = 8;
 
 interface ActivityTableProps {
   activities: ActivityDetails[];
@@ -717,7 +717,7 @@ export const ActivityTable = ({
           const accountName = row.getValue("account");
           const accountCurrency = row.getValue("accountCurrency");
           return (
-            <div className="ms-2 flex min-w-37.5 flex-col">
+            <div className="ms-2 flex min-w-0 flex-col break-words">
               <span>
                 <bdi>{String(accountName)}</bdi>
               </span>

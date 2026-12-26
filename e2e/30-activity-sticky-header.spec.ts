@@ -192,6 +192,8 @@ test("account activities keep the column header below the page header", async ({
   // At 1024px and below a table that fits rests at its own top, then pins below
   // the page header once scrolled, as it does on wider screens.
   await toggleColumns(page, ["Currency", "Quantity", "Fee", "Tax"], false);
+  // The open sidebar would leave the table too little room at this width.
+  await page.getByRole("button", { name: "Collapse Sidebar" }).click();
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect.poll(async () => (await sidewaysScroll(page)).overflows).toBe(false);
   await expect.poll(() => headerOffsetAtRest(page)).toBeLessThanOrEqual(1);
