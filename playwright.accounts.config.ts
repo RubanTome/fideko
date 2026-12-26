@@ -14,6 +14,7 @@ export default defineConfig({
   reporter: "list",
   outputDir: "test-results/accounts",
   use: {
+    actionTimeout: 10000,
     ...devices["Desktop Chrome"],
     channel: "chrome",
     baseURL,

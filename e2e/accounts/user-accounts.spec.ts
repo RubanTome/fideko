@@ -75,7 +75,7 @@ test("two people keep separate finances and manage their own account", async ({ 
   // Personal style: only Alice sees it.
   await alicePage.goto("/settings/account");
   await expect(alicePage.getByText("alice", { exact: false }).first()).toBeVisible();
-  await alicePage.getByRole("radio", { name: "Violet" }).click();
+  await alicePage.getByRole("button", { name: "Violet" }).click();
   await expect(alicePage.locator("html")).toHaveAttribute("data-accent", "violet");
   await alicePage.reload();
   await expect(alicePage.locator("html")).toHaveAttribute("data-accent", "violet");
