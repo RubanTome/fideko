@@ -947,9 +947,8 @@ Addons operate under a comprehensive permission system:
 
 ## Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for how to
-report bugs, suggest features, and submit code. All contributions require
-agreeing to the [Contributor License Agreement](CLA.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow: branches, commits, pull
+requests and releases.
 
 ## License
 

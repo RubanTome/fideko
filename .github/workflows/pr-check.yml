@@ -4,8 +4,6 @@ on:
   pull_request:
     branches:
       - main
-      - develop
-      - "feature/**"
 
 permissions:
   contents: read
@@ -311,7 +309,7 @@ jobs:
     permissions:
       contents: write
       packages: write
-    uses: ./.github/workflows/docker-publish.yml
+    uses: ./.github/workflows/release.yml
     with:
       channel: staging
       pr-number: ${{ github.event.pull_request.number }}

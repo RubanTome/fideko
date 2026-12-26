@@ -13,7 +13,7 @@ own repositories.
 
 ## Image
 
-`linux/amd64`, published on GHCR by CI (`.github/workflows/docker-publish.yml`):
+`linux/amd64`, published on GHCR by CI (`.github/workflows/release.yml`):
 
 | Tag                                     | Built from                                |
 | --------------------------------------- | ----------------------------------------- |

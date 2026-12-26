@@ -10,7 +10,7 @@ name: Warm Rust Cache
 # stable rustc bumps.
 #
 # Fideko publishes no desktop releases, so the release caches are not warmed;
-# the Docker image caches its own layers (docker-publish.yml).
+# the Docker image caches its own layers (release.yml).
 
 on:
   push:

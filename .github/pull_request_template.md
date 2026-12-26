@@ -1,11 +1,10 @@
-## Description
+<!-- Title: Conventional Commits, e.g. "feat(goals): add a savings chart".
+It becomes the commit on main and decides the next version. -->
 
-<!-- Describe your changes -->
+## What and why
 
-## Checklist
+## How it was checked
 
-- [ ] I have read and agree to the
-      [Contributor License Agreement](https://github.com/wealthfolio/wealthfolio/blob/main/CLA.md).
+## Architecture impact
 
-By submitting this PR, I agree to the
-[CLA](https://github.com/wealthfolio/wealthfolio/blob/main/CLA.md).
+<!-- Boundaries that change (network, persistence, background work), or "none". -->

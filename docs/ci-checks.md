@@ -21,10 +21,12 @@ also skip them. Platform-specific files select their platform; mixed changes
 combine requirements. CI workflow/script changes select all PR checks.
 
 CI helper tests include a real HTTP check that the smoke client retains the
-browser cookie between backup export and download. The independent **Docker**
-workflow also builds and smoke-tests AMD64 and ARM64 images on PRs touching the
-server, storage, profile/secret handling, Rust dependency inputs, Docker build
-files, or CI scripts. PR runs never publish images.
+browser cookie between backup export and download. Once every check is green,
+the **Release** workflow builds, smoke-tests and publishes the `staging` image
+of the pull request (see [`deploy/README.md`](../deploy/README.md)).
+
+**PR conventions** checks the pull request title and the branch name (see
+[`CONTRIBUTING.md`](../CONTRIBUTING.md)).
 
 The frontend job builds package declarations once and checks frontend types in
 the production build. Existing HTTP/TLS and native/server secret-store workflows
@@ -47,28 +49,29 @@ The cache-warming workflow runs on selected `main` pushes, weekly, or manually.
 
 ## Validate a release without publishing
 
-Push the changes to a branch, then manually run both **Release** and **Docker**
-from **Actions → Run workflow**, selecting that branch. You can also use the CLI
-(replace `your-branch` with the branch containing these workflow changes):
+Push the changes to a branch, then manually run both **Desktop build** and
+**Release** from **Actions → Run workflow**, selecting that branch. You can also
+use the CLI (replace `your-branch` with the branch containing these workflow
+changes):
 
 ```sh
+gh workflow run desktop-build.yml --ref your-branch
 gh workflow run release.yml --ref your-branch
-gh workflow run docker-publish.yml --ref your-branch
+gh run list --workflow desktop-build.yml --branch your-branch --limit 5
 gh run list --workflow release.yml --branch your-branch --limit 5
-gh run list --workflow docker-publish.yml --branch your-branch --limit 5
 gh run watch RUN_ID --exit-status
 ```
 
-Watch each run ID. **Release** validates all six desktop targets plus the Linux
-server tarball, including the Debian 13 smoke test. Signing and macOS
+Watch each run ID. **Desktop build** validates all six desktop targets plus the
+Linux server tarball, including the Debian 13 smoke test. Signing and macOS
 notarization still run, so the repository's usual release secrets are required.
 Successful manual runs retain desktop packages and the server tarball/checksum
-as Actions artifacts for seven days. **Docker** builds and smoke-tests both
-architectures; its publish job is expected to be skipped.
+as Actions artifacts for seven days. **Release** builds and smoke-tests the
+Docker image; its publish steps are expected to be skipped.
 
 For refs containing these updated workflows, manual runs never create a tag or
-GitHub release and never push registry images. Only matching tag **pushes**
-publish with these workflow versions.
+GitHub release and never push registry images. Only a merge into `main` (or a
+green pull request, for `staging`) publishes.
 
 **Do not select an older release tag for validation.** GitHub runs the workflow
 version stored at the selected ref. Tags created before these guards retain the
