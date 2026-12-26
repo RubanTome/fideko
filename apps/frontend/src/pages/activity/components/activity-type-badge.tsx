@@ -13,12 +13,22 @@ interface ActivityTypeBadgeProps {
 }
 
 // Pale pills: the type labels a row, so it should not outweigh the numbers beside it.
-// Green and red mean gain and loss, so a purchase or a deposit takes neither.
+// Green for what comes in (a purchase, a deposit), red for what goes out.
 function getActivityBadgeVariant(type: ActivityType) {
   switch (type) {
     case ActivityType.DIVIDEND:
     case ActivityType.INTEREST:
       return "info-subtle";
+    case ActivityType.BUY:
+    case ActivityType.DEPOSIT:
+    case ActivityType.TRANSFER_IN:
+      return "success-subtle";
+    case ActivityType.SELL:
+    case ActivityType.WITHDRAWAL:
+    case ActivityType.TRANSFER_OUT:
+    case ActivityType.FEE:
+    case ActivityType.TAX:
+      return "destructive-subtle";
     case ActivityType.SPLIT:
       return "warning-subtle";
     default:
