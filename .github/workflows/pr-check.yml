@@ -130,12 +130,15 @@ jobs:
 
   docker-image:
     name: Docker image (staging)
-    # Runs only once every required check passed (the implicit success()), so
-    # the staging image on the home server is always a green build. The merge
-    # does not wait for it.
+    # Runs only once every required check passed, so the staging image on the
+    # home server is always a green build. The merge does not wait for it.
     needs: build-status
+    # Build Status is tested by name: the implicit success() is also false when
+    # an earlier job was skipped, as Rust is for an interface-only change.
     # Fork pull requests get no write token; ours come from this repository.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      !cancelled() && needs.build-status.result == 'success' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: write
       packages: write
