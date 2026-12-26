@@ -111,6 +111,14 @@ Thumbs.db
 /playwright/.auth/
 .playwright-report
 .playwright-mcp
+# Local assistant context, never published
+/CLAUDE.md
+/CLAUDE.local.md
+/MEMORY.md
+/AGENTS.md
+/.claude/
+# Worktrees
+/wt/
 # AI tools
 .codex/
 .kiro/

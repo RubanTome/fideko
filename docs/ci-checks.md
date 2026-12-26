@@ -2,38 +2,28 @@
 
 ## Pull requests
 
-PRs run checks selected from the complete diff, including both sides of renamed
-files. Mobile jobs only run `cargo check`; they never build APKs or Xcode
-archives.
+Pull requests run basic checks only, chosen from the changed files, so that a
+merge does not wait long. All of them report to **Build Status**, which `main`
+requires.
 
-| Check                                                                                  | Selected for                                                   |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Formatting                                                                             | Frontend, docs, and relevant configuration changes             |
-| Translation parity                                                                     | Frontend changes                                               |
-| Frontend lint, package types, unit tests, production build, browser regressions        | Frontend/package changes                                       |
-| Rust formatting, Clippy, workspace tests, AI fixture tests, server release compilation | Rust/dependency changes                                        |
-| Android ARM64 compilation                                                              | Shared Rust, Tauri, mobile dependencies, Android configuration |
-| iOS device and simulator compilation                                                   | Shared Rust, Tauri, mobile dependencies, iOS configuration     |
-| Build Status                                                                           | Every PR; all selected jobs must succeed                       |
+| Check                | Runs when               | What it does                                                            |
+| -------------------- | ----------------------- | ----------------------------------------------------------------------- |
+| Changes and security | always                  | Selects the checks; refuses new dependencies with known vulnerabilities |
+| Interface            | the interface changes   | Translations, design rules, formatting, lint, types, production build   |
+| Interface tests      | the interface changes   | The unit tests that the change affects                                  |
+| Rust                 | the server or crates do | Formatting, Clippy and tests, without the desktop app                   |
+| PR conventions       | always                  | Title and branch name (see [`CONTRIBUTING.md`](../CONTRIBUTING.md))     |
 
-Docs and ordinary frontend changes skip mobile checks. Server-only Rust changes
-also skip them. Platform-specific files select their platform; mixed changes
-combine requirements. CI workflow/script changes select all PR checks.
+Once they are green, the **Release** workflow builds, smoke-tests and publishes
+the `staging` image; merging does not wait for it. See
+[`deploy/README.md`](../deploy/README.md).
 
-CI helper tests include a real HTTP check that the smoke client retains the
-browser cookie between backup export and download. The independent **Docker**
-workflow also builds and smoke-tests AMD64 and ARM64 images on PRs touching the
-server, storage, profile/secret handling, Rust dependency inputs, Docker build
-files, or CI scripts. PR runs never publish images.
+These do not run on pull requests. Start them from Actions before merging a
+change that touches their area:
 
-The frontend job builds package declarations once and checks frontend types in
-the production build. Existing HTTP/TLS and native/server secret-store workflows
-remain independent, with their existing path filters and platform coverage.
-
-Compile checks need native toolchains and can still be expensive on a cold
-cache. They do not validate linking, packaging, or device behavior. Run **Build
-Mobile** before merging risky native, dependency, or packaging changes when that
-coverage is needed.
+- **Desktop build**, **Build Mobile**: nothing else compiles the Tauri app;
+- **Native secret store**, **Server secret store**, **HTTP client policy**;
+- the Playwright suites, locally: see [`e2e/README.md`](../e2e/README.md).
 
 ## Full mobile builds
 
@@ -47,28 +37,29 @@ The cache-warming workflow runs on selected `main` pushes, weekly, or manually.
 
 ## Validate a release without publishing
 
-Push the changes to a branch, then manually run both **Release** and **Docker**
-from **Actions → Run workflow**, selecting that branch. You can also use the CLI
-(replace `your-branch` with the branch containing these workflow changes):
+Push the changes to a branch, then manually run both **Desktop build** and
+**Release** from **Actions → Run workflow**, selecting that branch. You can also
+use the CLI (replace `your-branch` with the branch containing these workflow
+changes):
 
 ```sh
+gh workflow run desktop-build.yml --ref your-branch
 gh workflow run release.yml --ref your-branch
-gh workflow run docker-publish.yml --ref your-branch
+gh run list --workflow desktop-build.yml --branch your-branch --limit 5
 gh run list --workflow release.yml --branch your-branch --limit 5
-gh run list --workflow docker-publish.yml --branch your-branch --limit 5
 gh run watch RUN_ID --exit-status
 ```
 
-Watch each run ID. **Release** validates all six desktop targets plus the Linux
-server tarball, including the Debian 13 smoke test. Signing and macOS
+Watch each run ID. **Desktop build** validates all six desktop targets plus the
+Linux server tarball, including the Debian 13 smoke test. Signing and macOS
 notarization still run, so the repository's usual release secrets are required.
 Successful manual runs retain desktop packages and the server tarball/checksum
-as Actions artifacts for seven days. **Docker** builds and smoke-tests both
-architectures; its publish job is expected to be skipped.
+as Actions artifacts for seven days. **Release** builds and smoke-tests the
+Docker image; its publish steps are expected to be skipped.
 
 For refs containing these updated workflows, manual runs never create a tag or
-GitHub release and never push registry images. Only matching tag **pushes**
-publish with these workflow versions.
+GitHub release and never push registry images. Only a merge into `main` (or a
+green pull request, for `staging`) publishes.
 
 **Do not select an older release tag for validation.** GitHub runs the workflow
 version stored at the selected ref. Tags created before these guards retain the
