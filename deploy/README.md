@@ -5,10 +5,12 @@ up the server side once (Docker VM managed with Portainer).
 
 ## Delivery flow
 
-1. A feature is built on its own branch and tried locally (`pnpm dev:web`).
-2. Once it looks right, the branch is pushed and a pull request to `main` is
-   opened. GitHub Actions runs **PR Check** (lint, types, frontend and Rust
-   tests, formatting, translations).
+1. A change is built on its own branch, named by type (`feat/...`, `fix/...`),
+   and tried locally (`pnpm dev:web`).
+2. The branch is pushed and a pull request to `main` is opened. GitHub Actions
+   runs **PR Check** (lint, types, frontend and Rust tests, formatting,
+   translations) and **PR conventions** (title and branch name). See
+   [CONTRIBUTING.md](../CONTRIBUTING.md).
 3. When every check is green, the **Docker image (staging)** job builds the
    server image, smoke-tests it and publishes it as
    `ghcr.io/rubantome/fideko:staging` (also `:pr-<number>` and `:sha-<commit>`).
@@ -16,13 +18,14 @@ up the server side once (Docker VM managed with Portainer).
    minutes (its updater checks for a new `:staging` image every 2 minutes).
    Reload staging and try the feature. Every new push to the pull request goes
    through the same steps, so staging always runs the newest green build.
-5. Merging the pull request builds a new **release**: the image
-   `ghcr.io/rubantome/fideko:latest` (also `:<version>`, e.g. `:1.3.0`), the git
-   tag `v<version>` and a GitHub release listing the merged pull requests. The
-   production Fideko then shows **New update available** with that version and
-   its notes; **Update now** installs it. Production never updates by itself.
-   Data stays in the `fideko-data` volume, and the server backs the database up
-   before running any migration (see [backups](../docs/self-host/backups.md)).
+5. The pull request is squashed into one commit on `main`; its branch is kept.
+   That builds a new **release**: the image `ghcr.io/rubantome/fideko:latest`
+   (also `:<version>`, e.g. `:1.3.0`), the git tag `v<version>` and a GitHub
+   release listing the merged pull requests. The production Fideko then shows
+   **New update available** with that version and its notes; **Update now**
+   installs it. Production never updates by itself. Data stays in the
+   `fideko-data` volume, and the server backs the database up before running any
+   migration (see [backups](../docs/self-host/backups.md)).
 
 ### Versions
 
@@ -38,9 +41,10 @@ merged since the previous release
 | at least one `feat`                                       | `feat(chart): ...` | `1.2.3` → `1.3.0` |
 | a breaking change (`feat!:` or a `BREAKING CHANGE:` line) | `feat(api)!: ...`  | `1.2.3` → `2.0.0` |
 
-Changes to documentation only (`*.md`, `docs/`, `.claude/`) build no image and
-make no release. The version shows in _Settings > About_; a staging build shows
-the release it builds on and its pull request, e.g. `1.3.0+pr.7`. The list of
+Changes that leave the app as it is (`*.md`, `docs/`, `deploy/`, `e2e/`,
+`.github/`) build no image and make no release; their commits count towards the
+next one. The version shows in _Settings > About_; a staging build shows the
+release it builds on and its pull request, e.g. `1.3.0+pr.7`. The list of
 releases is on the repository's _Releases_ page.
 
 Fideko numbers its own releases; the `3.x` versions in `Cargo.toml` and

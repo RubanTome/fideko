@@ -1,52 +1,39 @@
-# Contributing to Wealthfolio
+# Contributing to Fideko
 
-Thank you for your interest in contributing to Wealthfolio! We welcome
-contributions from the community.
+Fideko is a personal continuation of
+[Wealthfolio](https://github.com/wealthfolio/wealthfolio). Bugs and ideas that
+concern the original app belong there.
 
-## Contributor License Agreement (CLA)
+## Workflow
 
-We require a CLA for all contributions.
+`main` always holds the latest working version: it is what production runs.
+Nothing is developed on it directly.
 
-By submitting a pull request, you confirm you have read and agree to
-[CLA.md](CLA.md). PRs without CLA agreement will not be merged.
+1. **Branch** from an up-to-date `main`, one per change, named `type/short-name`
+   in English: `feat/savings-chart`, `fix/login-loop`, `chore/update-deps`.
+2. **Commit** with [Conventional Commits](https://www.conventionalcommits.org):
+   `feat(goals): add a savings chart`.
+3. **Open a pull request** to `main`. Its title follows the same format. The
+   checks must be green, and they publish a `staging` image to try.
+4. **Squash and merge**. The title becomes the single commit on `main`. The
+   branch is **kept**, as a trace of the detailed work.
+5. **The release is automatic**: version, git tag, GitHub release and Docker
+   image. Nothing to edit by hand.
 
-## How to Contribute
+| Type                                                                                 | Use                               | Version bump      |
+| ------------------------------------------------------------------------------------ | --------------------------------- | ----------------- |
+| `feat`                                                                               | new feature                       | `1.2.3` → `1.3.0` |
+| `fix`, `perf`, `refactor`, `style`, `build`, `chore`, `docs`, `test`, `ci`, `revert` | everything else                   | `1.2.3` → `1.2.4` |
+| any type with `!`, e.g. `feat!:`                                                     | breaks existing data or behaviour | `1.2.3` → `2.0.0` |
 
-### Reporting Bugs
+Changes that leave the app as it is (docs, workflows, tests in `e2e/`) make no
+release. Details and deployment: [deploy/README.md](deploy/README.md).
 
-1. Check if the bug has already been reported in
-   [Issues](https://github.com/wealthfolio/wealthfolio/issues)
-2. If not, create a new issue with:
-   - Clear, descriptive title
-   - Steps to reproduce
-   - Expected vs actual behavior
-   - Your environment (OS, version, etc.)
+## Development setup
 
-### Suggesting Features
-
-1. Check existing issues and discussions for similar suggestions
-2. Open a new issue describing:
-   - The problem you're trying to solve
-   - Your proposed solution
-   - Any alternatives you've considered
-
-### Submitting Code
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Ensure tests pass and code follows project style
-5. Commit your changes with clear, descriptive messages
-6. Push to your fork (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
-
-### Development Setup
-
-See the [README](README.md#getting-started) for detailed setup instructions. The
+See the [README](README.md#getting-started). The
 [frontend tooling guide](docs/frontend-tooling.md) covers the pinned Node and
-pnpm versions, editor extensions, and updating an existing checkout.
-
-For frontend changes, run:
+pnpm versions and editor extensions. Before opening a pull request:
 
 ```bash
 pnpm check
@@ -54,46 +41,11 @@ pnpm test:scripts
 pnpm --filter frontend exec vitest run
 ```
 
-`pnpm check` checks generated themes, formatting, lint, and types. Tests and
-builds run separately; see the tooling guide for the web and Tauri build checks.
-
-### Optional Git Hooks
-
-Install the tracked Git hooks to run CI-equivalent checks before `git push`:
-
-```bash
-pnpm hooks:install
-```
-
-Git does not enable repository hooks automatically, so each contributor must opt
-in once per clone.
-
-### Code Style
-
-- **Rust**: Follow standard Rust conventions, use `cargo fmt` and `cargo clippy`
-- **TypeScript/React**: Use Oxfmt for formatting and typed Oxlint plus the
-  retained ESLint checks for linting. Run `pnpm format` or `pnpm lint:fix` to
-  apply fixes.
-- **Commits**: Write clear, concise commit messages
-
-## Code of Conduct
-
-Please be respectful and constructive in all interactions. We're building
-something together!
-
-## Questions?
-
-- Join our [Discord](https://discord.gg/WDMCY6aPWK)
-- Open a [Discussion](https://github.com/wealthfolio/wealthfolio/discussions)
-- Email: hello@wealthfolio.app
+[docs/ci-checks.md](docs/ci-checks.md) describes the checks that CI runs.
+`pnpm hooks:install` runs them before each `git push`.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the
-project's [AGPL-3.0 license](LICENSE), subject to the terms of our
-[CLA](CLA.md).
-
----
-
-Wealthfolio is a trademark of Teymz Inc. See [TRADEMARKS.md](TRADEMARKS.md) for
-trademark policy.
+Fideko is licensed under [AGPL-3.0](LICENSE), like Wealthfolio, a trademark of
+Teymz Inc. (see [TRADEMARKS.md](TRADEMARKS.md)). Contributions are under the
+same license.
