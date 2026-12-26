@@ -118,7 +118,7 @@ export function CashHoldingsSheet({
             <>
               <div
                 role="group"
-                className="text-2xl font-bold tabular-nums"
+                className="text-2xl font-semibold tabular-nums"
                 aria-label={t("holdings:total")}
               >
                 {isComplete && total != null ? (

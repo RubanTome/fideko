@@ -29,7 +29,6 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Alert, AlertDescription, AlertTitle } from "@wealthfolio/ui/components/ui/alert";
 import { cardSurfaceClassName } from "@wealthfolio/ui/components/ui/card";
-import { statusSurfaceVariants } from "@wealthfolio/ui/components/ui/status-surface";
 import { cn } from "@/lib/utils";
 
 interface AccountSummaryDisplayData {
@@ -141,6 +140,15 @@ const AccountSummarySkeleton = () => (
   </div>
 );
 
+/** Accounts as one grouped list: rows on a single card, split by hairlines. */
+function AccountList({ children }: { children: React.ReactNode }) {
+  return (
+    <div className={cn(cardSurfaceClassName, "divide-border/50 divide-y overflow-hidden")}>
+      {children}
+    </div>
+  );
+}
+
 // Keep account cards free of backdrop filters: WebKitGTK 2.54.1 can hang
 // as their count grows (https://bugs.webkit.org/show_bug.cgi?id=327701).
 const AccountSummaryComponent = React.memo(
@@ -177,19 +185,14 @@ const AccountSummaryComponent = React.memo(
 
       if (isGroup) {
         return (
-          <div className="flex w-full items-center justify-between gap-3 rounded-lg p-3 md:p-4">
+          <div className="flex w-full items-center justify-between gap-3 px-4 py-3">
             {skeletonContent}
           </div>
         );
       }
 
       return (
-        <div
-          className={cn(
-            cardSurfaceClassName,
-            "flex w-full items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4",
-          )}
-        >
+        <div className="flex w-full items-center justify-between gap-3 px-4 py-3">
           {skeletonContent}
         </div>
       );
@@ -357,7 +360,7 @@ const AccountSummaryComponent = React.memo(
       return (
         <div
           onClick={onToggle}
-          className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg p-3 transition-colors duration-150 md:p-4"
+          className="hover:bg-muted/50 flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors duration-150"
         >
           {content}
         </div>
@@ -378,10 +381,7 @@ const AccountSummaryComponent = React.memo(
       return (
         <Link
           to={`/accounts/${accountId}`}
-          className={cn(
-            cardSurfaceClassName,
-            "flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-all duration-150 hover:shadow-md md:px-5 md:py-4",
-          )}
+          className="hover:bg-muted/50 focus-visible:ring-ring flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
         >
           {content}
         </Link>
@@ -389,14 +389,7 @@ const AccountSummaryComponent = React.memo(
     }
 
     return (
-      <div
-        className={cn(
-          cardSurfaceClassName,
-          "flex w-full items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-4",
-        )}
-      >
-        {content}
-      </div>
+      <div className="flex w-full items-center justify-between gap-3 px-4 py-3">{content}</div>
     );
   },
 );
@@ -555,14 +548,15 @@ export const AccountsSummary = React.memo(
 
     const renderedContent = useMemo(() => {
       if (isLoadingAccounts) {
-        return Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={`skeleton-${index}`}
-            className={cn(cardSurfaceClassName, "px-4 py-3 md:px-5 md:py-4")}
-          >
-            <AccountSummarySkeleton />
-          </div>
-        ));
+        return (
+          <AccountList>
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={`skeleton-${index}`} className="px-4 py-3">
+                <AccountSummarySkeleton />
+              </div>
+            ))}
+          </AccountList>
+        );
       }
 
       if (isErrorAccounts) {
@@ -583,12 +577,7 @@ export const AccountsSummary = React.memo(
       if (!combinedAccountViews || !combinedAccountViews.some((account) => account.isActive)) {
         const isPortfolioScope = selectedAccountIds !== undefined;
         return (
-          <div
-            className={cn(
-              statusSurfaceVariants({ status: "success" }),
-              "rounded-xl p-6 text-center md:p-8",
-            )}
-          >
+          <div className={cn(cardSurfaceClassName, "p-6 text-center md:p-8")}>
             <p className="text-sm">
               {t(
                 isPortfolioScope
@@ -681,7 +670,7 @@ export const AccountsSummary = React.memo(
         );
 
         return (
-          <>
+          <AccountList>
             {actualGroups.map((group) => {
               const isExpanded = expandedGroups[group.accountName];
               const sortedAccounts = [...(group.accounts ?? [])].sort(
@@ -689,13 +678,7 @@ export const AccountsSummary = React.memo(
               );
 
               return (
-                <div
-                  key={group.accountName}
-                  className={cn(
-                    cardSurfaceClassName,
-                    "overflow-hidden transition-shadow duration-150 hover:shadow-md",
-                  )}
-                >
+                <div key={group.accountName}>
                   <div className="cursor-pointer">
                     <AccountSummaryComponent
                       item={group}
@@ -706,10 +689,10 @@ export const AccountsSummary = React.memo(
                     />
                   </div>
                   {isExpanded && (
-                    <div className="border-border/50 border-t">
+                    <div className="border-border/50 bg-muted/30 border-t">
                       <div className="divide-border/50 divide-y">
                         {sortedAccounts.map((account) => (
-                          <div key={account.accountId} className="px-4 py-3 md:px-5 md:py-4">
+                          <div key={account.accountId} className="py-3 ps-8 pe-4">
                             <AccountSummaryComponent
                               item={account}
                               isLoadingValuation={isLoadingCurrentValuations}
@@ -736,22 +719,26 @@ export const AccountsSummary = React.memo(
                 displayInAccountCurrency={account.accountCurrency !== account.baseCurrency}
               />
             ))}
-          </>
+          </AccountList>
         );
       } else {
         const sortedAccounts = combinedAccountViews
           .filter((account) => account.isActive)
           .sort((a, b) => Number(b.totalValueBaseCurrency) - Number(a.totalValueBaseCurrency));
 
-        return sortedAccounts.map((account) => (
-          <AccountSummaryComponent
-            key={account.accountId}
-            item={account}
-            isLoadingValuation={isLoadingCurrentValuations}
-            isLoadingPerformance={isLoadingPerformance}
-            displayInAccountCurrency={account.accountCurrency !== account.baseCurrency}
-          />
-        ));
+        return (
+          <AccountList>
+            {sortedAccounts.map((account) => (
+              <AccountSummaryComponent
+                key={account.accountId}
+                item={account}
+                isLoadingValuation={isLoadingCurrentValuations}
+                isLoadingPerformance={isLoadingPerformance}
+                displayInAccountCurrency={account.accountCurrency !== account.baseCurrency}
+              />
+            ))}
+          </AccountList>
+        );
       }
     }, [
       combinedAccountViews,
@@ -770,12 +757,12 @@ export const AccountsSummary = React.memo(
     ]);
 
     return (
-      <div className="mb-4 w-full space-y-0">
-        <div className="flex flex-row items-center justify-between gap-2 pb-2">
-          <h2 className="text-sm font-semibold tracking-tight">{t("dashboard:accounts")}</h2>
+      <div className="w-full">
+        <div className="box-content flex min-h-8 flex-row items-center justify-between gap-2 pb-2">
+          <h2 className="text-base font-semibold tracking-tight">{t("dashboard:accounts")}</h2>
           <Button
             variant="ghost"
-            className="text-muted-foreground hover:bg-success-subtle"
+            className="text-muted-foreground"
             size="sm"
             onClick={() => setAccountsGrouped(!accountsGrouped)}
             aria-label={accountsGrouped ? t("dashboard:list_view") : t("dashboard:group_view")}
@@ -802,7 +789,7 @@ export const AccountsSummary = React.memo(
             </AlertDescription>
           </Alert>
         )}
-        <div className="space-y-2 md:space-y-3">{renderedContent}</div>
+        {renderedContent}
       </div>
     );
   },

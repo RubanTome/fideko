@@ -114,12 +114,12 @@ const COLUMN_WIDTHS: Partial<Record<string, number>> = {
   tax: 5.5,
   value: 9,
   cashBalance: 9,
-  account: 11.5,
+  account: 9,
   currency: 5.5,
   actions: 3.5,
 };
 /** Below this the symbol column stops shrinking and the table scrolls sideways. */
-const SYMBOL_MIN_WIDTH = 10;
+const SYMBOL_MIN_WIDTH = 8;
 
 interface ActivityTableProps {
   activities: ActivityDetails[];
@@ -297,10 +297,7 @@ export const ActivityTable = ({
                     </span>
                   ) : null}
                 </span>
-                <span
-                  dir="auto"
-                  className="text-muted-foreground truncate text-xs font-light rtl:text-right"
-                >
+                <span dir="auto" className="text-muted-foreground truncate text-xs rtl:text-right">
                   {isCash
                     ? cashPayee
                       ? `${t("activity:table.cash")} · ${String(currency)}`
@@ -361,7 +358,7 @@ export const ActivityTable = ({
           return (
             <div className="ms-2 flex flex-col">
               <span>{formattedDate.date}</span>
-              <span className="text-muted-foreground text-xs font-light">{formattedDate.time}</span>
+              <span className="text-muted-foreground text-xs">{formattedDate.time}</span>
             </div>
           );
         },
@@ -389,7 +386,7 @@ export const ActivityTable = ({
                 className="text-xs font-normal whitespace-nowrap"
               />
               {subtypeLabel && (
-                <span className="text-muted-foreground max-w-full truncate text-xs font-light">
+                <span className="text-muted-foreground max-w-full truncate text-xs">
                   {subtypeLabel}
                 </span>
               )}
@@ -587,7 +584,12 @@ export const ActivityTable = ({
               {activityType === "SPLIT" ? (
                 "-"
               ) : (
-                <AmountDisplay value={fee} currency={currency} isHidden={isBalanceHidden} />
+                <AmountDisplay
+                  value={fee}
+                  currency={currency}
+                  isHidden={isBalanceHidden}
+                  className={fee === 0 ? "text-muted-foreground" : undefined}
+                />
               )}
             </div>
           );
@@ -622,7 +624,12 @@ export const ActivityTable = ({
               {activityType === "SPLIT" ? (
                 "-"
               ) : (
-                <AmountDisplay value={tax} currency={currency} isHidden={isBalanceHidden} />
+                <AmountDisplay
+                  value={tax}
+                  currency={currency}
+                  isHidden={isBalanceHidden}
+                  className={tax === 0 ? "text-muted-foreground" : undefined}
+                />
               )}
             </div>
           );
@@ -710,13 +717,11 @@ export const ActivityTable = ({
           const accountName = row.getValue("account");
           const accountCurrency = row.getValue("accountCurrency");
           return (
-            <div className="ms-2 flex min-w-37.5 flex-col">
+            <div className="ms-2 flex min-w-0 flex-col break-words">
               <span>
                 <bdi>{String(accountName)}</bdi>
               </span>
-              <span className="text-muted-foreground text-xs font-light">
-                {String(accountCurrency)}
-              </span>
+              <span className="text-muted-foreground text-xs">{String(accountCurrency)}</span>
             </div>
           );
         },

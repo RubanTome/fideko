@@ -20,8 +20,8 @@ type ProjectionPoint = SaveUpProjectionPointDTO;
 const RANGE_RATE_DELTA = 0.02;
 
 const COLORS = {
-  nominal: { fill: "hsl(92, 24%, 70%)", stroke: "var(--success)" },
-  range: { stroke: "hsl(91, 24%, 46%)" },
+  nominal: { fill: "var(--primary)", stroke: "var(--primary)" },
+  range: { stroke: "var(--primary)" },
   target: "var(--muted-foreground)",
 };
 
@@ -299,7 +299,7 @@ export function SaveUpProjectionCard({
     <Card>
       <CardHeader className="flex-row items-start justify-between gap-4">
         <div>
-          <div className="text-muted-foreground mb-1 text-xs font-medium tracking-[0.15em] uppercase">
+          <div className="text-muted-foreground mb-1 text-xs font-medium">
             {t("goals:projection.kicker")}
           </div>
           <CardTitle className="text-md leading-none tracking-tight">

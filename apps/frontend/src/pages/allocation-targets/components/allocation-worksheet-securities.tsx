@@ -259,7 +259,7 @@ export function SecuritiesCard({
             className={cn(
               "h-6 rounded-full border px-2.5 text-xs transition-colors",
               isOpen
-                ? "bg-foreground text-background border-foreground"
+                ? "bg-primary/15 text-foreground border-primary/40"
                 : "hover:border-foreground/40",
             )}
           >
@@ -322,7 +322,7 @@ export function SecuritiesCard({
 
           {addables.length > 0 && (
             <div className="mx-4 mt-2 rounded-lg border">
-              <p className="text-muted-foreground text-2xs px-3 pt-2 font-medium tracking-wide uppercase">
+              <p className="text-muted-foreground px-3 pt-2 text-xs font-medium">
                 {t("allocation:worksheet.securitiesNotHeld")}
               </p>
               {addables.map((asset) => (

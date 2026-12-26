@@ -543,7 +543,7 @@ const TickerSearchInput = forwardRef<HTMLButtonElement, SearchProps>(
                     )
                   )}
                   {quoteInfo?.currency && !quoteInfo.isLoading && (
-                    <span className="text-muted-foreground font-light">{quoteInfo.currency}</span>
+                    <span className="text-muted-foreground">{quoteInfo.currency}</span>
                   )}
                 </div>
               </div>

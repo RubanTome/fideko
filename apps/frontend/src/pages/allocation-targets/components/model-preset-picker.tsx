@@ -98,7 +98,6 @@ export function ModelPresetPicker({
             : "border-border/70 hover:border-muted-foreground/40 hover:bg-card",
         )}
       >
-        <div className="via-muted-foreground/20 pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
         <div className="flex items-start justify-between gap-3">
           <span className="bg-muted text-muted-foreground text-2xs shrink-0 rounded-md px-2 py-1 font-medium">
             {current
@@ -170,7 +169,7 @@ export function ModelPresetPicker({
               className={cn(
                 "inline-flex h-8 max-w-full items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-colors",
                 selected === preset.id
-                  ? "border-foreground bg-foreground text-background"
+                  ? "border-primary/40 bg-primary/15 text-foreground"
                   : "bg-card hover:border-muted-foreground/50",
               )}
               title={title}
@@ -185,7 +184,7 @@ export function ModelPresetPicker({
             className={cn(
               "inline-flex h-8 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-colors",
               scratchSelected
-                ? "border-foreground bg-foreground text-background"
+                ? "border-primary/40 bg-primary/15 text-foreground"
                 : "bg-card hover:border-muted-foreground/50",
             )}
           >

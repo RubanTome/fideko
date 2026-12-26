@@ -1068,7 +1068,7 @@ function CashToDeploy({
                 className={cn(
                   "rounded-full px-2.5 py-0.5 font-mono text-xs transition-colors disabled:opacity-40",
                   active
-                    ? "bg-foreground text-background"
+                    ? "bg-(--segmented-thumb) bg-(image:--segmented-thumb-image) text-foreground shadow-(--segmented-thumb-shadow)"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >

@@ -589,7 +589,7 @@ function CustomProviderFormContent({
           <div className="min-h-0 space-y-3 overflow-y-auto border-e p-4">
             {/* Provider Mode */}
             <div>
-              <div className="text-muted-foreground text-2xs mb-2 font-medium tracking-wide uppercase">
+              <div className="text-muted-foreground mb-2 text-xs font-medium">
                 {t("settings:market_data_page.provider_mode")}
               </div>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -666,7 +666,7 @@ function CustomProviderFormContent({
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                      <FormLabel className="text-muted-foreground text-xs font-medium">
                         {t("settings:market_data_page.provider_name")}
                         {!nameManuallyEdited && !isEditing && form.getValues("name") && (
                           <span className="text-muted-foreground ms-1 font-normal tracking-normal normal-case">
@@ -690,7 +690,7 @@ function CustomProviderFormContent({
                   name="code"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                      <FormLabel className="text-muted-foreground text-xs font-medium">
                         {t("settings:market_data_page.code")}{" "}
                         <span className="font-normal tracking-normal normal-case">
                           {t("settings:market_data_page.code_auto")}
@@ -718,7 +718,7 @@ function CustomProviderFormContent({
                 name="description"
                 render={({ field }) => (
                   <FormItem className="mt-3">
-                    <FormLabel className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                    <FormLabel className="text-muted-foreground text-xs font-medium">
                       {t("common:description")}{" "}
                       <span className="font-normal tracking-normal normal-case">
                         {t("settings:market_data_page.description_optional")}
@@ -802,7 +802,7 @@ function CustomProviderFormContent({
 
               {isEditing && (
                 <div className="mt-3 space-y-2 border-t pt-3">
-                  <div className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                  <div className="text-muted-foreground text-xs font-medium">
                     {t("settings:market_data_page.usage_used_by")}
                   </div>
                   {usageCount(usage) === 0 ? (

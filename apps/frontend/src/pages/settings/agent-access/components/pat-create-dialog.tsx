@@ -197,7 +197,7 @@ export function PatCreateDialog({
             {/* Right: live capability summary + action */}
             <aside className="bg-muted/30 flex flex-col border-t md:max-h-[85vh] md:border-s md:border-t-0">
               <div className="flex-1 space-y-3 overflow-y-auto px-5 py-6">
-                <p className="text-muted-foreground text-2xs font-medium tracking-wider uppercase">
+                <p className="text-muted-foreground text-xs font-medium">
                   {t("settings:agentAccess.dialog_capabilities_title")}
                 </p>
                 {selectedScopes.length === 0 ? (

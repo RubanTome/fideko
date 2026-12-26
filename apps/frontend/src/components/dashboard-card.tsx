@@ -8,7 +8,7 @@ interface DashboardCardProps {
   subtitle?: ReactNode;
   /** Right-aligned slot — a toggle, link, etc. Takes precedence over `meta`. */
   action?: ReactNode;
-  /** Convenience: right-aligned uppercase meta text (e.g. "vs prior 6M"). */
+  /** Convenience: right-aligned meta text (e.g. "vs prior 6M"). */
   meta?: string;
   /** Whether the body has padding. Set false for full-bleed content (e.g. lists). */
   padded?: boolean;
@@ -35,20 +35,16 @@ export function DashboardCard({
     <div className="w-full">
       {/* When the title and action don't fit on one row (a phone, a larger text size),
           the action wraps under the title, at the end, instead of running off the card. */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2">
+      <div className="box-content flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2">
         <div className="flex items-baseline gap-2">
-          <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
+          <h2 className="text-base font-semibold tracking-tight">{title}</h2>
           {subtitle != null && subtitle !== "" && (
             <span className="text-muted-foreground/60 text-xs">{subtitle}</span>
           )}
         </div>
         {(action != null || meta) && (
           <div className="ms-auto">
-            {action ?? (
-              <span className="text-muted-foreground/70 text-xs font-medium tracking-wide uppercase">
-                {meta}
-              </span>
-            )}
+            {action ?? <span className="text-muted-foreground text-xs font-medium">{meta}</span>}
           </div>
         )}
       </div>

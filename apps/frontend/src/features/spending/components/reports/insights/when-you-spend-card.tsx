@@ -17,7 +17,7 @@ import { createZonedDayHourFormatter, type ZonedDayHour } from "../../../lib/tim
 import { Card } from "@wealthfolio/ui/components/ui/card";
 
 const CARD_CLASS = "p-5";
-const LABEL_CLASS = "text-muted-foreground/70 text-2xs font-normal uppercase tracking-[0.12em]";
+const LABEL_CLASS = "text-muted-foreground text-xs font-normal";
 
 const DAY_NAME_KEYS = [
   "spending:dayOfWeek.mon",

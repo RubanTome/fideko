@@ -252,7 +252,7 @@ function ValuationFormMessage() {
   const message = error?.message;
   if (!message) return null;
   return (
-    <p id={formMessageId} className="text-destructive text-xs font-light">
+    <p id={formMessageId} className="text-destructive text-xs">
       {message.startsWith("asset:updateValuation.validation.") ||
       message.startsWith("activity:validation.")
         ? t(message)

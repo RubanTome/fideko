@@ -166,7 +166,8 @@ test("font stacks keep Rubik Arabic ahead of fonts that draw Arabic", async (t) 
 
 test("the committed themes are valid and the output is current", async () => {
   const themes = await generate({ check: true });
-  assert.equal(themes[0].id, "signature");
-  assert.equal(themes[1].id, "classic");
-  assert.equal(themes.length, 8);
+  assert.equal(themes[0].id, "glass");
+  assert.equal(themes[1].id, "signature");
+  assert.equal(themes[2].id, "classic");
+  assert.equal(themes.length, 9);
 });

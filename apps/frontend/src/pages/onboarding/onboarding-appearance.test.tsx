@@ -21,7 +21,7 @@ vi.mock("react-i18next", () => ({
 beforeEach(() => {
   platform.isMobile = false;
   context.settings = {
-    themeId: "signature",
+    themeId: "glass",
     theme: "light",
     font: "font-sans",
     language: "en",
@@ -39,9 +39,9 @@ function renderStep() {
   return { onNext, ref };
 }
 
-it("starts on Signature and saves a picked theme with the font it suggests", () => {
+it("starts on Glass and saves a picked theme with the font it suggests", () => {
   renderStep();
-  expect(screen.getByRole("radio", { name: "Signature" })).toBeChecked();
+  expect(screen.getByRole("radio", { name: "Glass" })).toBeChecked();
 
   fireEvent.click(screen.getByRole("radio", { name: "Classic" }));
   expect(context.updateSettings).toHaveBeenCalledWith({ themeId: "classic", font: "font-mono" });

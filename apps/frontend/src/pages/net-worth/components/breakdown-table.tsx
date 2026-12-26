@@ -302,7 +302,7 @@ export function BreakdownTable({
           Assets/Liabilities section labels; value/Δ stay in the grid columns. */}
           <div className={`${ROW_GRID} border-border/60 mt-3 border-t pt-3`}>
             <span
-              className={`${NAME_CELL} flex items-baseline gap-1.5 text-sm font-bold [overflow-wrap:anywhere]`}
+              className={`${NAME_CELL} flex items-baseline gap-1.5 text-sm font-semibold [overflow-wrap:anywhere]`}
             >
               <span className="text-muted-foreground w-3.5 shrink-0 text-center font-normal">
                 =
@@ -314,7 +314,7 @@ export function BreakdownTable({
               )}
             </span>
             <span className="hidden @min-[40rem]/breakdown:block" />
-            <span className={`${AMOUNT_CELL} font-bold`}>
+            <span className={`${AMOUNT_CELL} font-semibold`}>
               <CompactAmount value={data.netWorth} currency={currency} />
             </span>
             <ChangeCell change={netWorthChange} currency={currency} />

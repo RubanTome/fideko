@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Separator } from "@wealthfolio/ui";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -110,7 +109,6 @@ export default function AssetsPage() {
           </Button>
         </>
       </SettingsHeader>
-      <Separator />
       <HoldingsScopeNotice {...holdingsQuery} />
       <div className="w-full">
         {isCompactTableViewport ? (

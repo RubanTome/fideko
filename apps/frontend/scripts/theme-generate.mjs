@@ -25,9 +25,10 @@ const previewTokensPath = resolve(frontend, "src/components/theme-preview-tokens
 const formatOptions = JSON.parse(await readFile(resolve(frontend, "../../.oxfmtrc.json"), "utf8"));
 
 export const baseTheme = "classic";
-// The picker's order; themes not listed follow alphabetically. Signature, the
+// The picker's order; themes not listed follow alphabetically. Glass, the
 // default for new profiles, leads; Classic stays the base whatever its position.
 export const themeOrder = [
+  "glass",
   "signature",
   "classic",
   "ember",

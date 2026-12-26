@@ -127,7 +127,7 @@ export function DriftDriversCard({
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
-                        className="text-2xs flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full font-bold tabular-nums"
+                        className="text-2xs flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full font-semibold tabular-nums"
                         // A tint of the category colour with its ring, so the
                         // number reads in the foreground whatever the theme.
                         style={{
@@ -144,7 +144,7 @@ export function DriftDriversCard({
                     </div>
                     <span
                       className={cn(
-                        "shrink-0 text-xs font-bold tabular-nums",
+                        "shrink-0 text-xs font-semibold tabular-nums",
                         driver.isOver ? "text-allocation-over" : "text-allocation-under",
                       )}
                     >

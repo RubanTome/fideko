@@ -10,6 +10,7 @@ export interface ThemeDefinition {
 
 /** In picker order. Classic is the base every theme inherits from. */
 export const themes: readonly ThemeDefinition[] = [
+  { id: "glass", name: "Glass", font: "font-sans", mode: "dark" },
   { id: "signature", name: "Signature", font: "font-sans" },
   { id: "classic", name: "Classic", font: "font-mono" },
   { id: "ember", name: "Ember" },

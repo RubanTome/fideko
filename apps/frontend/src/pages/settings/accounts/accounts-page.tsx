@@ -10,7 +10,6 @@ import {
   Card,
   CardContent,
   Icons,
-  Separator,
   Skeleton,
   AnimatedToggleGroup,
   buttonVariants,
@@ -30,7 +29,6 @@ import { AccountEditModal } from "./components/account-edit-modal";
 import { SettingsList } from "@/components/settings-list";
 import { AccountItem } from "./components/account-item";
 import { useAccountMutations } from "./components/use-account-mutations";
-import { badgeVariants } from "@wealthfolio/ui";
 
 type FilterType = "all" | "active" | "archived" | "hidden";
 
@@ -197,7 +195,6 @@ const SettingsAccountsPage = () => {
             </Button>
           </>
         </SettingsHeader>
-        <Separator />
 
         {/* Search and Filter Bar */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -275,12 +272,12 @@ const SettingsAccountsPage = () => {
                     <h3 className="text-muted-foreground text-sm font-medium">
                       {t("settings:accounts.section_active")}
                     </h3>
-                    <span className={badgeVariants({ variant: "success-subtle" })}>
+                    <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">
                       {counts.active}
                     </span>
                   </div>
                   <Card>
-                    <CardContent className="pt-6">
+                    <CardContent className="p-4">
                       <SettingsList label={t("settings:accounts.section_active")}>
                         {activeAccounts.map(renderAccountItem)}
                       </SettingsList>
@@ -301,7 +298,7 @@ const SettingsAccountsPage = () => {
                     </span>
                   </div>
                   <Card>
-                    <CardContent className="pt-6">
+                    <CardContent className="p-4">
                       <SettingsList label={t("settings:accounts.section_hidden_archived")}>
                         {inactiveAccounts.map(renderAccountItem)}
                       </SettingsList>
@@ -313,7 +310,7 @@ const SettingsAccountsPage = () => {
           ) : (
             /* Flat list when filtered */
             <Card>
-              <CardContent className="pt-6">
+              <CardContent className="p-4">
                 <SettingsList label={t("settings:nav.items.accounts")}>
                   {filteredAccounts.map(renderAccountItem)}
                 </SettingsList>

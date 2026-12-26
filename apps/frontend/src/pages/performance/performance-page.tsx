@@ -795,7 +795,7 @@ function AttributionDetailMetric({
             </SheetClose>
           </div>
           <div className="pt-3">
-            <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+            <div className="text-muted-foreground text-xs font-medium">
               {t("performance:attribution.period_gain_loss_lower")}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -825,23 +825,21 @@ function AttributionDetailMetric({
             </div>
           )}
           <div className="py-3.5">
-            <div className="text-muted-foreground mb-3 text-xs font-medium tracking-wide uppercase">
+            <div className="text-muted-foreground mb-3 text-xs font-medium">
               {t("performance:attribution.performance_drivers")}
             </div>
             <AttributionRows rows={driverRows} currency={currency} />
           </div>
 
           <div className="py-3.5">
-            <div className="text-muted-foreground mb-3 text-xs font-medium tracking-wide uppercase">
+            <div className="text-muted-foreground mb-3 text-xs font-medium">
               {t("performance:attribution.cash_flows")}
             </div>
             <AttributionRows rows={flowRows} currency={currency} amountTone="neutral" />
           </div>
         </div>
         <div className="border-border bg-background flex items-center justify-between gap-4 border-t px-6 py-4">
-          <div className="text-xs font-medium tracking-wide uppercase">
-            {t("performance:attribution.total_gain_loss")}
-          </div>
+          <div className="text-xs font-medium">{t("performance:attribution.total_gain_loss")}</div>
           <AttributionAmount
             value={periodPnl}
             currency={currency}
@@ -1733,7 +1731,7 @@ export default function PerformancePage() {
   return (
     <>
       {/* Keep tablet filters below the tabs; wide screens have room in the header. */}
-      <div className="pointer-events-auto mb-4 hidden items-center justify-end gap-2 md:flex xl:fixed xl:end-4 xl:top-4 xl:z-20 xl:mb-0">
+      <div className="pointer-events-auto mb-4 hidden items-center justify-end gap-2 md:flex 2xl:fixed 2xl:end-4 2xl:top-4 2xl:z-20 2xl:mb-0">
         <AccountScopeSelector value={accountScope} onChange={setAccountScope} />
         <DateRangeSelector
           asOf={today}

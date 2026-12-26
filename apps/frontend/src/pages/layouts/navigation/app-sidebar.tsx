@@ -8,17 +8,21 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  buttonVariants,
 } from "@wealthfolio/ui";
 import { Button } from "@wealthfolio/ui/components/ui/button";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
-import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
-import { type NavLink, type NavigationProps, isPathActive } from "./app-navigation";
+import {
+  type NavLink,
+  type NavSection,
+  type NavigationProps,
+  isPathActive,
+} from "./app-navigation";
 import { ConnectNavItem } from "./connect-nav-item";
 import { resolveNavigationIcon } from "./navigation-icons";
+import { activeRowClass, rowClass } from "./sidebar-row";
 
 interface AppSidebarProps {
   navigation: NavigationProps;
@@ -26,198 +30,200 @@ interface AppSidebarProps {
 
 const modKey = isAppleDevice() ? "⌘" : "Ctrl";
 
+const SECTIONS: NavSection[] = ["portfolio", "planning"];
+
 export function AppSidebar({ navigation }: AppSidebarProps) {
   const { t } = useTranslation();
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
   const { logout, requiresAuth } = useAuth();
   const addonMenuItems = navigation?.addonMenuItems ?? navigation?.addons ?? [];
+  const primary = navigation?.primary ?? [];
+  const unsectioned = primary.filter((item) => !item.section);
+  const sectionTitles: Record<NavSection, string> = {
+    portfolio: t("common:nav.section_portfolio"),
+    planning: t("common:nav.section_planning"),
+  };
 
   return (
     <div
-      className={cn({
-        "light:bg-secondary/50 hidden h-full pt-12 transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex md:flex-shrink-0 md:overflow-hidden": true,
-        "md:w-sidebar": !collapsed,
-        "md:w-sidebar-collapsed": collapsed,
-      })}
+      className={cn(
+        "hidden h-full shrink-0 p-2 transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex",
+        collapsed ? "w-[4.75rem]" : "w-sidebar",
+      )}
       data-tauri-drag-region="true"
     >
-      <div className="z-20 w-full rounded-xl md:flex">
-        <div className="flex w-full flex-col">
-          <div className="flex min-h-0 w-full flex-1 flex-col">
+      {/* A floating sheet of glass over the page, as on macOS: navigation is chrome,
+          so it alone is glass while the content stays on solid surfaces. */}
+      <div className="liquid-glass z-20 flex h-full w-full flex-col overflow-hidden rounded-[1.375rem]">
+        <div
+          data-tauri-drag-region="true"
+          className="scrollbar-hide relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto"
+        >
+          <nav
+            data-tauri-drag-region="true"
+            aria-label={t("common:layout.sidebar")}
+            className="flex shrink-0 flex-col gap-0.5 p-2.5 pt-4"
+          >
             <div
               data-tauri-drag-region="true"
-              className="scrollbar-hide min-h-0 flex-1 overflow-y-auto"
-            >
-              <nav
-                data-tauri-drag-region="true"
-                aria-label={t("common:layout.sidebar")}
-                className="flex shrink-0 flex-col p-2"
-              >
-                <div
-                  data-tauri-drag-region="true"
-                  className="draggable flex items-center justify-center pb-6"
-                >
-                  <Link
-                    to="/"
-                    aria-label={t("common:app_name")}
-                    className="group/logo block shrink-0 [perspective:400px]"
-                  >
-                    {/* Collapsing spins the logo a full turn, so the "F" never shows mirrored;
-                        hovering turns it a quarter clockwise. */}
-                    <img
-                      className={cn(
-                        "h-10 w-10 rounded-full bg-transparent shadow-lg transition-transform duration-1000 ease-in-out motion-reduce:transition-none",
-                        collapsed
-                          ? "motion-safe:[transform:rotateY(360deg)] motion-safe:group-hover/logo:[transform:rotateY(360deg)_rotate(90deg)]"
-                          : "motion-safe:[transform:rotateY(0deg)] motion-safe:group-hover/logo:[transform:rotateY(0deg)_rotate(90deg)]",
-                      )}
-                      aria-hidden="true"
-                      src="/logo.png"
-                    />
-                  </Link>
-
-                  <span
-                    className={cn(
-                      "text-md text-foreground/90 ms-2 font-serif text-xl font-bold transition-opacity delay-100 duration-300 ease-in-out",
-                      {
-                        "sr-only opacity-0": collapsed,
-                        "block opacity-100": !collapsed,
-                      },
-                    )}
-                  >
-                    Fideko
-                  </span>
-                </div>
-
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    // Trigger the launcher by dispatching Cmd/Ctrl+K
-                    const event = new KeyboardEvent("keydown", {
-                      key: "k",
-                      code: "KeyK",
-                      keyCode: 75,
-                      which: 75,
-                      metaKey: true,
-                      ctrlKey: true,
-                      bubbles: true,
-                      cancelable: true,
-                    });
-                    document.dispatchEvent(event);
-                  }}
-                  className={cn(
-                    "text-foreground [&_svg]:size-5! mb-4 h-12 transition-all duration-300 motion-reduce:transition-colors",
-                    collapsed
-                      ? "justify-center rounded-md"
-                      : "bg-muted/50 hover:bg-muted/80 justify-start rounded-full px-4 shadow-none",
-                  )}
-                  title={t("common:layout.search_shortcut", { shortcut: `${modKey}+K` })}
-                >
-                  <span aria-hidden="true">
-                    <Icons.Search2 className="h-5 w-5 opacity-60" />
-                  </span>
-                  <span
-                    className={cn({
-                      "text-muted-foreground ms-2 flex-1 text-start text-sm transition-opacity delay-100 duration-300 ease-in-out": true,
-                      "sr-only opacity-0": collapsed,
-                      "block opacity-100": !collapsed,
-                    })}
-                  >
-                    {t("common:layout.search")}
-                  </span>
-                  {!collapsed && (
-                    <kbd className="bg-background text-muted-foreground text-2xs pointer-events-none inline-flex h-5 items-center gap-1 rounded border px-1.5 font-mono font-medium opacity-100 select-none">
-                      <span className="text-xs">{modKey}</span>K
-                    </kbd>
-                  )}
-                </Button>
-
-                {navigation?.primary?.map((item) => (
-                  <NavItem key={item.title} item={item} collapsed={collapsed} />
-                ))}
-
-                {navigation?.pinnedAddons?.map((item) => (
-                  <PinnedAddonNavItem
-                    key={item.id ?? item.href}
-                    item={item}
-                    collapsed={collapsed}
-                    onSetPinned={navigation.setAddonPinned}
-                  />
-                ))}
-
-                {addonMenuItems.length > 0 && (
-                  <AddonsMenu
-                    addons={addonMenuItems}
-                    collapsed={collapsed}
-                    onSetPinned={navigation.setAddonPinned}
-                  />
-                )}
-              </nav>
-            </div>
-
-            <div className="flex shrink-0 flex-col p-2">
-              <ConnectNavItem collapsed={collapsed} />
-              {navigation?.secondary?.map((item) => (
-                <NavItem key={item.title} item={item} collapsed={collapsed} />
-              ))}
-              {isWeb && requiresAuth && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={logout}
-                  className={cn(
-                    "text-foreground [&_svg]:size-5! mb-1 h-12 rounded-md transition-all duration-300 motion-reduce:transition-colors",
-                    collapsed ? "justify-center" : "justify-start",
-                  )}
-                  title={t("common:layout.logout")}
-                >
-                  <span aria-hidden="true">
-                    <Icons.LogOut className="h-5 w-5" />
-                  </span>
-                  <span
-                    className={cn({
-                      "ms-2 transition-opacity delay-100 duration-300 ease-in-out": true,
-                      "sr-only opacity-0": collapsed,
-                      "block opacity-100": !collapsed,
-                    })}
-                  >
-                    {t("common:layout.logout")}
-                  </span>
-                </Button>
+              className={cn(
+                "draggable flex items-center gap-2.5 px-1.5 pb-4",
+                collapsed && "justify-center px-0",
               )}
-              <Separator className="mt-0" />
-              <div className="flex justify-end">
-                <Button
-                  title={t("common:layout.toggle_sidebar")}
-                  variant="ghost"
-                  onClick={() => setCollapsed(!collapsed)}
-                  className="text-muted-foreground cursor-pointer rounded-md hover:bg-transparent [&_svg]:size-5!"
-                  aria-label={
-                    collapsed
-                      ? t("common:layout.expand_sidebar")
-                      : t("common:layout.collapse_sidebar")
-                  }
-                >
-                  <Icons.PanelLeftOpen
-                    size={18}
-                    className={`h-5 w-5 transition-transform duration-500 ease-in-out ${!collapsed ? "rotate-180" : ""}`}
-                    aria-label={
-                      collapsed
-                        ? t("common:layout.expand_sidebar")
-                        : t("common:layout.collapse_sidebar")
-                    }
-                  />
-                </Button>
-              </div>
-              <div className="flex justify-center pt-1">
-                <ProfileMenu collapsed={collapsed} />
-              </div>
+            >
+              <Link
+                to="/"
+                aria-label={t("common:app_name")}
+                className="focus-visible:ring-ring block shrink-0 rounded-full focus-visible:ring-2 focus-visible:outline-none"
+              >
+                <img className="size-8 rounded-full" aria-hidden="true" src="/logo.png" />
+              </Link>
+              <span
+                className={cn(
+                  "text-foreground text-lg font-semibold tracking-tight",
+                  collapsed && "sr-only",
+                )}
+              >
+                Fideko
+              </span>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                // Trigger the launcher by dispatching Cmd/Ctrl+K
+                const event = new KeyboardEvent("keydown", {
+                  key: "k",
+                  code: "KeyK",
+                  keyCode: 75,
+                  which: 75,
+                  metaKey: true,
+                  ctrlKey: true,
+                  bubbles: true,
+                  cancelable: true,
+                });
+                document.dispatchEvent(event);
+              }}
+              className={cn(
+                rowClass,
+                "text-muted-foreground mb-3",
+                collapsed ? "justify-center px-0" : "bg-foreground/[0.06]",
+              )}
+              title={t("common:layout.search_shortcut", { shortcut: `${modKey}+K` })}
+            >
+              <span aria-hidden="true">
+                <Icons.Search2 />
+              </span>
+              <span className={cn("flex-1 text-start", collapsed && "sr-only")}>
+                {t("common:layout.search")}
+              </span>
+              {!collapsed && (
+                <kbd className="text-2xs pointer-events-none font-sans font-medium opacity-80 select-none">
+                  {modKey} K
+                </kbd>
+              )}
+            </button>
+
+            {unsectioned.map((item) => (
+              <NavItem key={item.title} item={item} collapsed={collapsed} />
+            ))}
+
+            {SECTIONS.map((section) => {
+              const items = primary.filter((item) => item.section === section);
+              if (items.length === 0) return null;
+              return (
+                <div key={section} role="group" aria-label={sectionTitles[section]}>
+                  <SectionTitle collapsed={collapsed}>{sectionTitles[section]}</SectionTitle>
+                  <div className="flex flex-col gap-0.5">
+                    {items.map((item) => (
+                      <NavItem key={item.title} item={item} collapsed={collapsed} />
+                    ))}
+                    {section === "planning" &&
+                      navigation?.pinnedAddons?.map((item) => (
+                        <PinnedAddonNavItem
+                          key={item.id ?? item.href}
+                          item={item}
+                          collapsed={collapsed}
+                          onSetPinned={navigation.setAddonPinned}
+                        />
+                      ))}
+                    {section === "planning" && addonMenuItems.length > 0 && (
+                      <AddonsMenu
+                        addons={addonMenuItems}
+                        collapsed={collapsed}
+                        onSetPinned={navigation.setAddonPinned}
+                      />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="relative z-10 flex shrink-0 flex-col gap-0.5 p-2.5">
+          <ConnectNavItem collapsed={collapsed} />
+          {navigation?.secondary?.map((item) => (
+            <NavItem key={item.title} item={item} collapsed={collapsed} />
+          ))}
+          {isWeb && requiresAuth && (
+            <button
+              type="button"
+              onClick={logout}
+              className={cn(rowClass, collapsed && "justify-center px-0")}
+              title={t("common:layout.logout")}
+            >
+              <span aria-hidden="true">
+                <Icons.LogOut />
+              </span>
+              <span className={cn(collapsed && "sr-only")}>{t("common:layout.logout")}</span>
+            </button>
+          )}
+          <div
+            className={cn(
+              "border-foreground/10 mt-1.5 flex items-center gap-1 border-t pt-2",
+              collapsed ? "flex-col" : "justify-between",
+            )}
+          >
+            <div className={cn("flex min-w-0", !collapsed && "flex-1")}>
+              <ProfileMenu collapsed={collapsed} />
+            </div>
+            <Button
+              title={t("common:layout.toggle_sidebar")}
+              variant="ghost"
+              size="icon"
+              onClick={() => setCollapsed(!collapsed)}
+              className="text-muted-foreground hover:bg-foreground/[0.06] rounded-full [&_svg]:size-[1.125rem]!"
+              aria-label={
+                collapsed ? t("common:layout.expand_sidebar") : t("common:layout.collapse_sidebar")
+              }
+            >
+              <Icons.PanelLeftOpen
+                className={cn(
+                  "transition-transform duration-500 ease-in-out motion-reduce:transition-none",
+                  collapsed ? "rtl:rotate-180" : "rotate-180 rtl:rotate-0",
+                )}
+              />
+            </Button>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function SectionTitle({ collapsed, children }: { collapsed: boolean; children: string }) {
+  if (collapsed) {
+    // Collapsed, a hairline keeps the groups apart and the title stays for screen readers.
+    return (
+      <div className="px-2 py-2.5">
+        <div aria-hidden="true" className="bg-foreground/10 h-px" />
+        <span className="sr-only">{children}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="text-muted-foreground text-2xs px-2.5 pt-4 pb-1 font-medium">{children}</div>
   );
 }
 
@@ -282,27 +288,14 @@ function NavItem({ item, collapsed, className, ...props }: NavItemProps) {
       aria-current={isActive ? "page" : undefined}
       {...props}
       className={cn(
-        buttonVariants({ variant: isActive ? "secondary" : "ghost" }),
-        cn(
-          "text-foreground [&_svg]:size-5! mb-1 h-12 rounded-md transition-all duration-300 motion-reduce:transition-colors",
-          // The selected item is a flat fill, not a raised button.
-          isActive && "bg-secondary hover:bg-secondary/80 border-transparent bg-none shadow-none",
-          collapsed ? "justify-center" : "justify-start",
-          className,
-        ),
+        rowClass,
+        isActive && activeRowClass,
+        collapsed && "justify-center px-0",
+        className,
       )}
     >
-      <span aria-hidden="true">{resolveNavigationIcon(item.icon, "h-5 w-5")}</span>
-
-      <span
-        className={cn({
-          "ms-2 transition-opacity delay-100 duration-300 ease-in-out": true,
-          "sr-only opacity-0": collapsed,
-          "block opacity-100": !collapsed,
-        })}
-      >
-        {item.title}
-      </span>
+      <span aria-hidden="true">{resolveNavigationIcon(item.icon, "size-[1.125rem]")}</span>
+      <span className={cn("truncate", collapsed && "sr-only")}>{item.title}</span>
     </Link>
   );
 }
@@ -323,27 +316,20 @@ function AddonsMenu({ addons, collapsed, onSetPinned }: AddonsMenuProps) {
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant={hasActiveAddon ? "secondary" : "ghost"}
+          <button
+            type="button"
             className={cn(
-              "text-foreground [&_svg]:size-5! mb-1 h-12 rounded-md transition-all duration-300 motion-reduce:transition-colors",
-              collapsed ? "justify-center" : "justify-start",
+              rowClass,
+              hasActiveAddon && activeRowClass,
+              collapsed && "justify-center px-0",
             )}
           />
         }
       >
         <span aria-hidden="true">
-          <Icons.Addons className="h-5 w-5" />
+          <Icons.Addons />
         </span>
-        <span
-          className={cn({
-            "ms-2 transition-opacity delay-100 duration-300 ease-in-out": true,
-            "sr-only opacity-0": collapsed,
-            "block opacity-100": !collapsed,
-          })}
-        >
-          {t("common:addons")}
-        </span>
+        <span className={cn(collapsed && "sr-only")}>{t("common:addons")}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         side={collapsed ? "right" : "bottom"}

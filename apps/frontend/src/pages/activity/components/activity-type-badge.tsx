@@ -13,21 +13,12 @@ interface ActivityTypeBadgeProps {
 }
 
 // Pale pills: the type labels a row, so it should not outweigh the numbers beside it.
+// Green and red mean gain and loss, so a purchase or a deposit takes neither.
 function getActivityBadgeVariant(type: ActivityType) {
   switch (type) {
     case ActivityType.DIVIDEND:
     case ActivityType.INTEREST:
       return "info-subtle";
-    case ActivityType.BUY:
-    case ActivityType.DEPOSIT:
-    case ActivityType.TRANSFER_IN:
-      return "success-subtle";
-    case ActivityType.SELL:
-    case ActivityType.WITHDRAWAL:
-    case ActivityType.TRANSFER_OUT:
-    case ActivityType.FEE:
-    case ActivityType.TAX:
-      return "destructive-subtle";
     case ActivityType.SPLIT:
       return "warning-subtle";
     default:
@@ -42,7 +33,11 @@ export function ActivityTypeBadge({ type, subtype, label, className }: ActivityT
 
   return (
     <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden">
-      <Badge variant={variant} className={cn("rounded-sm", className)}>
+      <Badge
+        variant={variant}
+        // The theme's secondary text is its accent; a plain type stays neutral.
+        className={cn("rounded-sm", variant === "secondary" && "text-foreground/80", className)}
+      >
         {label ?? localizeActivityTypeName(t, type)}
       </Badge>
       {subtypeLabel && (

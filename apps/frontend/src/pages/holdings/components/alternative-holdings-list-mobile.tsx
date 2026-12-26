@@ -38,7 +38,7 @@ export function AlternativeHoldingsListMobile({
   );
 
   return (
-    <div className="space-y-2">
+    <Card className="divide-border/50 divide-y overflow-hidden">
       {sorted.map((holding) => {
         const kindDisplay =
           ALTERNATIVE_ASSET_KIND_DISPLAY_NAMES[
@@ -49,9 +49,9 @@ export function AlternativeHoldingsListMobile({
         const gainPct = holding.unrealizedGainPct ? parseFloat(holding.unrealizedGainPct) : null;
 
         return (
-          <Card
+          <div
             key={holding.id}
-            className="hover:bg-muted/50 cursor-pointer p-3 transition-colors"
+            className="hover:bg-muted/50 cursor-pointer px-4 py-3 transition-colors"
             onClick={() => onRowClick?.(holding)}
           >
             <div className="flex items-center justify-between">
@@ -86,10 +86,10 @@ export function AlternativeHoldingsListMobile({
                 )}
               </div>
             </div>
-          </Card>
+          </div>
         );
       })}
-    </div>
+    </Card>
   );
 }
 

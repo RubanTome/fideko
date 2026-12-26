@@ -125,8 +125,6 @@ function ActivityDayHeadingImpl({ group, date, isPartial }: DayHeaderProps) {
   const { t } = useTranslation();
   const label = useDayLabel(date);
   return (
-    // The heading separates days; on the card list it stays muted so it never
-    // reads as loudly as the cards it separates.
     // On a narrow screen the cash moves under the date rather than squeezing it.
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-1 pt-2">
       <DayHeading
@@ -134,7 +132,6 @@ function ActivityDayHeadingImpl({ group, date, isPartial }: DayHeaderProps) {
         count={group.items.length}
         isPartial={isPartial}
         countLabel={(count) => t("activity:table.day_count", { count })}
-        muted
       />
       <span className="ms-auto">
         <DayCash group={group} />

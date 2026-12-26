@@ -395,7 +395,7 @@ export function SourceConfigPanel({ form, prefix, runtime, onUrlChange }: Source
           }
           done={endpointConfigured}
           badge={
-            <span className="text-muted-foreground text-2xs font-semibold tracking-wide uppercase">
+            <span className="text-muted-foreground text-xs font-medium">
               {t("settings:market_data_page.required")}
             </span>
           }
@@ -408,7 +408,7 @@ export function SourceConfigPanel({ form, prefix, runtime, onUrlChange }: Source
             name={`${prefix}.format`}
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                <FormLabel className="text-muted-foreground text-xs font-medium">
                   {t("settings:market_data_page.source_type")}
                 </FormLabel>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -447,7 +447,7 @@ export function SourceConfigPanel({ form, prefix, runtime, onUrlChange }: Source
           {/* Quick start templates */}
           {templates.length > 0 && (
             <div>
-              <Label className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+              <Label className="text-muted-foreground text-xs font-medium">
                 {t("settings:market_data_page.quick_start")}
               </Label>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -482,7 +482,7 @@ export function SourceConfigPanel({ form, prefix, runtime, onUrlChange }: Source
             render={({ field }) => (
               <FormItem>
                 <div className="flex items-center justify-between">
-                  <FormLabel className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                  <FormLabel className="text-muted-foreground text-xs font-medium">
                     {t("settings:market_data_page.url_template")}
                   </FormLabel>
                   <span className="text-muted-foreground text-2xs">
@@ -526,7 +526,7 @@ export function SourceConfigPanel({ form, prefix, runtime, onUrlChange }: Source
                 name={`${prefix}.method`}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                    <FormLabel className="text-muted-foreground text-xs font-medium">
                       {t("settings:market_data_page.http_method")}
                     </FormLabel>
                     <FormControl>
@@ -554,7 +554,7 @@ export function SourceConfigPanel({ form, prefix, runtime, onUrlChange }: Source
                   name={`${prefix}.body`}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                      <FormLabel className="text-muted-foreground text-xs font-medium">
                         {t("settings:market_data_page.request_body_json")}
                       </FormLabel>
                       <FormControl>
@@ -583,7 +583,7 @@ export function SourceConfigPanel({ form, prefix, runtime, onUrlChange }: Source
               name={`${prefix}.pricePath`}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-muted-foreground text-2xs font-medium tracking-wide uppercase">
+                  <FormLabel className="text-muted-foreground text-xs font-medium">
                     {t("settings:market_data_page.css_selector")}
                   </FormLabel>
                   <FormControl>
@@ -651,11 +651,7 @@ export function SourceConfigPanel({ form, prefix, runtime, onUrlChange }: Source
           number={2}
           title={t("settings:market_data_page.map_response_fields")}
           done={mappingDone}
-          badge={
-            <span className="text-muted-foreground text-2xs font-semibold tracking-wide uppercase">
-              {mapHint}
-            </span>
-          }
+          badge={<span className="text-muted-foreground text-xs font-medium">{mapHint}</span>}
         />
 
         <p className="text-muted-foreground mb-3 text-xs">{mapHelper}</p>

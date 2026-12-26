@@ -142,7 +142,7 @@ export function LiabilityOverview({
 function StatBlock({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline gap-2.5">
-      <span className="text-muted-foreground text-2xs tracking-[0.15em] uppercase">{label}</span>
+      <span className="text-muted-foreground text-xs">{label}</span>
       <span className="text-foreground text-sm font-semibold tabular-nums">{value}</span>
     </div>
   );
@@ -249,7 +249,7 @@ function LiabilityCard({
             {model.status && (
               <span
                 className={cn(
-                  "text-2xs inline-flex h-5 items-center px-2 font-medium uppercase leading-none tracking-[0.14em]",
+                  "text-xs inline-flex h-5 items-center px-2 font-medium leading-none",
                   STATUS_STYLES[model.status],
                 )}
               >
@@ -310,16 +310,14 @@ function LiabilityCard({
                 {holding.name}
               </Link>
             </h3>
-            <p className="text-muted-foreground text-2xs mt-0.5 truncate tracking-[0.15em] uppercase">
-              {meta}
-            </p>
+            <p className="text-muted-foreground mt-0.5 truncate text-xs">{meta}</p>
           </div>
           {model.paidShare != null && (
             <div className="text-end">
               <div className="text-success text-lg leading-none font-semibold tabular-nums">
                 {numbers.formatPercent(model.paidShare, { digits: 1 })}
               </div>
-              <div className="text-muted-foreground text-2xs mt-0.5 tracking-[0.15em] uppercase">
+              <div className="text-muted-foreground mt-0.5 text-xs">
                 {t("holdings:liability_cards.paid_off")}
               </div>
             </div>

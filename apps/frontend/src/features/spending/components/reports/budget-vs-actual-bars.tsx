@@ -182,7 +182,7 @@ function BudgetRow({ row, currency }: { row: BudgetRow; currency: string }) {
         <span className="text-foreground truncate text-sm font-medium">{row.name}</span>
         <span
           className={cn(
-            "text-2xs ms-auto shrink-0 rounded-full px-1.5 py-0.5 font-semibold uppercase tracking-wide",
+            "text-xs ms-auto shrink-0 rounded-full px-1.5 py-0.5 font-medium",
             statusPillBg(row.status),
             STATUS_TONE[row.status],
           )}

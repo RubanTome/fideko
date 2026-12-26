@@ -246,7 +246,7 @@ function PerformanceToolUIContentImpl({ args, result, status }: PerformanceToolU
             )}
             <span
               className={cn(
-                "text-3xl font-bold tabular-nums",
+                "text-3xl font-semibold tabular-nums",
                 summaryReturnValue == null
                   ? "text-muted-foreground"
                   : isPositiveReturn

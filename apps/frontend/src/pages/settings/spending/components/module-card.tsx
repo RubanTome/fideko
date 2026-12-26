@@ -140,7 +140,7 @@ export function ModuleCard() {
     >
       {/* Stats grid — only meaningful when tracking is enabled */}
       {enabled && (
-        <div className="border-background/10 mt-6 grid grid-cols-2 gap-y-5 border-t pt-5 sm:grid-cols-4">
+        <div className="border-border/60 mt-6 grid grid-cols-2 gap-y-5 border-t pt-5 sm:grid-cols-4">
           <HeroStat
             label={t("settings:spending.module.stat_accounts")}
             value={tracked.length}
@@ -197,11 +197,11 @@ export function ModuleCard() {
         >
           <div className="flex min-w-0 items-center gap-2.5">
             <Icons.Sparkles className="text-warning h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-background/90 truncate text-xs sm:text-sm">
+            <span className="text-foreground truncate text-xs sm:text-sm">
               {t("settings:spending.module.no_rules_prompt")}
             </span>
           </div>
-          <span className="text-background/75 group-hover:text-background flex shrink-0 items-center gap-1 text-xs font-medium">
+          <span className="text-muted-foreground group-hover:text-foreground flex shrink-0 items-center gap-1 text-xs font-medium">
             <span className="hidden sm:inline">{t("settings:spending.module.setup_rules")}</span>
             <Icons.ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
           </span>
@@ -223,14 +223,16 @@ interface HeroStatProps {
 function HeroStat({ label, value, unit, sub, valueClassName, sublineClassName }: HeroStatProps) {
   return (
     <div className="pe-4">
-      <div className="text-background/75 text-xs font-medium">{label}</div>
+      <div className="text-muted-foreground text-xs font-medium">{label}</div>
       <div className="mt-2 flex items-baseline gap-1 tabular-nums">
         <span className={cn("text-2xl font-semibold leading-none tracking-tight", valueClassName)}>
           {value}
         </span>
-        {unit && <span className="text-background/75 ms-1 text-xs font-normal">{unit}</span>}
+        {unit && <span className="text-muted-foreground ms-1 text-xs font-normal">{unit}</span>}
       </div>
-      {sub && <div className={cn("text-background/75 mt-1 text-xs", sublineClassName)}>{sub}</div>}
+      {sub && (
+        <div className={cn("text-muted-foreground mt-1 text-xs", sublineClassName)}>{sub}</div>
+      )}
     </div>
   );
 }

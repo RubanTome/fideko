@@ -84,13 +84,13 @@ const Balance: React.FC<BalanceProps> = ({
 
   if (isLoading) {
     // The height of one display line (line height 1.1).
-    return <Skeleton className="h-8 w-48 md:h-9" />;
+    return <Skeleton className="h-9 w-48 md:h-12" />;
   }
 
   if (isUnavailable) {
     return (
       <h1
-        className="font-heading text-muted-foreground text-display font-normal"
+        className="font-heading text-muted-foreground text-display font-semibold md:[--text-display:2.75rem]"
         data-testid="portfolio-balance"
       >
         {t("performance:not_available")}
@@ -98,10 +98,13 @@ const Balance: React.FC<BalanceProps> = ({
     );
   }
 
-  // The hero figure: the type scale's display step at regular weight, so the number
-  // reads large but quiet.
+  // The hero figure: the type scale's display step, larger where there is room, and the
+  // heaviest text on the page so it is what the eye lands on first.
   return (
-    <h1 className="font-heading text-display font-normal" data-testid="portfolio-balance">
+    <h1
+      className="font-heading text-display font-semibold md:[--text-display:2.75rem]"
+      data-testid="portfolio-balance"
+    >
       {isBalanceHidden ? (
         <span className="text-4x">{hiddenValue}</span>
       ) : (

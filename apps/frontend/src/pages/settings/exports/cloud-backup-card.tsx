@@ -167,7 +167,7 @@ function RecoveryDeadline({ data }: { data: CloudBackupStatus }) {
 function CloudBackupPromotion() {
   const { t } = useTranslation();
   return (
-    <Card className="border-connect-brand/15 from-connect-brand/5 via-card to-card @container overflow-hidden rounded-xl bg-gradient-to-br shadow-none">
+    <Card className="@container overflow-hidden">
       <CardContent className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 px-4 py-3 @min-[40rem]:grid-cols-[auto_minmax(0,1fr)_auto] @min-[40rem]:gap-x-4">
         <div className="bg-connect-brand/10 text-connect-brand row-start-1 flex size-8 shrink-0 items-center justify-center rounded-lg">
           <Icons.ShieldCheck className="size-4" aria-hidden />

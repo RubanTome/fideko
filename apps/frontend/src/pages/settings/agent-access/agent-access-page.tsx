@@ -13,7 +13,6 @@ import {
   EmptyDescription,
 } from "@wealthfolio/ui/components/ui/empty";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
-import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { FeatureStatusBanner } from "../feature-status-banner";
 import { SettingsHeader } from "../settings-header";
 import { AuditLogTable } from "./components/audit-log-table";
@@ -127,7 +126,6 @@ export default function AgentAccessPage() {
         heading={t("settings:nav.items.agent_access")}
         text={t("settings:agentAccess.page_text")}
       />
-      <Separator />
 
       {loading ? null : isTauri && isMobile ? (
         <Empty>

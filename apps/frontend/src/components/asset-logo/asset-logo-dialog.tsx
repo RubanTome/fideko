@@ -216,7 +216,7 @@ function AssetLogoDialogBody({
             </AssetLogoDropzone>
             <span
               className={cn(
-                "text-2xs flex h-5 items-center font-medium uppercase tracking-wide",
+                "text-xs flex h-5 items-center font-medium",
                 isReady ? "text-primary" : "text-muted-foreground",
               )}
             >

@@ -123,7 +123,7 @@ function SegmentedBar({ nodes }: { nodes: BreakdownNode[] }) {
         >
           {node.percentage >= 8 && (
             <span
-              className="text-2xs truncate font-bold text-white/95"
+              className="text-2xs truncate font-semibold text-white/95"
               style={{ color: labelColors[index] }}
             >
               {node.name}
@@ -355,7 +355,7 @@ export function PortfolioExplorer({
             {node.name}
           </span>
         </span>
-        <span className="text-foreground w-15.5 text-end text-sm font-bold tabular-nums">
+        <span className="text-foreground w-15.5 text-end text-sm font-semibold tabular-nums">
           {numbers.formatPercent(node.percentage / 100, { digits: 1 })}
         </span>
         <span className="text-muted-foreground w-21 text-end text-xs tabular-nums">
@@ -379,7 +379,7 @@ export function PortfolioExplorer({
         {/* Title and lens switcher; narrow cards give the switcher its own row. */}
         <div className="@container px-6 pt-5 pb-1">
           <div className="flex flex-col gap-3 @[34rem]:flex-row @[34rem]:items-center @[34rem]:gap-4">
-            <CardTitle className="text-muted-foreground shrink-0 text-sm font-medium tracking-wider uppercase">
+            <CardTitle className="shrink-0 text-base font-semibold">
               {t("insights:insights.explorer.breakdown")}
             </CardTitle>
             <LensSwitcher
@@ -395,7 +395,7 @@ export function PortfolioExplorer({
         {/* Full-width breakdown */}
         <div className="p-6">
           <div className="mb-3.5 flex items-baseline justify-between gap-3.5">
-            <span className="text-sm font-bold">{active.label}</span>
+            <span className="text-sm font-semibold">{active.label}</span>
             <span className="text-muted-foreground text-xs tabular-nums">
               <PrivacyAmount value={total} currency={currency} /> ·{" "}
               {active.count ?? active.nodes.length} {active.unit}
@@ -403,7 +403,7 @@ export function PortfolioExplorer({
           </div>
           <SegmentedBar nodes={barWeights} />
           <div className="mt-4 mb-1 flex items-baseline justify-between">
-            <span className="text-muted-foreground text-2xs font-semibold tracking-wider uppercase">
+            <span className="text-muted-foreground text-xs font-medium">
               {collapsible && !showAll
                 ? t("insights:insights.explorer.top_units", {
                     count: COLLAPSED_TOP_N,

@@ -327,9 +327,7 @@ function OverviewCard({
   return (
     <Card className="flex flex-col" data-testid={testId} role="region" aria-label={title}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-        <h3 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
-          {title}
-        </h3>
+        <h3 className="text-muted-foreground text-xs font-medium">{title}</h3>
         {aside && <div className="flex items-center gap-1.5">{aside}</div>}
       </CardHeader>
       <CardContent className="flex-1">{children}</CardContent>

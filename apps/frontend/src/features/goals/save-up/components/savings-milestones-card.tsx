@@ -77,7 +77,7 @@ export function SavingsMilestonesCard({
   return (
     <Card>
       <CardHeader>
-        <div className="text-muted-foreground mb-1 text-xs font-medium tracking-[0.15em] uppercase">
+        <div className="text-muted-foreground mb-1 text-xs font-medium">
           {t("goals:milestones.kicker")}
         </div>
         <CardTitle className="text-md leading-none tracking-tight">
@@ -95,7 +95,7 @@ export function SavingsMilestonesCard({
           <div className="relative mx-16 h-27">
             <div className="bg-muted absolute start-0 end-0 top-8 h-[3px] -translate-y-1/2 rounded-full" />
             <div
-              className="bg-success absolute start-0 top-8 h-[3px] -translate-y-1/2 rounded-full transition-[width] duration-500 ease-out"
+              className="bg-primary absolute start-0 top-8 h-[3px] -translate-y-1/2 rounded-full transition-[width] duration-500 ease-out"
               style={{ width: `${railFillPct}%` }}
             />
             {milestones.map((m, i) => {
@@ -103,7 +103,7 @@ export function SavingsMilestonesCard({
               return (
                 <div key={m.ratio}>
                   <div
-                    className={`text-2xs absolute top-0 -translate-x-1/2 font-semibold tracking-wider whitespace-nowrap uppercase rtl:translate-x-1/2 ${
+                    className={`absolute top-0 -translate-x-1/2 text-xs font-medium whitespace-nowrap rtl:translate-x-1/2 ${
                       m.reached ? "text-foreground" : "text-muted-foreground"
                     }`}
                     style={{ insetInlineStart: left }}
@@ -125,7 +125,7 @@ export function SavingsMilestonesCard({
                     </span>
                     <span
                       className={`mt-0.5 text-xs ${
-                        m.reached ? "text-success" : "text-muted-foreground"
+                        m.reached ? "text-foreground" : "text-muted-foreground"
                       }`}
                     >
                       {m.dateLabel}
@@ -142,7 +142,7 @@ export function SavingsMilestonesCard({
           <ol className="relative space-y-4">
             <span className="bg-muted absolute start-[0.9375rem] top-2 bottom-2 w-[2px] -translate-x-1/2 rounded-full rtl:translate-x-1/2" />
             <span
-              className="bg-success absolute start-[0.9375rem] top-2 w-[2px] -translate-x-1/2 rounded-full transition-[height] duration-500 ease-out rtl:translate-x-1/2"
+              className="bg-primary absolute start-[0.9375rem] top-2 w-[2px] -translate-x-1/2 rounded-full transition-[height] duration-500 ease-out rtl:translate-x-1/2"
               style={{ height: `calc((100% - 1rem) * ${railFillPct / 100})` }}
             />
             {milestones.map((m) => (
@@ -153,14 +153,14 @@ export function SavingsMilestonesCard({
                 <div className="min-w-0 flex-1 pt-0.5">
                   <div className="flex items-baseline justify-between gap-2">
                     <span
-                      className={`text-xs font-semibold tracking-wider uppercase ${
+                      className={`text-xs font-medium ${
                         m.reached ? "text-foreground" : "text-muted-foreground"
                       }`}
                     >
                       {m.label}
                     </span>
                     <span
-                      className={`text-xs ${m.reached ? "text-success" : "text-muted-foreground"}`}
+                      className={`text-xs ${m.reached ? "text-foreground" : "text-muted-foreground"}`}
                     >
                       {m.dateLabel}
                     </span>
@@ -186,7 +186,7 @@ function MilestoneDot({ milestone }: { milestone: SavingsMilestone }) {
       <span
         className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${
           reached
-            ? "border-success bg-success text-success-foreground"
+            ? "border-primary bg-primary text-primary-foreground"
             : "border-muted-foreground/40 bg-background text-muted-foreground"
         }`}
         aria-hidden
@@ -200,7 +200,7 @@ function MilestoneDot({ milestone }: { milestone: SavingsMilestone }) {
     <span
       className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors ${
         reached
-          ? "border-success bg-success text-success-foreground"
+          ? "border-primary bg-primary text-primary-foreground"
           : "border-muted-foreground/30 bg-background"
       }`}
       aria-hidden

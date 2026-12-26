@@ -492,7 +492,7 @@ const getColumns = (
       const value = showConvertedValues ? costBasis.base : costBasis.local;
       const currency = showConvertedValues ? holding.baseCurrency : holding.localCurrency;
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} isHidden={isHidden} />
           <div className="text-muted-foreground text-xs">{currency}</div>
         </div>
@@ -527,7 +527,7 @@ const getColumns = (
       const value = showConvertedValues ? cashFlow.base : cashFlow.local;
       const currency = showConvertedValues ? holding.baseCurrency : holding.localCurrency;
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} isHidden={isHidden} />
           <div className="text-muted-foreground text-xs">{currency}</div>
         </div>
@@ -561,7 +561,7 @@ const getColumns = (
       const value = showConvertedValues ? holding.realizedGain.base : holding.realizedGain.local;
       const currency = showConvertedValues ? holding.baseCurrency : holding.localCurrency;
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
           <div className="text-muted-foreground text-xs">{currency}</div>
         </div>
@@ -652,7 +652,7 @@ const getColumns = (
         assetTypeKey === "MONEY_MARKET_DEBT";
       const isEtfOrFund = assetTypeKey === "ETF" || assetTypeKey === "FUND_MUTUAL";
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <QuantityDisplay value={holding.quantity} isHidden={isHidden} />
           <span className="text-muted-foreground text-xs">
             {isOption
@@ -692,7 +692,7 @@ const getColumns = (
       const price = holding.price ?? null;
       const currency = holding.localCurrency;
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           {price == null ? (
             <span className="text-muted-foreground">—</span>
           ) : (
@@ -727,7 +727,7 @@ const getColumns = (
       const averagePrice = getAveragePrice(row.original);
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           {averagePrice == null ? (
             <span className="text-muted-foreground">-</span>
           ) : (
@@ -771,7 +771,7 @@ const getColumns = (
       const currency = holding.localCurrency;
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} isHidden={isHidden} />
           <div className="text-xs text-transparent">-</div>
         </div>
@@ -802,7 +802,7 @@ const getColumns = (
       const holding = row.original;
       if (isClosedPosition(holding)) {
         return (
-          <div className="flex min-h-10 flex-col items-end justify-center px-4">
+          <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
             <span className="text-muted-foreground">—</span>
             <span className="text-muted-foreground text-xs">{t("holdings:closed")}</span>
           </div>
@@ -815,7 +815,7 @@ const getColumns = (
       );
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} isHidden={isHidden} />
           <div className="text-muted-foreground text-xs">{currency}</div>
         </div>
@@ -852,7 +852,7 @@ const getColumns = (
       isClosedPosition(row.original) ? (
         <div className="text-muted-foreground px-4 text-end">—</div>
       ) : (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <span className="font-medium tabular-nums">
             {row.original.weight == null ? "—" : formatting.formatPercent(row.original.weight)}
           </span>
@@ -888,7 +888,7 @@ const getColumns = (
         : holding.totalGainPct;
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
           <HoldingPerformancePercent variant="badge" className={PERCENT_BADGE} value={percentage} />
         </div>
@@ -932,7 +932,7 @@ const getColumns = (
         : holding.totalReturnPct;
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
           <HoldingPerformancePercent variant="badge" className={PERCENT_BADGE} value={percentage} />
         </div>
@@ -968,7 +968,7 @@ const getColumns = (
       const currency = showConvertedValues ? holding.baseCurrency : holding.localCurrency;
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
           <GainPercent
             variant="badge"
@@ -1013,7 +1013,7 @@ const getColumns = (
         : holding.unrealizedGainPct;
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
           <HoldingPerformancePercent variant="badge" className={PERCENT_BADGE} value={percentage} />
         </div>
@@ -1054,7 +1054,7 @@ const getColumns = (
         : holding.realizedGainPct;
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
           <HoldingPerformancePercent variant="badge" className={PERCENT_BADGE} value={percentage} />
         </div>
@@ -1088,7 +1088,7 @@ const getColumns = (
       const currency = showConvertedValues ? holding.baseCurrency : holding.localCurrency;
 
       return (
-        <div className="flex min-h-10 flex-col items-end justify-center px-4">
+        <div className="flex min-h-10 flex-col items-end justify-center px-4 whitespace-nowrap">
           <AmountDisplay value={value} currency={currency} colorFormat={true} isHidden={isHidden} />
           <div className="text-xs text-transparent">-</div>
         </div>

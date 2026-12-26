@@ -103,7 +103,7 @@ export function LoanTermsStrip({
   return (
     <Card data-testid="loan-terms-history" aria-label={t("asset:loanEvents.terms")} role="region">
       <CardHeader className="flex flex-row items-baseline justify-between space-y-0 pb-3">
-        <CardTitle className="text-lg font-bold">{t("asset:loanEvents.terms")}</CardTitle>
+        <CardTitle className="text-lg font-semibold">{t("asset:loanEvents.terms")}</CardTitle>
         <span className="text-muted-foreground text-xs">
           {month(origination)} – {month(timelineEnd)}
         </span>

@@ -323,9 +323,7 @@ function BudgetSummary({
     <section className={cn(cardSurfaceClassName, "overflow-hidden p-3 sm:p-4")}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-muted-foreground text-2xs font-semibold tracking-[0.08em] uppercase">
-            {headingLabel}
-          </div>
+          <div className="text-muted-foreground text-xs font-medium">{headingLabel}</div>
           <div className="mt-0.5 flex items-baseline gap-1.5">
             <span className="text-foreground truncate text-lg font-semibold tracking-tight tabular-nums sm:text-xl">
               <PrivacyAmount value={planned} currency={currency} />
@@ -647,9 +645,7 @@ function GroupBudgetSection({
           <div className="text-sm font-semibold tabular-nums">
             <PrivacyAmount value={groupAllocation(row)} currency={currency} />
           </div>
-          <div className="text-muted-foreground text-2xs tracking-wide uppercase">
-            {totalSuffix}
-          </div>
+          <div className="text-muted-foreground text-xs">{totalSuffix}</div>
         </div>
 
         {mode === "setup" && (
@@ -668,7 +664,7 @@ function GroupBudgetSection({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuGroup>
-                <DropdownMenuLabel className="text-muted-foreground/70 text-2xs font-normal tracking-wide uppercase">
+                <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
                   {t("spending:budgetEditor.categoryCount", { count: row.categories.length })}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -1029,7 +1025,7 @@ function AddCategoryRow({
               emptyState
             ) : (
               <>
-                <div className="text-muted-foreground border-border/60 text-2xs border-b px-3 py-2 font-medium tracking-widest uppercase">
+                <div className="text-muted-foreground border-border/60 border-b px-3 py-2 text-xs font-medium">
                   {t("spending:budgetEditor.moveExistingCategory")}
                 </div>
                 {list}
@@ -1155,9 +1151,7 @@ function GroupEditDialogBody({
 
       <div className="space-y-4 py-2">
         <div className="space-y-1.5">
-          <label className="text-muted-foreground text-2xs font-semibold tracking-wide uppercase">
-            {t("common:name")}
-          </label>
+          <label className="text-muted-foreground text-xs font-medium">{t("common:name")}</label>
           <div className="bg-muted/60 border-border/60 focus-within:ring-ring/50 flex h-9 items-center rounded-md border px-3 transition-shadow focus-within:ring-2">
             <input
               type="text"
@@ -1176,14 +1170,14 @@ function GroupEditDialogBody({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-muted-foreground text-2xs font-semibold tracking-wide uppercase">
+          <label className="text-muted-foreground text-xs font-medium">
             {t("spending:category.color")}
           </label>
           <GroupColorSwatchGrid value={draftColor} onChange={setDraftColor} />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-muted-foreground text-2xs font-semibold tracking-wide uppercase">
+          <label className="text-muted-foreground text-xs font-medium">
             {t("spending:category.icon")}
           </label>
           <IconPicker value={draftIcon} accent={draftColor} onChange={setDraftIcon} />
@@ -1451,7 +1445,7 @@ function BudgetCategoryLine({
                 value={row.groupId ?? ""}
                 onValueChange={(value) => onMoveCategory(row, value)}
               >
-                <DropdownMenuLabel className="text-2xs font-semibold tracking-wide uppercase">
+                <DropdownMenuLabel className="text-xs font-medium">
                   {t("spending:budgetEditor.moveToGroup")}
                 </DropdownMenuLabel>
                 {groups.map((group) => (
@@ -2025,7 +2019,7 @@ function TotalLine({
 }) {
   return (
     <div className="flex min-w-0 flex-col">
-      <span className="text-muted-foreground text-2xs tracking-wide uppercase">{label}</span>
+      <span className="text-muted-foreground text-xs">{label}</span>
       <span
         className={cn(
           "truncate text-sm font-semibold tabular-nums",
@@ -2042,9 +2036,7 @@ function PanelHeader({ title, icon }: { title: string; icon: ReactNode }) {
   return (
     <div className="flex items-center gap-1.5">
       <span className="text-muted-foreground">{icon}</span>
-      <h2 className="text-muted-foreground text-2xs font-semibold tracking-[0.08em] uppercase">
-        {title}
-      </h2>
+      <h2 className="text-muted-foreground text-xs font-medium">{title}</h2>
     </div>
   );
 }

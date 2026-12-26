@@ -172,6 +172,9 @@ test("account activities keep the column header below the page header", async ({
   // The table fits, so nothing is cut off at its right edge.
   expect(await sidewaysScroll(page)).toMatchObject({ overflows: false, lastColumnVisible: true });
 
+  // The open sidebar leaves room for the default columns only.
+  await page.getByRole("button", { name: "Collapse Sidebar" }).click();
+
   // Too narrow for every column (the hidden Currency column adds width, so
   // this doesn't hinge on a few pixels): the table scrolls sideways instead.
   // Its header then pins to the table's own box, so it must stay at the

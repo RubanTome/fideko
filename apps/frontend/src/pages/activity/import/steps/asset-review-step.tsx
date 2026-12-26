@@ -129,7 +129,7 @@ function NeedsFixingRow({
         />
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <span className="font-mono text-sm font-bold tracking-tight">{symbol}</span>
+            <span className="font-mono text-sm font-semibold tracking-tight">{symbol}</span>
             <span className="text-2xs bg-warning-subtle text-warning-subtle-foreground rounded px-1.5 py-0.5 font-semibold">
               {countLabel}
             </span>
@@ -237,7 +237,7 @@ function AutoResolvedRow({
         />
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <span className="font-mono text-sm font-bold tracking-tight">{symbol}</span>
+            <span className="font-mono text-sm font-semibold tracking-tight">{symbol}</span>
             <span className="text-2xs bg-info-subtle text-info-subtle-foreground rounded px-1.5 py-0.5 font-semibold">
               {countLabel}
             </span>
@@ -259,7 +259,7 @@ function AutoResolvedRow({
       ) : (
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           {item.resolutionSource === "mark_custom" && (
-            <span className="text-2xs border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-semibold tracking-wide uppercase">
+            <span className="border-warning-subtle-border bg-warning-subtle text-warning-subtle-foreground inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-medium">
               <Icons.Tag className="h-3 w-3 shrink-0" />
               {t("activity:import.assets.custom")}
             </span>
@@ -362,7 +362,7 @@ function ReadyAssetRow({
         />
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <span className="font-mono text-sm font-bold tracking-tight">{symbol}</span>
+            <span className="font-mono text-sm font-semibold tracking-tight">{symbol}</span>
             <span
               className={cn(
                 badgeVariants({ variant: "success-subtle" }),
@@ -733,7 +733,7 @@ export function AssetReviewStep({ isHoldingsMode = false }: AssetReviewStepProps
             >
               <Icons.AlertTriangle className="text-warning mt-0.5 h-3.5 w-3.5 shrink-0" />
               <div className="flex-1">
-                <span className="text-warning-subtle-foreground text-xs font-semibold tracking-wider uppercase">
+                <span className="text-warning-subtle-foreground text-xs font-medium">
                   {t("activity:import.assets.needsFixing")}
                 </span>
                 <p className="text-muted-foreground text-2xs mt-0.5">
@@ -753,7 +753,7 @@ export function AssetReviewStep({ isHoldingsMode = false }: AssetReviewStepProps
                 <Icons.Tag className="h-3 w-3 shrink-0" />
                 {t("activity:import.assets.markAllCustom")}
               </Button>
-              <span className="text-2xs bg-warning-subtle text-warning-subtle-foreground rounded-full px-2 py-0.5 font-bold">
+              <span className="text-2xs bg-warning-subtle text-warning-subtle-foreground rounded-full px-2 py-0.5 font-semibold">
                 {needsFixing.length}
               </span>
               <button
@@ -834,7 +834,7 @@ export function AssetReviewStep({ isHoldingsMode = false }: AssetReviewStepProps
               >
                 <Icons.Sparkles className="text-info mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <div className="flex-1">
-                  <span className="text-info-subtle-foreground text-xs font-semibold tracking-wider uppercase">
+                  <span className="text-info-subtle-foreground text-xs font-medium">
                     {t("activity:import.assets.newAssets")}
                   </span>
                   <p className="text-muted-foreground text-2xs mt-0.5">
@@ -843,12 +843,12 @@ export function AssetReviewStep({ isHoldingsMode = false }: AssetReviewStepProps
                 </div>
                 <div className="flex items-center gap-1.5">
                   {suspiciousCount > 0 && (
-                    <span className="text-2xs bg-warning-subtle text-warning-subtle-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold">
+                    <span className="text-2xs bg-warning-subtle text-warning-subtle-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold">
                       <Icons.AlertTriangle className="h-3 w-3" />
                       {suspiciousCount}
                     </span>
                   )}
-                  <span className="text-2xs bg-info-subtle text-info-subtle-foreground rounded-full px-2 py-0.5 font-bold">
+                  <span className="text-2xs bg-info-subtle text-info-subtle-foreground rounded-full px-2 py-0.5 font-semibold">
                     {autoResolvedItems.length}
                   </span>
                 </div>
@@ -922,7 +922,7 @@ export function AssetReviewStep({ isHoldingsMode = false }: AssetReviewStepProps
           >
             <Icons.CheckCircle className="text-success mt-0.5 h-3.5 w-3.5 shrink-0" />
             <div className="flex-1">
-              <span className="text-success text-xs font-semibold tracking-wider uppercase">
+              <span className="text-success text-xs font-medium">
                 {t("activity:import.assets.existingAssets")}
               </span>
               <p className="text-muted-foreground text-2xs mt-0.5">
@@ -930,7 +930,7 @@ export function AssetReviewStep({ isHoldingsMode = false }: AssetReviewStepProps
               </p>
             </div>
             <span
-              className={cn(badgeVariants({ variant: "success-subtle" }), "text-2xs font-bold")}
+              className={cn(badgeVariants({ variant: "success-subtle" }), "text-2xs font-semibold")}
             >
               {existingItems.length}
             </span>

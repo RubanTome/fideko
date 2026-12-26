@@ -149,9 +149,7 @@ function SidebarTotalRow({ amount, currency }: { amount: number; currency: strin
   const { t } = useTranslation();
   return (
     <div className="flex items-center justify-between gap-3 py-3">
-      <span className="text-muted-foreground text-xs tracking-[0.15em] uppercase">
-        {t("common:total")}
-      </span>
+      <span className="text-muted-foreground text-xs">{t("common:total")}</span>
       <div className="whitespace-nowrap tabular-nums">
         <span className="text-foreground text-sm font-semibold">
           {formatting.formatAmount(amount, currency)}
@@ -345,11 +343,7 @@ function SidebarCard({
     <Card>
       <CardHeader className="flex-row items-start justify-between pb-4">
         <div className="min-w-0">
-          {kicker && (
-            <div className="text-muted-foreground mb-1 text-xs font-medium tracking-[0.15em] uppercase">
-              {kicker}
-            </div>
-          )}
+          {kicker && <div className="text-muted-foreground mb-1 text-xs font-medium">{kicker}</div>}
           <CardTitle className="text-md leading-none tracking-tight">{title}</CardTitle>
         </div>
         {editing ? (
@@ -1727,7 +1721,7 @@ export function SidebarConfigurator({
 
             {taxBucketBalances && taxBucketTotal > 0 && (
               <div className="border-t pt-3">
-                <p className="text-muted-foreground text-2xs mb-1.5 flex items-center gap-1 tracking-wider uppercase">
+                <p className="text-muted-foreground mb-1.5 flex items-center gap-1 text-xs">
                   {t("goals:sidebar.taxes.account_buckets")}
                   <Tooltip>
                     <TooltipTrigger

@@ -410,7 +410,7 @@ export function CategorizationProposalsContentImpl({
 
           {visibleUnproposed.length > 0 && (
             <div className="mt-3 border-t pt-2">
-              <p className="text-muted-foreground text-2xs px-4 pb-1 tracking-wide uppercase">
+              <p className="text-muted-foreground px-4 pb-1 text-xs">
                 {t("ai:categorization.needsManualChoice", { count: visibleUnproposed.length })}
               </p>
               {visibleUnproposed.map((row) => (

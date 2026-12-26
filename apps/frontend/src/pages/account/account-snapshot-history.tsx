@@ -164,7 +164,7 @@ export function AccountSnapshotHistory({
     <>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold">{t("account:snapshot.history_title")}</h3>
+          <h3 className="text-lg font-semibold">{t("account:snapshot.history_title")}</h3>
           <p className="text-muted-foreground text-sm">{t("account:snapshot.history_desc")}</p>
         </div>
         {canEditSnapshots && onAddSnapshot && (

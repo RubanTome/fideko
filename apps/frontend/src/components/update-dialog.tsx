@@ -204,7 +204,7 @@ export function UpdateDialog() {
 
             {/* Title */}
             <div className="mb-3 space-y-3">
-              <h2 className="text-foreground text-2xl font-bold text-balance">
+              <h2 className="text-foreground text-2xl font-semibold text-balance">
                 {t("common:component.new_update_available")}
               </h2>
             </div>

@@ -59,7 +59,7 @@ export function RetirementSnapshotTable({
     <Card>
       <CardHeader className="flex-row items-start justify-between pb-3">
         <div>
-          <div className="text-muted-foreground text-2xs mb-0.5 font-semibold tracking-wider uppercase">
+          <div className="text-muted-foreground mb-0.5 text-xs font-medium">
             {t("goals:snapshot.table")}
           </div>
           <CardTitle className="text-sm">{t("goals:snapshot.title")}</CardTitle>

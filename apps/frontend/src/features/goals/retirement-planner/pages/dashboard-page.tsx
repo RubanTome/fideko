@@ -649,17 +649,17 @@ export default function DashboardPage({
                   </div>
 
                   {/* Sentence-style verdict */}
-                  <h1 className="max-w-[95%] font-serif text-2xl leading-[1.15] font-normal tracking-tight">
+                  <h1 className="max-w-[95%] text-2xl leading-tight font-semibold tracking-tight">
                     {isTraditionalMode ? (
                       traditionalStatus === "shortfall" &&
                       spendingShortfallAge != null &&
                       goalShortfall <= 0 ? (
                         <>
                           {t("goals:dashboard.verdict.spending_gap_prefix")}{" "}
-                          <span className={`font-medium ${statusAccent} whitespace-nowrap`}>
+                          <span className={`${statusAccent} whitespace-nowrap`}>
                             {t("goals:dashboard.verdict.age", { age: spendingShortfallAge })}
                           </span>
-                          <span className="text-muted-foreground font-sans text-[0.6em] font-normal italic">
+                          <span className="text-muted-foreground text-base font-normal tracking-normal">
                             {" "}
                             {t("goals:dashboard.verdict.spending_gap_suffix", {
                               age: plan.personal.planningHorizonAge,
@@ -671,10 +671,10 @@ export default function DashboardPage({
                           {t("goals:dashboard.verdict.short_prefix", {
                             age: plan.personal.targetRetirementAge,
                           })}{" "}
-                          <span className={`font-medium ${statusAccent} whitespace-nowrap`}>
+                          <span className={`${statusAccent} whitespace-nowrap`}>
                             {formatting.formatCompactAmount(goalShortfall, currency)}
                           </span>
-                          <span className="text-muted-foreground font-sans text-[0.6em] font-normal italic">
+                          <span className="text-muted-foreground text-base font-normal tracking-normal">
                             {" "}
                             {t("goals:dashboard.verdict.short_suffix", {
                               age: plan.personal.planningHorizonAge,
@@ -684,12 +684,12 @@ export default function DashboardPage({
                       ) : traditionalStatus === "depleted" ? (
                         <>
                           {t("goals:dashboard.verdict.depleted_prefix")}{" "}
-                          <span className={`font-medium ${statusAccent} whitespace-nowrap`}>
+                          <span className={`${statusAccent} whitespace-nowrap`}>
                             {t("goals:dashboard.verdict.age", {
                               age: retirementOverview.failureAge ?? firstUnfundedAge,
                             })}
                           </span>
-                          <span className="text-muted-foreground font-sans text-[0.6em] font-normal italic">
+                          <span className="text-muted-foreground text-base font-normal tracking-normal">
                             {" "}
                             {t("goals:dashboard.verdict.depleted_suffix", {
                               age: plan.personal.targetRetirementAge,
@@ -701,10 +701,10 @@ export default function DashboardPage({
                           {t("goals:dashboard.verdict.surplus_prefix", {
                             age: plan.personal.targetRetirementAge,
                           })}{" "}
-                          <span className={`font-medium ${statusAccent} whitespace-nowrap`}>
+                          <span className={`${statusAccent} whitespace-nowrap`}>
                             {formatting.formatCompactAmount(goalSurplus, currency)}
                           </span>
-                          <span className="text-muted-foreground font-sans text-[0.6em] font-normal italic">
+                          <span className="text-muted-foreground text-base font-normal tracking-normal">
                             {" "}
                             {t("goals:dashboard.verdict.surplus_suffix")}
                           </span>
@@ -712,12 +712,12 @@ export default function DashboardPage({
                       ) : (
                         <>
                           {t("goals:dashboard.verdict.on_track_prefix")}{" "}
-                          <span className={`font-medium ${statusAccent} whitespace-nowrap`}>
+                          <span className={`${statusAccent} whitespace-nowrap`}>
                             {t("goals:dashboard.verdict.age", {
                               age: plan.personal.targetRetirementAge,
                             })}
                           </span>
-                          <span className="text-muted-foreground font-sans text-[0.6em] font-normal italic">
+                          <span className="text-muted-foreground text-base font-normal tracking-normal">
                             {" "}
                             {t("goals:dashboard.verdict.on_track_suffix")}
                           </span>
@@ -726,10 +726,10 @@ export default function DashboardPage({
                     ) : isFinanciallyIndependent ? (
                       <>
                         {t("goals:dashboard.verdict.fi_reached_prefix")}{" "}
-                        <span className={`font-medium ${statusAccent} whitespace-nowrap`}>
+                        <span className={`${statusAccent} whitespace-nowrap`}>
                           {t("goals:dashboard.verdict.financial_independence")}
                         </span>
-                        <span className="text-muted-foreground font-sans text-[0.6em] font-normal italic">
+                        <span className="text-muted-foreground text-base font-normal tracking-normal">
                           {" "}
                           {t("goals:dashboard.verdict.fi_reached_suffix")}
                         </span>
@@ -740,18 +740,18 @@ export default function DashboardPage({
                         i18nKey="goals:dashboard.verdict.fi_projected"
                         values={{ age: effectiveFiAge }}
                         components={{
-                          age: <span className={`font-medium ${statusAccent} whitespace-nowrap`} />,
+                          age: <span className={`${statusAccent} whitespace-nowrap`} />,
                         }}
                       />
                     ) : (
                       <>
                         {t("goals:dashboard.verdict.not_reachable_prefix")}{" "}
-                        <span className={`font-medium ${statusAccent} whitespace-nowrap`}>
+                        <span className={`${statusAccent} whitespace-nowrap`}>
                           {t("goals:dashboard.verdict.age", {
                             age: plan.personal.planningHorizonAge,
                           })}
                         </span>
-                        <span className="text-muted-foreground font-sans text-[0.6em] font-normal italic">
+                        <span className="text-muted-foreground text-base font-normal tracking-normal">
                           {" "}
                           {t("goals:dashboard.verdict.not_reachable_suffix")}
                         </span>
@@ -841,7 +841,7 @@ export default function DashboardPage({
                   <div className="mt-4">
                     <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                       <div className="flex items-baseline gap-2">
-                        <span className="text-muted-foreground text-2xs tracking-wider uppercase">
+                        <span className="text-muted-foreground text-xs">
                           {t("goals:dashboard.progress.portfolio_today")}
                         </span>
                         <span className="text-sm font-semibold tabular-nums">
@@ -852,7 +852,7 @@ export default function DashboardPage({
                         <Tooltip>
                           <TooltipTrigger
                             render={
-                              <span className="text-muted-foreground text-2xs cursor-help tracking-wider uppercase underline decoration-dotted underline-offset-2" />
+                              <span className="text-muted-foreground cursor-help text-xs underline decoration-dotted underline-offset-2" />
                             }
                           >
                             {isTraditionalMode
@@ -893,7 +893,7 @@ export default function DashboardPage({
                     </div>
                     <div className="bg-muted/60 relative h-2.5 overflow-hidden rounded-md border">
                       <div
-                        className="bg-success absolute inset-y-0 start-0 transition-[width] duration-500"
+                        className="bg-primary absolute inset-y-0 start-0 transition-[width] duration-500"
                         style={{ width: `${Math.min(progress * 100, 100)}%` }}
                       />
                       {!isTraditionalMode &&
@@ -948,7 +948,7 @@ export default function DashboardPage({
               <CardHeader className="pb-2">
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                   <div>
-                    <div className="text-muted-foreground text-2xs mb-0.5 font-semibold tracking-wider uppercase">
+                    <div className="text-muted-foreground mb-0.5 text-xs font-medium">
                       {t("goals:dashboard.chart.projection_age_range", {
                         start: plan.personal.currentAge,
                         end: plan.personal.planningHorizonAge,
@@ -1120,9 +1120,7 @@ export default function DashboardPage({
                   return (
                     <div key={m.key} className="p-4">
                       <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                        <span className="text-muted-foreground text-2xs font-semibold tracking-wider uppercase">
-                          {m.label}
-                        </span>
+                        <span className="text-muted-foreground text-xs font-medium">{m.label}</span>
                         <Tooltip>
                           <TooltipTrigger
                             render={
@@ -1142,7 +1140,7 @@ export default function DashboardPage({
                         {reached && (
                           <Badge
                             variant="default"
-                            className="text-2xs bg-success hover:bg-success h-3.5 px-1.5 font-semibold tracking-wider"
+                            className="text-2xs bg-success hover:bg-success h-3.5 px-1.5 font-medium"
                           >
                             {t("goals:dashboard.milestone.done")}
                           </Badge>
@@ -1153,7 +1151,7 @@ export default function DashboardPage({
                       </div>
                       <div className="bg-muted/60 mt-2 h-[3px] overflow-hidden rounded-sm">
                         <div
-                          className={`h-full transition-[width] duration-500 ${reached ? "bg-success" : "bg-success"}`}
+                          className="bg-primary h-full transition-[width] duration-500"
                           style={{ width: `${pct * 100}%`, opacity: 0.85 }}
                         />
                       </div>
@@ -1171,7 +1169,7 @@ export default function DashboardPage({
               <div className="min-w-0">
                 <div className="mb-1 flex items-center gap-2">
                   <Icons.CreditCard className="text-muted-foreground h-3.5 w-3.5" />
-                  <div className="text-muted-foreground text-2xs font-medium tracking-[0.15em] uppercase">
+                  <div className="text-muted-foreground text-xs font-medium">
                     {t("goals:dashboard.coverage.kicker")}
                   </div>
                 </div>
@@ -1266,7 +1264,7 @@ export default function DashboardPage({
                     })}
                     {coveragePortfolioPct > 0 && (
                       <div
-                        className="bg-success h-full transition-[width] duration-500"
+                        className="bg-primary h-full transition-[width] duration-500"
                         style={{ width: `${coveragePortfolioPct}%` }}
                         title={t("goals:dashboard.coverage.portfolio_withdrawal_title", {
                           pct: numberFormatting.formatPercent(coveragePortfolioPct / 100, {
@@ -1303,7 +1301,7 @@ export default function DashboardPage({
                     )}
                     {coveragePortfolioPct > 0 && (
                       <span className="flex items-center gap-1.5">
-                        <span className="bg-success inline-block h-2 w-2 rounded-sm" />
+                        <span className="bg-primary inline-block h-2 w-2 rounded-sm" />
                         {t("goals:dashboard.coverage.portfolio_pct", {
                           pct: numberFormatting.formatPercent(coveragePortfolioPct / 100, {
                             digits: 0,
@@ -1334,7 +1332,7 @@ export default function DashboardPage({
                   <div className="grid gap-4 lg:grid-cols-2">
                     {/* Expense breakdown — no color dots */}
                     <div className="min-w-0">
-                      <div className="text-muted-foreground text-2xs mb-1.5 font-semibold tracking-[0.14em] uppercase">
+                      <div className="text-muted-foreground mb-1.5 text-xs font-medium">
                         {t("goals:dashboard.coverage.spending_schedule")}
                       </div>
                       <div className="divide-border divide-y">
@@ -1373,7 +1371,7 @@ export default function DashboardPage({
 
                     {/* Income schedule + current-age funding sources */}
                     <div className="min-w-0 border-t pt-3 lg:border-s lg:border-t-0 lg:ps-4 lg:pt-0">
-                      <div className="text-muted-foreground text-2xs mb-1.5 font-semibold tracking-[0.14em] uppercase">
+                      <div className="text-muted-foreground mb-1.5 text-xs font-medium">
                         {t("goals:dashboard.coverage.income_schedule")}
                       </div>
                       <div className="space-y-1.5">
@@ -1441,7 +1439,7 @@ export default function DashboardPage({
                           coverageShortfallMonthly > 0 ||
                           coverageEstimatedTaxesMonthly > 0) && (
                           <div className="border-border mt-2 flex items-center justify-between gap-3 border-t pt-2">
-                            <div className="text-muted-foreground text-2xs font-semibold tracking-[0.14em] uppercase">
+                            <div className="text-muted-foreground text-xs font-medium">
                               {t("goals:dashboard.coverage.funding_at_age", {
                                 age: fireAgeForBudget,
                               })}
@@ -1477,7 +1475,7 @@ export default function DashboardPage({
                         {coveragePortfolioAppliedMonthly > 0 && (
                           <div className="flex items-center justify-between gap-3 text-sm">
                             <span className="flex min-w-0 items-center gap-2">
-                              <span className="bg-success inline-block h-2 w-2 shrink-0 rounded-sm" />
+                              <span className="bg-primary inline-block h-2 w-2 shrink-0 rounded-sm" />
                               <span className="text-foreground truncate font-medium">
                                 {t("goals:dashboard.coverage.portfolio_withdrawal")}
                               </span>

@@ -221,7 +221,7 @@ export function HoldingsTable({ report, taxonomyId }: HoldingsTableProps) {
         <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-muted-foreground text-2xs border-b tracking-wider uppercase">
+              <tr className="text-muted-foreground border-b text-xs">
                 <th className="py-2.5 ps-6 pe-3 text-start font-medium">
                   {t("allocation:holdings.colHolding")}
                 </th>

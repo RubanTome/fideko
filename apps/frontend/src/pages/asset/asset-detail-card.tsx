@@ -64,9 +64,7 @@ interface AssetDetailProps {
 }
 
 const SectionHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="text-muted-foreground mb-2 text-xs font-medium tracking-wider uppercase">
-    {children}
-  </div>
+  <div className="text-muted-foreground mb-2 text-xs font-medium">{children}</div>
 );
 
 const AssetDetailCard: React.FC<AssetDetailProps> = ({ assetData, className }) => {
@@ -215,7 +213,7 @@ const AssetDetailCard: React.FC<AssetDetailProps> = ({ assetData, className }) =
       <CardHeader className="flex flex-row items-center justify-between pb-0">
         {/* When a long quantity and value don't fit side by side (larger text sizes), the
             value wraps under the quantity, still at the end, instead of running into it. */}
-        <CardTitle className="flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-2 text-lg font-bold">
+        <CardTitle className="flex w-full flex-wrap items-start justify-between gap-x-4 gap-y-2 text-lg font-semibold">
           <div>
             <div>
               <QuantityDisplay value={numShares} isHidden={isBalanceHidden} />
@@ -313,7 +311,7 @@ const AssetDetailCard: React.FC<AssetDetailProps> = ({ assetData, className }) =
                   <span className="text-muted-foreground text-xs">
                     {t("asset:detailCard.high")}
                   </span>
-                  <div className="text-gain text-sm font-medium">
+                  <div className="text-sm font-medium">
                     <PriceDisplay
                       value={quote.high}
                       currency={quoteCurrency ?? currency}
@@ -323,7 +321,7 @@ const AssetDetailCard: React.FC<AssetDetailProps> = ({ assetData, className }) =
                 </div>
                 <div className="flex flex-col items-end">
                   <span className="text-muted-foreground text-xs">{t("asset:detailCard.low")}</span>
-                  <div className="text-loss text-sm font-medium">
+                  <div className="text-sm font-medium">
                     <PriceDisplay
                       value={quote.low}
                       currency={quoteCurrency ?? currency}

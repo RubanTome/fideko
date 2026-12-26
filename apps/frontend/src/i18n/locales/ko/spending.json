@@ -705,8 +705,8 @@
     "deltaDollar": "Δ $",
     "impact": "영향",
     "deltaPct": "Δ %",
-    "combinedVs": "{{current}} VS {{prior}}",
-    "combinedMonths": "{{months}}개월 VS 이전 {{months}}개월",
+    "combinedVs": "{{current}} vs {{prior}}",
+    "combinedMonths": "{{months}}개월 vs 이전 {{months}}개월",
     "showMore_other": "{{count}}건 더 보기 →"
   },
   "whereIAm": {

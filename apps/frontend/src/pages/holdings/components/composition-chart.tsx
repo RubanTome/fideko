@@ -232,7 +232,7 @@ const CompositionTooltip = ({ active, payload, settings }: TooltipProps) => {
           {/* Header with symbol and name */}
           <div className="space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-primary text-sm font-bold">{data.symbol}</span>
+              <span className="text-primary text-sm font-semibold">{data.symbol}</span>
               <span className="text-muted-foreground text-xs">
                 {data.asOfDate ? dateFormatting.formatCalendarDate(data.asOfDate) : ""}
               </span>
@@ -347,9 +347,7 @@ export function PortfolioComposition({ holdings, isLoading }: PortfolioCompositi
         <CardHeader className="flex flex-row items-center justify-between space-y-0">
           <div className="flex items-center space-x-2">
             <Icons.LayoutDashboard className="text-muted-foreground h-4 w-4" />
-            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wider uppercase">
-              {t("holdings:composition")}
-            </CardTitle>
+            <CardTitle className="text-base font-semibold">{t("holdings:composition")}</CardTitle>
           </div>
           <div className="flex items-center space-x-3">
             <Skeleton className="h-8 w-8 rounded-full" />
@@ -389,9 +387,7 @@ export function PortfolioComposition({ holdings, isLoading }: PortfolioCompositi
     <Card>
       <CardHeader className="flex shrink-0 flex-row flex-wrap items-center justify-between gap-2 space-y-0">
         <div className="flex items-center space-x-2">
-          <CardTitle className="text-muted-foreground text-sm font-medium tracking-wider uppercase">
-            {t("holdings:composition")}
-          </CardTitle>
+          <CardTitle className="text-base font-semibold">{t("holdings:composition")}</CardTitle>
         </div>
         <div className="flex items-center space-x-3">
           <DisplayModeToggle displayMode={displayMode} onToggle={toggleDisplayMode} />

@@ -208,9 +208,7 @@ export function DrillableAccountChart({
     <Card className="overflow-hidden backdrop-blur-sm">
       <CardHeader className="px-5 pt-5 pb-1">
         {isAtRoot ? (
-          <CardTitle className="text-muted-foreground text-xs font-semibold tracking-[0.18em] uppercase">
-            {t("holdings:accounts")}
-          </CardTitle>
+          <CardTitle className="text-base font-semibold">{t("holdings:accounts")}</CardTitle>
         ) : (
           <AllocationBreadcrumb
             path={path}

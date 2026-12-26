@@ -39,7 +39,7 @@ import { badgeVariants } from "@wealthfolio/ui";
 import { Card } from "@wealthfolio/ui/components/ui/card";
 
 const CARD_CLASS = "p-5";
-const LABEL_CLASS = "text-muted-foreground/70 text-2xs font-semibold uppercase tracking-[0.12em]";
+const LABEL_CLASS = "text-muted-foreground text-xs font-medium";
 
 const SPARK_MARGIN = { top: 2, right: 0, left: 0, bottom: 0 };
 
@@ -224,10 +224,7 @@ function renderHeadlineFragments(
         return <span key={i}>{f.text}</span>;
       case "amount":
         return (
-          <span
-            key={i}
-            className={cn("whitespace-nowrap font-serif font-medium", toneClass(f.tone))}
-          >
+          <span key={i} className={cn("whitespace-nowrap font-semibold", toneClass(f.tone))}>
             <PrivacyAmount value={f.value} currency={currency} />
           </span>
         );
@@ -235,10 +232,7 @@ function renderHeadlineFragments(
         const d = f.descriptor.descriptor;
         const phrase = describeMoverPhrase(d, currency, isBalanceHidden, t, formatting);
         return (
-          <span
-            key={i}
-            className={cn("whitespace-nowrap font-serif font-medium", toneClass(f.tone))}
-          >
+          <span key={i} className={cn("whitespace-nowrap font-semibold", toneClass(f.tone))}>
             {f.descriptor.name} {phrase}
           </span>
         );
@@ -635,7 +629,6 @@ const SparklineRow = memo(function SparklineRow({
   const { t } = useTranslation();
   const { isBalanceHidden } = useBalancePrivacy();
   const color = row.color ?? "var(--muted-foreground)";
-  const tintBg = row.color ? `${row.color}14` : "var(--muted)";
   const gradId = `wc-spark-${row.id.replace(/[^a-z0-9]/gi, "_")}`;
   const pill =
     showPill && row.descriptor
@@ -661,7 +654,6 @@ const SparklineRow = memo(function SparklineRow({
         "flex flex-col gap-1.5 px-4 pb-4 pt-3",
         clickable && "hover:bg-muted/40 cursor-pointer transition-colors",
       )}
-      style={{ backgroundImage: `linear-gradient(to bottom, ${tintBg}, transparent 70%)` }}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -745,7 +737,7 @@ function ComparisonTable({
     <Card className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-border/40 text-muted-foreground/70 text-2xs border-b font-semibold tracking-[0.12em] uppercase">
+          <tr className="border-border/40 text-muted-foreground border-b text-xs font-medium">
             <th className="px-3 py-3 text-start md:px-4">{t("spending:filters.category")}</th>
             <th className="px-2 py-3 text-end md:px-3">{labels.current}</th>
             <th className="px-2 py-3 text-end md:px-3">{labels.prior}</th>
@@ -886,8 +878,8 @@ function buildPeriodLabels(
       current,
       prior,
       combined: t("spending:whatChanged.combinedVs", {
-        current: current.toUpperCase(),
-        prior: prior.toUpperCase(),
+        current,
+        prior,
       }),
     };
   }
@@ -901,8 +893,8 @@ function buildPeriodLabels(
       current,
       prior,
       combined: t("spending:whatChanged.combinedVs", {
-        current: current.toUpperCase(),
-        prior: prior.toUpperCase(),
+        current,
+        prior,
       }),
     };
   }

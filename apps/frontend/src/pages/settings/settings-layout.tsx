@@ -1,5 +1,4 @@
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
-import { Separator } from "@wealthfolio/ui/components/ui/separator";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -94,7 +93,7 @@ export default function SettingsLayout() {
             title: t("settings:nav.items.connect"),
             href: "connect",
             subtitle: t("settings:nav.subtitles.connect"),
-            icon: <Icons.CloudSync2 className="text-info size-6" />,
+            icon: <Icons.CloudSync2 className="size-5" />,
           },
           {
             title: t("settings:nav.items.ibkr_flex"),
@@ -167,27 +166,31 @@ export default function SettingsLayout() {
       <div className="settings-root h-screen w-full overflow-x-hidden">
         {/* Mobile Settings List View (carded list with dividers) */}
         <div className="scan-hide-target w-full max-w-full overflow-x-hidden">
-          <div className="bg-background/95 supports-backdrop-filter:bg-background/60 pt-safe sticky top-0 z-10 border-b backdrop-blur">
+          <div className="bg-background/95 supports-backdrop-filter:bg-background/70 pt-safe sticky top-0 z-10 backdrop-blur-xl">
             <div className="flex min-h-15 items-center justify-center px-4">
               <h1 className="text-lg font-semibold">{t("settings:title")}</h1>
             </div>
           </div>
           <div className="space-y-6 p-3 pb-[var(--mobile-nav-total-offset)]">
             {sections.map((section) => (
-              <div key={section.title} className="space-y-3">
-                <div className="text-muted-foreground px-2 text-xs font-semibold tracking-widest uppercase">
+              <div key={section.title} className="space-y-2">
+                <div className="text-muted-foreground px-2 text-xs font-medium">
                   {section.title}
                 </div>
-                <div className={cn(cardSurfaceClassName, "divide-border divide-y overflow-hidden")}>
+                <div
+                  className={cn(cardSurfaceClassName, "divide-border/50 divide-y overflow-hidden")}
+                >
                   {section.items.map((item) => (
                     <button
                       key={item.href}
                       onClick={() => navigate(item.href)}
-                      className="hover:bg-muted/40 flex w-full items-center justify-between gap-3 px-4 py-4 text-start transition-colors active:opacity-90"
+                      className="hover:bg-muted/50 active:bg-muted/60 flex w-full items-center justify-between gap-3 px-4 py-3 text-start transition-colors focus-visible:-outline-offset-2"
                       aria-label={item.title}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <div className="text-muted-foreground shrink-0">{item.icon}</div>
+                        <div className="bg-muted text-foreground flex size-9 shrink-0 items-center justify-center rounded-lg [&_svg]:size-5">
+                          {item.icon}
+                        </div>
                         <div className="min-w-0">
                           <div className="text-foreground truncate text-base font-medium">
                             {item.title}
@@ -219,10 +222,7 @@ export default function SettingsLayout() {
             32px lower than its height cap allows. */}
         <div className="flex w-full max-w-full flex-col p-2 pb-[var(--mobile-nav-total-offset)] lg:max-w-6xl lg:!overflow-visible lg:px-2 lg:py-8">
           <div className="hidden lg:block">
-            <div className="space-y-0.5">
-              <h2 className="text-2xl font-bold tracking-tight">{t("settings:title")}</h2>
-            </div>
-            <Separator className="my-6" />
+            <h2 className="mb-6 text-2xl font-semibold tracking-tight">{t("settings:title")}</h2>
           </div>
           <div className="lg:flex lg:gap-10">
             {/* Uncapped, the sidebar makes the page scroll past short content, taking a
@@ -233,7 +233,7 @@ export default function SettingsLayout() {
               <div className="space-y-6">
                 {sections.map((section) => (
                   <div key={section.title} className="space-y-2">
-                    <div className="text-muted-foreground ps-2 text-sm font-light tracking-widest uppercase">
+                    <div className="text-muted-foreground ps-2 text-xs font-medium">
                       {section.title}
                     </div>
                     <SidebarNav items={section.items} />

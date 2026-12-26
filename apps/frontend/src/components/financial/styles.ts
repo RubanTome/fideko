@@ -1,4 +1,4 @@
-export const CARD_LABEL = "text-muted-foreground/70 text-xs font-semibold uppercase tracking-wide";
+export const CARD_LABEL = "text-muted-foreground text-xs font-medium";
 
 // Category colours from the theme's chart palette, in both modes. Used for the
 // composition bar, breakdown row dots, and the detail-sheet icons so they stay

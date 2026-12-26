@@ -122,7 +122,7 @@ export function TargetRailsCard({
     <Card className="flex flex-col gap-4 p-5 xl:h-full">
       {/* Header: title + Details (top-right) */}
       <div className="flex items-center justify-between gap-3">
-        <div className="text-muted-foreground text-xs font-semibold tracking-[0.18em] uppercase">
+        <div className="text-base font-semibold tracking-tight">
           {t("insights:insights.rails.target_allocation")}
         </div>
         {hasTarget && onViewDetails && (
@@ -155,7 +155,7 @@ export function TargetRailsCard({
               className={cn(
                 "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-colors",
                 p.id === selectedTargetId
-                  ? "bg-foreground text-background"
+                  ? "bg-primary/15 text-foreground"
                   : "bg-muted text-muted-foreground hover:text-foreground",
               )}
             >
@@ -202,7 +202,9 @@ export function TargetRailsCard({
                       style={{ insetInlineStart: `calc(${(tgt / maxScale) * 100}% - 1px)` }}
                     />
                   </span>
-                  <span className={cn("text-2xs text-end font-bold tabular-nums", driftClass(row))}>
+                  <span
+                    className={cn("text-2xs text-end font-semibold tabular-nums", driftClass(row))}
+                  >
                     {formatDriftBps(row.driftBps, numbers)}
                   </span>
                 </div>
@@ -212,7 +214,7 @@ export function TargetRailsCard({
 
           {/* Differences from target — fills the remaining height */}
           <div className="flex flex-col pt-5 xl:flex-1">
-            <div className="text-muted-foreground text-2xs mb-2 font-semibold tracking-wider uppercase">
+            <div className="text-muted-foreground mb-2 text-xs font-medium">
               {t("insights:insights.rails.target_differences")}
             </div>
             {differences.length === 0 ? (
@@ -284,7 +286,7 @@ export function TargetRailsCard({
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-5 py-1 text-center">
           <div className="bg-muted/25 w-full rounded-xl border p-4">
-            <div className="text-muted-foreground text-2xs mb-4 flex items-center justify-between font-semibold tracking-wider uppercase">
+            <div className="text-muted-foreground mb-4 flex items-center justify-between text-xs font-medium">
               <span>{t("insights:insights.rails.current")}</span>
               <span>{t("insights:insights.rails.target")}</span>
             </div>

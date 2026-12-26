@@ -291,7 +291,9 @@ function LoanLedger({ holding, calculation, quotes, actions, onEditDetails }: Lo
     <Card role="region" aria-label={t("asset:loanEvents.history_title")}>
       <CardHeader className="flex flex-col gap-3 space-y-0 lg:flex-row lg:items-start lg:justify-between">
         <div className="space-y-1">
-          <CardTitle className="text-lg font-bold">{t("asset:loanEvents.history_title")}</CardTitle>
+          <CardTitle className="text-lg font-semibold">
+            {t("asset:loanEvents.history_title")}
+          </CardTitle>
           {calculation && (
             <CardDescription className="text-xs">
               {t("asset:loanEvents.ledger_hint")}

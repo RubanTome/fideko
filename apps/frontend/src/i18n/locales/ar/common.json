@@ -376,7 +376,9 @@
     "label_dashboard": "عرض لوحة المعلومات",
     "label_goals": "الأهداف",
     "label_holdings": "عرض الحيازات",
-    "label_insights": "عرض الرؤى التحليلية"
+    "label_insights": "عرض الرؤى التحليلية",
+    "section_portfolio": "المحفظة",
+    "section_planning": "التخطيط"
   },
   "navStyle": {
     "floating": "شريط عائم",

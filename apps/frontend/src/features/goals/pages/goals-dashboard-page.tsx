@@ -3,6 +3,7 @@ import { useSettingsContext } from "@/lib/settings-provider";
 import type { Goal } from "@/lib/types";
 import {
   Button,
+  Card,
   Page,
   PageContent,
   PageHeader,
@@ -19,12 +20,10 @@ import { useGoals } from "../hooks/use-goals";
 
 function StatBlock({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-baseline gap-2.5">
-      <span className="text-muted-foreground text-2xs tracking-[0.15em]">{label}</span>
-      <span className="text-foreground font-serif text-base font-semibold tabular-nums">
-        {value}
-      </span>
-    </div>
+    <Card className="min-w-0 px-4 py-3">
+      <p className="text-muted-foreground truncate text-xs">{label}</p>
+      <p className="mt-1 text-lg font-semibold tracking-tight tabular-nums md:text-xl">{value}</p>
+    </Card>
   );
 }
 
@@ -55,7 +54,7 @@ function SummaryStats({ goals }: { goals: Goal[] }) {
     : amountFormatting.formatCompactAmount(target, currency);
 
   return (
-    <div className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2">
+    <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
       <StatBlock label={t("goals:dashboard.stat_saved")} value={savedDisplay} />
       <StatBlock label={t("goals:dashboard.stat_target")} value={targetDisplay} />
       <StatBlock
@@ -72,7 +71,7 @@ function SummaryStats({ goals }: { goals: Goal[] }) {
 
 function GoalGrid({ goals }: { goals: Goal[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {goals.map((goal) => (
         <GoalCard key={goal.id} goal={goal} />
       ))}
@@ -90,9 +89,9 @@ export default function GoalsDashboardPage() {
       <Page>
         <PageHeader heading={t("goals:goals")} text={t("goals:dashboard.subtitle")} />
         <PageContent>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-64 w-full rounded-xl" />
+              <Skeleton key={i} className="h-48 w-full rounded-xl" />
             ))}
           </div>
         </PageContent>

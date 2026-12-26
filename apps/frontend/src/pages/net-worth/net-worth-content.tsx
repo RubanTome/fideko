@@ -1,3 +1,4 @@
+import { DashboardChartCard } from "@/components/dashboard-chart-card";
 import { isValuationComplete } from "@/lib/valuation";
 import { useNetWorth, useNetWorthHistory } from "@/hooks/use-alternative-assets";
 import { usePortfolioAllocations } from "@/hooks/use-portfolio-allocations";
@@ -39,7 +40,6 @@ import {
   investmentAllocation,
   isPlainPercent,
   parseHistory,
-  themeColorTint,
   toneClass,
   type ParsedNetWorth,
   type SelectedCategory,
@@ -235,7 +235,7 @@ export function NetWorthContent() {
   return (
     <div className="flex min-h-full flex-col">
       {/* Top section: Net Worth value */}
-      <div className="px-4 pt-2 pb-6 md:px-6 md:pb-2 lg:px-8">
+      <div className="px-4 pt-2 pb-4 md:px-6 lg:px-8">
         <div className="flex items-start gap-2">
           <div className="min-w-0">
             <div
@@ -243,7 +243,7 @@ export function NetWorthContent() {
               data-testid="dashboard-period-header"
             >
               <div
-                className="text-muted-foreground/80 text-2xs font-semibold tracking-[0.12em] uppercase"
+                className="text-muted-foreground text-sm font-medium"
                 data-testid="dashboard-period-caption"
               >
                 {t("dashboard:tabs.net_worth")} · {localizedPeriodLabel}
@@ -284,7 +284,7 @@ export function NetWorthContent() {
               ) : (
                 <>
                   <GainAmount
-                    className="lg:text-md text-sm font-light"
+                    className="text-sm font-medium"
                     value={netWorthChange.amount}
                     currency={currency}
                     displayCurrency={false}
@@ -294,14 +294,12 @@ export function NetWorthContent() {
                       <div className="border-secondary my-1 border-e pe-2" />
                       {isPlainPercent(netWorthChange.percent) ? (
                         <GainPercent
-                          className="lg:text-md text-sm font-light"
+                          className="text-sm font-medium"
                           value={netWorthChange.percent}
                           animated={true}
                         />
                       ) : (
-                        <span
-                          className={`lg:text-md text-sm font-light ${toneClass(netWorthChange.amount)}`}
-                        >
+                        <span className={`text-sm font-medium ${toneClass(netWorthChange.amount)}`}>
                           {formatChangePercent(
                             netWorthChange,
                             t("insights:networth.breakdown_table.new"),
@@ -314,7 +312,7 @@ export function NetWorthContent() {
                 </>
               )}
               {period.isHistorical && (
-                <span className="text-muted-foreground text-sm font-light">
+                <span className="text-muted-foreground text-sm">
                   {t("insights:networth.breakdown_table.change_over", {
                     period: localizedPeriodLabel,
                   })}
@@ -325,32 +323,11 @@ export function NetWorthContent() {
         </div>
       </div>
 
-      {/* Wrapper: chart + content with continuous gradient */}
-      <div
-        className="flex grow flex-col"
-        style={{
-          backgroundImage: `linear-gradient(to top, ${themeColorTint(30)}, ${themeColorTint(15)} 50%, transparent 100%)`,
-        }}
-      >
-        {/* Chart section */}
-        <div className="h-70">
-          {isHistoryLoading ? (
-            <div className="flex h-full items-center justify-center">
-              <Skeleton className="h-full w-full" />
-            </div>
-          ) : historyData && historyData.length > 0 ? (
-            <NetWorthChart data={historyData} isLoading={isHistoryLoading} />
-          ) : (
-            <div className="flex h-full flex-col items-center justify-center">
-              <Icons.TrendingUp className="text-muted-foreground/30 mb-3 h-12 w-12" />
-              <p className="text-muted-foreground text-sm">
-                {t("insights:networth.no_history_data")}
-              </p>
-            </div>
-          )}
-          {historyData && historyData.length > 0 && (
-            <div className="flex w-full justify-center">
-              <div className="pointer-events-auto relative z-20 flex w-full max-w-screen-sm min-w-0 items-center justify-center gap-1.5 pe-4 sm:max-w-screen-md md:max-w-2xl md:pe-0 lg:max-w-3xl">
+      <div className="flex grow flex-col">
+        <DashboardChartCard
+          controls={
+            historyData && historyData.length > 0 ? (
+              <>
                 <IntervalSelector
                   className="w-auto"
                   onIntervalSelect={period.selectPreset}
@@ -370,14 +347,29 @@ export function NetWorthContent() {
                   onCustomMonthChange={period.selectMonth}
                   onCustomRangeChange={period.selectRange}
                 />
-              </div>
+              </>
+            ) : undefined
+          }
+        >
+          {isHistoryLoading ? (
+            <div className="flex h-full items-center justify-center">
+              <Skeleton className="h-full w-full" />
+            </div>
+          ) : historyData && historyData.length > 0 ? (
+            <NetWorthChart data={historyData} isLoading={isHistoryLoading} />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center">
+              <Icons.TrendingUp className="text-muted-foreground/30 mb-3 h-12 w-12" />
+              <p className="text-muted-foreground text-sm">
+                {t("insights:networth.no_history_data")}
+              </p>
             </div>
           )}
-        </div>
+        </DashboardChartCard>
 
         {/* Content section */}
-        <div className="grow px-4 pt-14 pb-[var(--mobile-nav-total-offset)] md:px-6 md:pt-12 md:pb-6 lg:px-10 lg:pt-14 lg:pb-8">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:gap-12">
+        <div className="grow px-4 pt-8 pb-[calc(var(--mobile-nav-total-offset)+1rem)] md:px-6 md:pb-6 lg:px-8 lg:pb-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {/* Left column: Breakdown */}
             <div className="lg:col-span-2">
               {isLoading || isHistoryLoading ? (

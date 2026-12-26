@@ -69,13 +69,7 @@
     "months_left_other": "剩 {{count}} 个月",
     "years_left_one": "剩 {{count}} 年",
     "years_left_other": "剩 {{count}} 年",
-    "years_months_left": "剩 {{years}} 年 {{months}} 个月",
-    "quote_car": "为前方的旅途",
-    "quote_home": "一个可以回归的地方",
-    "quote_education": "为未来的学习",
-    "quote_retirement": "悠长而从容的午后",
-    "quote_wedding": "值得铭记的一天",
-    "quote_custom_save_up": "一点一滴地积累"
+    "years_months_left": "剩 {{years}} 年 {{months}} 个月"
   },
   "dashboard": {
     "subtitle": "跟踪并规划您的财务目标",

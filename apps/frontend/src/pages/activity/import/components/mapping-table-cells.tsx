@@ -68,7 +68,7 @@ export function MappingHeaderCell({
   return (
     <div>
       <div className="flex items-center gap-2 pt-2 pb-0">
-        <span className="font-bold">
+        <span className="font-semibold">
           {field}
           {isRequired && !isMapped && <span className="text-warning ms-1">*</span>}
         </span>

@@ -193,7 +193,7 @@ export function ImpactRail({
           aria-busy={isCalculating}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-muted-foreground text-2xs font-mono tracking-[0.16em] uppercase">
+            <p className="text-muted-foreground font-mono text-xs">
               {t("allocation:worksheet.portfolioImpact")}
             </p>
             {/* Updating is routine; an out-of-date preview is amber, as everywhere else. */}

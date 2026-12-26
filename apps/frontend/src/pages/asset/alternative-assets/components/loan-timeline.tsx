@@ -238,7 +238,7 @@ export function LoanTimeline({
         <CardTitle className="text-md">
           <HoverCard>
             <HoverCardTrigger className="cursor-pointer" render={<div />}>
-              <p className="flex items-center gap-2 pt-3 text-xl font-bold">
+              <p className="flex items-center gap-2 pt-3 text-xl font-semibold">
                 {balanceAvailable ? (
                   <AmountDisplay value={balance} currency={currency} isHidden={isBalanceHidden} />
                 ) : (
@@ -257,7 +257,7 @@ export function LoanTimeline({
               </p>
               <p
                 className={cn(
-                  "text-sm font-light",
+                  "text-sm",
                   paidDown.amount == null
                     ? "text-muted-foreground"
                     : paidDown.amount >= 0
@@ -291,7 +291,7 @@ export function LoanTimeline({
             <HoverCardContent align="start" className="w-80 shadow-none">
               <div className="flex flex-col space-y-4">
                 <div className="space-y-2">
-                  <h4 className="flex items-center text-sm font-light">
+                  <h4 className="flex items-center text-sm">
                     <Icons.Calendar className="me-2 h-4 w-4" />
                     {t("asset:loanOverview.last_confirmed")}
                     <Badge className="ms-1 font-medium" variant="secondary">

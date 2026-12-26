@@ -494,7 +494,7 @@ function FilterChip({
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
         active
-          ? "bg-foreground text-background border-foreground"
+          ? "bg-primary/15 text-foreground border-primary/40"
           : "border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50",
       )}
     >

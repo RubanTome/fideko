@@ -1149,7 +1149,7 @@ export function MobileDetailsStep({
                 <div className="bg-muted/50 border-border rounded-lg border p-3">
                   <div className="flex items-center justify-between">
                     <div className="min-w-0 flex-1">
-                      <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                      <span className="text-muted-foreground text-xs font-medium">
                         {isTradeDebit
                           ? t("activity:form.total_debit")
                           : t("activity:form.total_credit")}

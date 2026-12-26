@@ -20,12 +20,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@wealthfolio/ui/components/ui/card";
-import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { Textarea } from "@wealthfolio/ui/components/ui/textarea";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useEffectOnChange } from "@/hooks/use-effect-on-change";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { GoalTypeTile } from "../components/goal-type-tile";
 import { useCreateGoalFlow } from "../hooks/use-create-goal-flow";
 import { useGoals } from "../hooks/use-goals";
 import { toast } from "sonner";
@@ -42,16 +42,11 @@ import { cn } from "@/lib/utils";
 const DEFAULT_RETIREMENT_CURRENT_AGE = 30;
 const DEFAULT_TRADITIONAL_RETIREMENT_AGE = 65;
 const DEFAULT_FIRE_INDEPENDENCE_AGE = 50;
-/** Cover image by convention: /goals/{goalType}.png */
-function coverImageSrc(goalType: string): string {
-  return `/goals/${goalType}.png`;
-}
 
 interface GoalTemplate {
   type: GoalType;
   title: string;
   description: string;
-  icon: React.ReactNode;
   defaultTarget: number;
   requiresPlannerMode?: boolean;
 }
@@ -104,7 +99,6 @@ export default function GoalNewPage() {
         type: "retirement",
         title: t("goals:new.template_retirement_title"),
         description: t("goals:new.template_retirement_description"),
-        icon: <Icons.Target className="h-6 w-6" />,
         defaultTarget: 0,
         requiresPlannerMode: true,
       },
@@ -112,35 +106,30 @@ export default function GoalNewPage() {
         type: "education",
         title: t("goals:new.template_education_title"),
         description: t("goals:new.template_education_description"),
-        icon: <Icons.Briefcase className="h-6 w-6" />,
         defaultTarget: 50000,
       },
       {
         type: "home",
         title: t("goals:new.template_home_title"),
         description: t("goals:new.template_home_description"),
-        icon: <Icons.Home className="h-6 w-6" />,
         defaultTarget: 100000,
       },
       {
         type: "car",
         title: t("goals:new.template_car_title"),
         description: t("goals:new.template_car_description"),
-        icon: <Icons.Car className="h-6 w-6" />,
         defaultTarget: 40000,
       },
       {
         type: "wedding",
         title: t("goals:new.template_wedding_title"),
         description: t("goals:new.template_wedding_description"),
-        icon: <Icons.Star className="h-6 w-6" />,
         defaultTarget: 30000,
       },
       {
         type: "custom_save_up",
         title: t("goals:new.template_custom_save_up_title"),
         description: t("goals:new.template_custom_save_up_description"),
-        icon: <Icons.Wallet className="h-6 w-6" />,
         defaultTarget: 10000,
       },
     ],
@@ -243,7 +232,7 @@ export default function GoalNewPage() {
       />
       <PageContent>
         {!selectedType ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-2">
             {goalTemplates.map((tmpl) => {
               const disabled = tmpl.type === "retirement" && retirementExists;
               return (
@@ -251,43 +240,21 @@ export default function GoalNewPage() {
                   key={tmpl.type}
                   className={cn(
                     cardSurfaceClassName,
-                    "group overflow-hidden transition-all",
-                    disabled
-                      ? "cursor-not-allowed opacity-50"
-                      : "hover:border-border cursor-pointer hover:shadow-md",
+                    "flex items-center gap-4 p-4 transition-colors",
+                    disabled ? "cursor-not-allowed opacity-50" : "hover:bg-muted/50 cursor-pointer",
                   )}
                   onClick={() => handleSelectType(tmpl.type)}
                 >
-                  <div className="relative h-36 overflow-hidden sm:h-40">
-                    <img
-                      src={coverImageSrc(tmpl.type)}
-                      alt={tmpl.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      onError={(e) => {
-                        e.currentTarget.parentElement!.classList.add("goal-cover-fallback");
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                    <div className="bg-secondary/40 hidden h-full w-full items-center justify-center [.goal-cover-fallback>&]:flex">
-                      <div className="text-muted-foreground/25">{tmpl.icon}</div>
-                    </div>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
-                    <div className="absolute start-4 bottom-3">
-                      <p className="text-base font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
-                        {tmpl.title}
+                  <GoalTypeTile type={tmpl.type} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-base font-semibold">{tmpl.title}</p>
+                    <p className="text-muted-foreground mt-0.5 text-sm">{tmpl.description}</p>
+                    {disabled && (
+                      <p className="text-muted-foreground mt-1 text-xs">
+                        {t("goals:new.retirement_exists_hint")}
                       </p>
-                    </div>
+                    )}
                   </div>
-                  <CardHeader className="pb-4">
-                    <CardDescription className="text-xs leading-relaxed">
-                      {tmpl.description}
-                      {disabled && (
-                        <span className="text-muted-foreground text-2xs mt-1 block">
-                          {t("goals:new.retirement_exists_hint")}
-                        </span>
-                      )}
-                    </CardDescription>
-                  </CardHeader>
                 </div>
               );
             })}
@@ -297,9 +264,7 @@ export default function GoalNewPage() {
             <Card>
               <CardHeader>
                 <div className="flex items-center gap-3">
-                  <div className="bg-muted flex h-10 w-10 items-center justify-center rounded-full">
-                    {template?.icon}
-                  </div>
+                  <GoalTypeTile type={selectedType} />
                   <div>
                     <CardTitle className="text-base">{template?.title}</CardTitle>
                     <CardDescription className="text-xs">{template?.description}</CardDescription>

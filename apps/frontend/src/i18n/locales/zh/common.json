@@ -107,7 +107,9 @@
     "label_holdings": "查看持仓",
     "label_activities": "查看活动",
     "label_goals": "目标",
-    "label_assistant": "AI 助手"
+    "label_assistant": "AI 助手",
+    "section_portfolio": "投资组合",
+    "section_planning": "规划"
   },
   "layout": {
     "search": "搜索...",

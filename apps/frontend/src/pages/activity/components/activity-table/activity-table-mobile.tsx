@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 
+import { joinedDayCardClass } from "@/components/day-list-card";
 import { TickerAvatar } from "@/components/ticker-avatar";
 import {
   calculateActivityValue,
@@ -63,9 +64,11 @@ import {
  * fields an activity carries, so this is only a starting point — each card
  * reports its real height once measured.
  */
-const COMPACT_CARD_HEIGHT = 88;
+const COMPACT_CARD_HEIGHT = 80;
 const DETAILED_CARD_HEIGHT = 300;
 const DAY_HEADING_HEIGHT = 24;
+/** The same heading with the space around it that the joined compact rows leave to it. */
+const COMPACT_DAY_HEADING_HEIGHT = 40;
 /** `space-y-2`, moved into the virtualizer's layout maths. */
 const CARD_GAP = 8;
 /** Cards kept mounted past the viewport edge, so a fast flick stays painted. */
@@ -169,15 +172,18 @@ export const ActivityTableMobile = ({
     observeElementOffset: observeCurrentScrollOffset,
     estimateSize: (index) =>
       listItems[index]?.kind === "header"
-        ? DAY_HEADING_HEIGHT
+        ? isCompactView
+          ? COMPACT_DAY_HEADING_HEIGHT
+          : DAY_HEADING_HEIGHT
         : isCompactView
           ? COMPACT_CARD_HEIGHT
           : DETAILED_CARD_HEIGHT,
     getItemKey,
     overscan: OVERSCAN,
     scrollMargin,
-    // `space-y-2`, which positioned cards no longer inherit.
-    gap: CARD_GAP,
+    // `space-y-2`, which positioned cards no longer inherit. Compact rows touch:
+    // each day is one card.
+    gap: isCompactView ? 0 : CARD_GAP,
   });
 
   if (isLoading) {
@@ -235,7 +241,7 @@ export const ActivityTableMobile = ({
    * One card. Extracted from the list body so the virtualizer can render it
    * inside the positioned wrapper it needs for each row.
    */
-  const renderCard = (activity: ActivityDetails) => {
+  const renderCard = (activity: ActivityDetails, index: number) => {
     const symbol = activity.assetSymbol;
     const activityType = activity.activityType;
     const isTransferActivity =
@@ -284,7 +290,8 @@ export const ActivityTableMobile = ({
         <Card
           key={activity.id}
           className={cn(
-            "p-3",
+            "px-4 py-3",
+            joinedDayCardClass(listItems, index),
             activity.needsReview && ["relative overflow-hidden", NEEDS_REVIEW_CARD_CLASS],
           )}
         >
@@ -607,13 +614,15 @@ export const ActivityTableMobile = ({
               style={{ transform: `translateY(${virtualItem.start - scrollMargin}px)` }}
             >
               {listItem.kind === "header" ? (
-                <ActivityDayHeading
-                  group={listItem.group}
-                  date={listItem.group.items[0].date}
-                  isPartial={hasNextPage && listItem.isLastGroup}
-                />
+                <div className={isCompactView ? "py-2" : undefined}>
+                  <ActivityDayHeading
+                    group={listItem.group}
+                    date={listItem.group.items[0].date}
+                    isPartial={hasNextPage && listItem.isLastGroup}
+                  />
+                </div>
               ) : (
-                renderCard(listItem.item)
+                renderCard(listItem.item, virtualItem.index)
               )}
             </div>
           );

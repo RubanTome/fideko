@@ -69,13 +69,7 @@
     "months_left_other": "残り{{count}}ヶ月",
     "years_left_one": "残り{{count}}年",
     "years_left_other": "残り{{count}}年",
-    "years_months_left": "残り{{years}}年{{months}}ヶ月",
-    "quote_car": "これからの道のりのために",
-    "quote_home": "帰る場所のために",
-    "quote_education": "これからの学びのために",
-    "quote_retirement": "ゆったりとした午後のために",
-    "quote_wedding": "忘れられない一日のために",
-    "quote_custom_save_up": "少しずつ、こつこつと"
+    "years_months_left": "残り{{years}}年{{months}}ヶ月"
   },
   "dashboard": {
     "subtitle": "財務目標を追跡・計画",

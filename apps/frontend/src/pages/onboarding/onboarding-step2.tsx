@@ -545,7 +545,7 @@ export const OnboardingStep2 = forwardRef<OnboardingStep2Handle, OnboardingStep2
             <Card className="w-full max-w-md border shadow-lg">
               <div className="p-6">
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-xl font-bold">
+                  <h3 className="text-xl font-semibold">
                     {t("onboarding:steps.preferences.languageLabel")}
                   </h3>
                   <button
@@ -607,7 +607,7 @@ export const OnboardingStep2 = forwardRef<OnboardingStep2Handle, OnboardingStep2
             <Card className="w-full max-w-md border shadow-lg">
               <div className="p-6">
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-xl font-bold">
+                  <h3 className="text-xl font-semibold">
                     {t("onboarding:steps.preferences.selectCurrency")}
                   </h3>
                   <button
@@ -670,7 +670,7 @@ export const OnboardingStep2 = forwardRef<OnboardingStep2Handle, OnboardingStep2
             <Card className="w-full max-w-md border shadow-lg">
               <div className="p-6">
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-xl font-bold">
+                  <h3 className="text-xl font-semibold">
                     {t("onboarding:steps.preferences.formattingRegionLabel")}
                   </h3>
                   <button
@@ -733,7 +733,7 @@ export const OnboardingStep2 = forwardRef<OnboardingStep2Handle, OnboardingStep2
             <Card className="w-full max-w-md border shadow-lg">
               <div className="p-6">
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="text-xl font-bold">
+                  <h3 className="text-xl font-semibold">
                     {t("onboarding:steps.preferences.selectTimezone")}
                   </h3>
                   <button

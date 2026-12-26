@@ -303,11 +303,11 @@ export default function SaveUpDetailPage({ goal, plan, overview }: Props) {
                   >
                     {status.label}
                   </span>
-                  <span className="text-muted-foreground text-xs font-medium tracking-[0.15em] uppercase">
+                  <span className="text-muted-foreground text-xs font-medium">
                     {t("goals:save_up.savings_plan")}
                   </span>
                 </div>
-                <h2 className="font-serif text-2xl leading-tight tracking-tight">
+                <h2 className="text-2xl leading-tight font-semibold tracking-tight">
                   {status.headlinePrefix}{" "}
                   <span className={status.textClass}>{status.headlineEmphasis}</span>
                   {status.headlineSuffix}
@@ -590,9 +590,9 @@ function getSaveUpStatus(
       headlinePrefix: t("goals:save_up.headline_reached_prefix"),
       headlineEmphasis: t("goals:save_up.headline_reached_emphasis"),
       headlineSuffix: t("goals:save_up.headline_reached_suffix", { title: goalTitle }),
-      badgeClass: "bg-success text-success-foreground",
+      badgeClass: "bg-success-subtle text-success-subtle-foreground",
       textClass: "text-success",
-      progressClass: "bg-success",
+      progressClass: "bg-primary",
     };
   }
 
@@ -605,9 +605,9 @@ function getSaveUpStatus(
         title: goalTitle,
         date: dateLabel,
       }),
-      badgeClass: "bg-success text-success-foreground",
+      badgeClass: "bg-success-subtle text-success-subtle-foreground",
       textClass: "text-success",
-      progressClass: "bg-success",
+      progressClass: "bg-primary",
     };
   }
 
@@ -619,7 +619,7 @@ function getSaveUpStatus(
       headlineSuffix: t("goals:save_up.headline_at_risk_suffix", { date: dateLabel }),
       badgeClass: "bg-warning-subtle text-warning-subtle-foreground",
       textClass: "text-warning-subtle-foreground",
-      progressClass: "bg-warning",
+      progressClass: "bg-primary",
     };
   }
 
@@ -633,7 +633,7 @@ function getSaveUpStatus(
     }),
     badgeClass: "bg-destructive-subtle text-destructive-subtle-foreground",
     textClass: "text-destructive",
-    progressClass: "bg-destructive",
+    progressClass: "bg-primary",
   };
 }
 
@@ -679,9 +679,7 @@ function formatGoalDates(
 function HeroMetric({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0 px-5 py-4">
-      <div className="text-muted-foreground text-2xs font-semibold tracking-wider uppercase">
-        {label}
-      </div>
+      <div className="text-muted-foreground text-xs font-medium">{label}</div>
       <div className="mt-2 truncate text-lg font-semibold tabular-nums">{children}</div>
     </div>
   );
@@ -712,7 +710,7 @@ function MonthlyPlanCallout({
       <CardContent className="p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
-            <div className="text-muted-foreground mb-1 text-xs font-medium tracking-[0.15em] uppercase">
+            <div className="text-muted-foreground mb-1 text-xs font-medium">
               {t("goals:save_up.action")}
             </div>
             <h3 className="text-md leading-none font-semibold tracking-tight">
@@ -756,8 +754,8 @@ function MonthlyPlanCallout({
 
 function CalloutMetric({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-border/70 bg-muted/20 rounded-lg border px-3 py-2.5">
-      <div className="text-muted-foreground text-2xs">{label}</div>
+    <div className="bg-muted/50 rounded-xl px-3 py-2.5">
+      <div className="text-muted-foreground text-xs">{label}</div>
       <div className="mt-1 text-sm font-semibold tabular-nums">{children}</div>
     </div>
   );
@@ -813,9 +811,7 @@ function SidebarCard({
     <Card>
       <CardHeader className="flex-row items-start justify-between pb-4">
         <div className="min-w-0">
-          <div className="text-muted-foreground mb-1 text-xs font-medium tracking-[0.15em] uppercase">
-            {kicker}
-          </div>
+          <div className="text-muted-foreground mb-1 text-xs font-medium">{kicker}</div>
           <CardTitle className="text-md leading-none tracking-tight">{title}</CardTitle>
         </div>
         {editing ? (
