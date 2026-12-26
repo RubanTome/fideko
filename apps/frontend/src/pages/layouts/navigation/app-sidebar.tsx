@@ -80,7 +80,7 @@ export function AppSidebar({ navigation }: AppSidebarProps) {
               </Link>
               <span
                 className={cn(
-                  "text-foreground text-[1.0625rem] font-semibold tracking-tight",
+                  "text-foreground text-lg font-semibold tracking-tight",
                   collapsed && "sr-only",
                 )}
               >
@@ -223,9 +223,7 @@ function SectionTitle({ collapsed, children }: { collapsed: boolean; children: s
     );
   }
   return (
-    <div className="text-muted-foreground px-2.5 pt-4 pb-1 text-[0.6875rem] font-medium">
-      {children}
-    </div>
+    <div className="text-muted-foreground text-2xs px-2.5 pt-4 pb-1 font-medium">{children}</div>
   );
 }
 

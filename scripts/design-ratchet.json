@@ -1,6 +1,5 @@
 {
   "fontSizes": {
-    "apps/frontend/src/features/goals/retirement-planner/pages/dashboard-page.tsx": 7,
     "apps/frontend/src/pages/insights/overview/value-strip.tsx": 2,
     "apps/frontend/src/pages/not-found.tsx": 1
   },
@@ -13,7 +12,6 @@
     "apps/frontend/src/features/goals/retirement-planner/components/retirement-portfolio-chart.tsx": 5,
     "apps/frontend/src/features/goals/retirement-planner/components/risk-lab-skeleton.tsx": 2,
     "apps/frontend/src/features/goals/retirement-planner/pages/risk-lab-page.tsx": 5,
-    "apps/frontend/src/features/goals/save-up/components/save-up-projection-card.tsx": 2,
     "apps/frontend/src/features/profiles/avatar-catalog.ts": 8,
     "apps/frontend/src/features/profiles/line-portrait-avatars.tsx": 2,
     "apps/frontend/src/features/profiles/persona-avatars.tsx": 1,
@@ -23,7 +21,6 @@
     "apps/frontend/src/features/spending/components/color-picker.tsx": 55,
     "apps/frontend/src/features/spending/components/event-form-dialog.tsx": 9,
     "apps/frontend/src/features/spending/components/event-type-form-dialog.tsx": 9,
-    "apps/frontend/src/features/spending/components/reports/category-transactions-sheet.tsx": 2,
     "apps/frontend/src/features/spending/components/reports/hero-strip.tsx": 2,
     "apps/frontend/src/features/spending/components/reports/insights/where-i-am-stage.tsx": 3,
     "apps/frontend/src/features/spending/components/spending-tab-content.tsx": 1,
@@ -68,8 +65,6 @@
     "apps/frontend/src/pages/activity/import/import-preview-table.tsx": 3,
     "apps/frontend/src/pages/asset/alternative-assets/components/loan-terms-strip.tsx": 1,
     "apps/frontend/src/pages/dashboard/portfolio-update-trigger.tsx": 1,
-    "apps/frontend/src/pages/income/income-page.tsx": 3,
-    "apps/frontend/src/pages/settings/contribution-limits/components/contribution-limit-item.tsx": 1,
     "apps/frontend/src/pages/settings/market-data/components/quote-preview-table.tsx": 4,
     "apps/frontend/src/pages/settings/market-data/live-preview-pane.tsx": 1,
     "apps/frontend/src/pages/settings/spending/components/module-card.tsx": 2
@@ -78,7 +73,6 @@
   "signColors": {
     "apps/frontend/src/features/ai-assistant/components/tool-uis/goals-tool-ui.tsx": 2,
     "apps/frontend/src/features/ai-assistant/components/tool-uis/spending-summary-tool-uis.tsx": 6,
-    "apps/frontend/src/features/goals/components/goal-card.tsx": 4,
     "apps/frontend/src/features/goals/retirement-planner/pages/risk-lab-page.tsx": 2,
     "apps/frontend/src/features/goals/save-up/components/save-up-detail.tsx": 2,
     "apps/frontend/src/features/spending/components/budget-editor.tsx": 2,

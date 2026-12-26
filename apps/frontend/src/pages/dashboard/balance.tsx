@@ -90,7 +90,7 @@ const Balance: React.FC<BalanceProps> = ({
   if (isUnavailable) {
     return (
       <h1
-        className="font-heading text-muted-foreground text-display font-semibold md:text-[length:calc(var(--text-display)*1.375)]"
+        className="font-heading text-muted-foreground text-display font-semibold md:[--text-display:2.75rem]"
         data-testid="portfolio-balance"
       >
         {t("performance:not_available")}
@@ -102,7 +102,7 @@ const Balance: React.FC<BalanceProps> = ({
   // heaviest text on the page so it is what the eye lands on first.
   return (
     <h1
-      className="font-heading text-display font-semibold md:text-[length:calc(var(--text-display)*1.375)]"
+      className="font-heading text-display font-semibold md:[--text-display:2.75rem]"
       data-testid="portfolio-balance"
     >
       {isBalanceHidden ? (
