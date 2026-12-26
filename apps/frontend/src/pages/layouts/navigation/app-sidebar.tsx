@@ -48,7 +48,7 @@ export function AppSidebar({ navigation }: AppSidebarProps) {
     <div
       className={cn(
         "hidden h-full shrink-0 p-2 transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:flex",
-        collapsed ? "w-[4.75rem]" : "w-[15.5rem]",
+        collapsed ? "w-[4.75rem]" : "w-sidebar",
       )}
       data-tauri-drag-region="true"
     >
