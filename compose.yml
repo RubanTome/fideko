@@ -43,6 +43,11 @@ services:
       # If a reverse proxy handles auth instead, set WF_AUTH_REQUIRED: "false"
       # and leave WF_AUTH_PASSWORD_HASH empty.
       WF_AUTH_PASSWORD_HASH: "${WF_AUTH_PASSWORD_HASH:-}"
+      # With a password set (and no OIDC), everyone signs in to their own account.
+      # Set WF_SIGNUP_ENABLED to "false" once everybody has one; set
+      # WF_USER_ACCOUNTS to "false" for one shared password instead.
+      WF_USER_ACCOUNTS: "${WF_USER_ACCOUNTS:-true}"
+      WF_SIGNUP_ENABLED: "${WF_SIGNUP_ENABLED:-true}"
       WF_AUTH_TOKEN_TTL_MINUTES: "${WF_AUTH_TOKEN_TTL_MINUTES:-60}"
       # Set to "false" to skip the auth requirement (e.g. reverse proxy handles auth)
       # WF_AUTH_REQUIRED: "true"

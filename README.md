@@ -348,6 +348,10 @@ All configuration is done via environment variables in `.env.web`.
   [setup and mount instructions](docs/self-host/README.md#master-key-configuration)
 - `WF_AUTH_PASSWORD_HASH` - Argon2id PHC string enabling password-only
   authentication for web mode
+- `WF_USER_ACCOUNTS` - With a password hash set and no OIDC, everyone signs in
+  to their own account with separate data (default `true`). `false` keeps one
+  password for the whole server
+- `WF_SIGNUP_ENABLED` - Whether new accounts can be created (default `true`)
 - `WF_AUTH_TOKEN_TTL_MINUTES` - Optional JWT access token expiry in minutes
   (default `60`)
 - `WF_AUTH_REQUIRED` - Set to `false` to allow starting on non-loopback
