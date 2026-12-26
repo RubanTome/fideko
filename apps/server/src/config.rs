@@ -110,7 +110,19 @@ impl Config {
                      Expected one of: auto, true, false"
                 ),
             };
+            let env_enabled = |name: &str| {
+                std::env::var(name)
+                    .map(|v| {
+                        !matches!(v.trim().to_ascii_lowercase().as_str(), "false" | "0" | "no")
+                    })
+                    .unwrap_or(true)
+            };
+            // An SSO session carries no account, so SSO keeps the shared sign-in.
+            let user_accounts =
+                password_hash.is_some() && oidc.is_none() && env_enabled("WF_USER_ACCOUNTS");
             Some(AuthConfig {
+                user_accounts,
+                signup_enabled: env_enabled("WF_SIGNUP_ENABLED"),
                 password_hash,
                 jwt_secret: jwt_key.to_vec(),
                 access_token_ttl: Duration::from_secs(ttl_minutes.saturating_mul(60)),

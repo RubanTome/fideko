@@ -15,6 +15,7 @@ pub mod scheduler;
 mod secrets;
 pub mod static_files;
 pub mod updates;
+mod user_accounts;
 
 pub use ai_environment::ServerAiEnvironment;
 pub use main_lib::{

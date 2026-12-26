@@ -85,9 +85,9 @@ export function ProfileShell({ children }: { children: ReactNode }) {
   const [copiedRecovery, setCopiedRecovery] = useState<string>();
   const [covered, setCovered] = useState(false);
   const sessionScope = state?.session?.scopeId;
-  const profileProtected = state?.profiles.find(
-    (profile) => profile.id === state.session?.profileId,
-  )?.lockEnabled;
+  const profileProtected =
+    state?.profiles.find((profile) => profile.id === state.session?.profileId)?.lockEnabled &&
+    !state?.userAccounts;
   const [authPending, setAuthPending] = useState(isNativeAuthPending);
   const lock = useCallback(
     async (preserveAuth = false, nextIntent: "lock" | "switch" = "lock") => {
@@ -670,6 +670,8 @@ export function ProfileShell({ children }: { children: ReactNode }) {
             setProof("");
             setMode("manage");
           },
+          userAccounts: state.userAccounts === true,
+          refreshProfile: () => refreshRef.current?.(),
           lockProfile: () => void lock(),
           switchProfile: () => void lock(false, "switch"),
           selectProfile: (profileId) => {

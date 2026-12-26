@@ -1,9 +1,11 @@
 //! Installation-local profile metadata and application-access protection.
 //! Financial repositories continue to operate on one database, without profile columns.
 
+mod accounts;
 mod registry;
 mod sessions;
 
+pub use accounts::{ACCOUNT_MIN_PASSWORD_LENGTH, PROFILE_PHOTO_MAX_BYTES};
 pub use registry::ProfileRegistry;
 pub use sessions::{ProfileSession, ProfileSessions, PROFILE_IDLE_TIMEOUT};
 
@@ -75,6 +77,10 @@ pub enum ProfileError {
     Invalid(String),
     #[error("PROFILE_PASSWORD_INVALID: The password or recovery code is incorrect.")]
     IncorrectPassword,
+    #[error("PROFILE_USERNAME_INVALID: Use 3–32 lowercase letters, digits, dots, hyphens or underscores.")]
+    InvalidUsername,
+    #[error("PROFILE_USERNAME_TAKEN: This username is already in use.")]
+    UsernameTaken,
     #[error("PROFILE_COOLDOWN: Try again in {0} seconds.")]
     Cooldown(u64),
     #[error("PROFILE_UNAVAILABLE: {0}")]
@@ -120,6 +126,13 @@ pub struct Profile {
     #[serde(default)]
     pub legacy_addons_root: Option<PathBuf>,
     pub connect: Option<ConnectBinding>,
+    /// Sign-in name when the server runs with user accounts. A profile without
+    /// one belongs to nobody and can only be claimed with the server password.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
+    /// Rotated with the password, so earlier signed sessions stop being accepted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) credential: Option<Uuid>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -131,6 +144,8 @@ pub struct ProfileSummary {
     pub lock_enabled: bool,
     pub is_legacy: bool,
     pub has_connect_binding: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub username: Option<String>,
 }
 
 impl From<&Profile> for ProfileSummary {
@@ -142,6 +157,7 @@ impl From<&Profile> for ProfileSummary {
             lock_enabled: profile.lock_enabled,
             is_legacy: profile.legacy_database.is_some(),
             has_connect_binding: profile.connect.is_some(),
+            username: profile.username.clone(),
         }
     }
 }

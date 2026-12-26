@@ -1,5 +1,7 @@
 import { Icons } from "@wealthfolio/ui";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/auth-context";
 import { ProfileAvatar } from "./profile-avatar";
 import { useProfile } from "./profile-context";
 
@@ -18,6 +20,26 @@ export function MobileProfileMenu({ onAction }: MobileProfileMenuProps) {
   };
   const rowClassName =
     "hover:bg-muted flex min-h-16 w-full items-center gap-4 rounded-lg py-3 text-start text-base font-medium";
+
+  if (context.userAccounts)
+    return (
+      <div className="divide-border/70 divide-y">
+        <div className="flex items-center gap-4 pb-4">
+          <ProfileAvatar
+            id={profile.avatarId}
+            photo={profile.photo}
+            className="mx-0 size-14 shrink-0 rounded-full"
+          />
+          <span className="min-w-0">
+            <span className="block truncate text-lg font-semibold">{profile.name}</span>
+            <span className="text-muted-foreground block truncate text-sm">{profile.username}</span>
+          </span>
+        </div>
+        <div className="py-3">
+          <AccountRows className={rowClassName} runAction={runAction} />
+        </div>
+      </div>
+    );
 
   return (
     <div className="divide-border/70 divide-y">
@@ -59,5 +81,33 @@ export function MobileProfileMenu({ onAction }: MobileProfileMenuProps) {
         </button>
       )}
     </div>
+  );
+}
+
+function AccountRows({
+  className,
+  runAction,
+}: {
+  className: string;
+  runAction: (action: () => void) => void;
+}) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        onClick={() => runAction(() => void navigate("/settings/account"))}
+      >
+        <Icons.User className="size-6 shrink-0" />
+        {t("settings:nav.items.my_account")}
+      </button>
+      <button type="button" className={className} onClick={() => runAction(logout)}>
+        <Icons.LogOut className="size-6 shrink-0" />
+        {t("common:layout.logout")}
+      </button>
+    </>
   );
 }

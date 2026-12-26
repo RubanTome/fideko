@@ -475,7 +475,8 @@
       "agent_access": "Acceso de agentes de IA",
       "addons": "Complementos",
       "about": "Acerca de",
-      "ibkr_flex": "Interactive Brokers"
+      "ibkr_flex": "Interactive Brokers",
+      "my_account": "Mi cuenta"
     },
     "subtitles": {
       "general": "Divisa, tipos de cambio y actualizaciones",
@@ -493,7 +494,8 @@
       "agent_access": "Servidor MCP y tokens de agente",
       "addons": "Amplía Fideko con funciones",
       "about": "Información de la aplicación",
-      "ibkr_flex": "Importación de solo lectura directa desde IBKR"
+      "ibkr_flex": "Importación de solo lectura directa desde IBKR",
+      "my_account": "Foto, estilo y contraseña"
     }
   },
   "timezone_title": "Zona horaria",
@@ -2114,5 +2116,32 @@
       "untrusted_host": "IBKR devolvió una dirección de descarga fuera de interactivebrokers.com, así que el token no se envió.",
       "sync_in_progress": "Ya hay una sincronización en curso. Espera a que termine y vuelve a intentarlo."
     }
-  }
+  },
+  "appearance_accent_title": "Color de acento",
+  "appearance_accent_description": "Se usa en botones, enlaces y la selección actual.",
+  "appearance_accent_theme": "Color del tema",
+  "appearance_accent_blue": "Azul",
+  "appearance_accent_indigo": "Índigo",
+  "appearance_accent_violet": "Violeta",
+  "appearance_accent_pink": "Rosa",
+  "appearance_accent_orange": "Naranja",
+  "appearance_accent_teal": "Verde azulado",
+  "appearance_accent_graphite": "Grafito",
+  "account_page_description": "Tu perfil, tu estilo y tu contraseña.",
+  "account_identity_title": "Perfil",
+  "account_signed_in_as": "Nombre de usuario: {{username}}",
+  "account_saved": "Perfil actualizado",
+  "account_photo_change": "Elegir una foto",
+  "account_photo_remove": "Quitar la foto",
+  "account_photo_position": "Encuadra tu foto",
+  "account_photo_zoom": "Zoom",
+  "account_photo_use": "Usar esta foto",
+  "account_photo_error": "No se ha podido leer el archivo. Elige una imagen PNG, JPEG o WebP.",
+  "account_style_title": "Mi estilo",
+  "account_style_description": "Se guarda con tu cuenta: lo encontrarás en todos tus dispositivos.",
+  "account_password_title": "Contraseña",
+  "account_password_description": "Al cambiarla se cierra la sesión en tus otros dispositivos y recibes un nuevo código de recuperación.",
+  "account_password_action": "Cambiar contraseña",
+  "account_delete_title": "Eliminar mi cuenta",
+  "account_delete_description": "Elimina de forma permanente tu cuenta y todos sus datos de este servidor."
 }

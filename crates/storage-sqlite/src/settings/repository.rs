@@ -10,9 +10,9 @@ use crate::schema::{accounts, assets};
 use wealthfolio_core::assets::AssetKind;
 use wealthfolio_core::errors::Result;
 use wealthfolio_core::settings::{
-    Settings, SettingsRepositoryTrait, SettingsUpdate, CURRENCY_FORMATTING_REGIONS_KEY,
-    DEFAULT_FONT, DEFAULT_GAIN_COLORS, DEFAULT_THEME_ID, GAIN_COLORS, GAIN_COLORS_KEY,
-    INSIGHTS_OVERVIEW_LAYOUT_KEY, TEXT_SIZE_KEY, THEME_ID_KEY,
+    Settings, SettingsRepositoryTrait, SettingsUpdate, ACCENT_COLOR_KEY,
+    CURRENCY_FORMATTING_REGIONS_KEY, DEFAULT_FONT, DEFAULT_GAIN_COLORS, DEFAULT_THEME_ID,
+    GAIN_COLORS, GAIN_COLORS_KEY, INSIGHTS_OVERVIEW_LAYOUT_KEY, TEXT_SIZE_KEY, THEME_ID_KEY,
 };
 
 pub struct SettingsRepository {
@@ -49,6 +49,7 @@ impl SettingsRepositoryTrait for SettingsRepository {
                 "theme" => settings.theme = value,
                 "font" => settings.font = value,
                 TEXT_SIZE_KEY => settings.text_size = Some(value),
+                ACCENT_COLOR_KEY => settings.accent_color = Some(value),
                 "language" => settings.language = value,
                 "formatting_region" => settings.formatting_region = value,
                 CURRENCY_FORMATTING_REGIONS_KEY => {
@@ -124,6 +125,16 @@ impl SettingsRepositoryTrait for SettingsRepository {
                         .values(&AppSettingDB {
                             setting_key: "font".to_string(),
                             setting_value: font.clone(),
+                        })
+                        .execute(tx.conn())
+                        .map_err(StorageError::from)?;
+                }
+
+                if let Some(ref accent_color) = settings.accent_color {
+                    diesel::replace_into(app_settings)
+                        .values(&AppSettingDB {
+                            setting_key: ACCENT_COLOR_KEY.to_string(),
+                            setting_value: accent_color.clone(),
                         })
                         .execute(tx.conn())
                         .map_err(StorageError::from)?;

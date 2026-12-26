@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/auth-context";
 import { cn } from "@/lib/utils";
 import {
   Button,
@@ -18,7 +20,15 @@ export function ProfileMenu({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useTranslation("common");
   const context = useProfile();
   if (!context?.profile) return null;
-  const { profile, profileCount, addProfile, manageProfile, lockProfile, switchProfile } = context;
+  const {
+    profile,
+    profileCount,
+    addProfile,
+    manageProfile,
+    lockProfile,
+    switchProfile,
+    userAccounts,
+  } = context;
   const singleProfile = profileCount === 1;
 
   return (
@@ -42,6 +52,7 @@ export function ProfileMenu({ collapsed = false }: { collapsed?: boolean }) {
         <span className="profile-lock-avatar profile-sidebar-avatar shrink-0 transition-[filter] group-hover:drop-shadow-[0_0_7px_#c09a5bb3] dark:group-hover:drop-shadow-[0_0_8px_#e2bd75b3]">
           <ProfileAvatar
             id={profile.avatarId}
+            photo={profile.photo}
             className="mx-0 size-6 rounded-full object-contain [&_.profile-abstract-sculpture]:scale-90"
           />
         </span>
@@ -55,32 +66,71 @@ export function ProfileMenu({ collapsed = false }: { collapsed?: boolean }) {
       <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-64">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex items-center gap-3 px-3 py-3">
-            <ProfileAvatar id={profile.avatarId} className="mx-0 size-10 shrink-0 rounded-full" />
-            <span className="min-w-0 truncate">{profile.name}</span>
+            <ProfileAvatar
+              id={profile.avatarId}
+              photo={profile.photo}
+              className="mx-0 size-10 shrink-0 rounded-full"
+            />
+            <span className="min-w-0">
+              <span className="block truncate">{profile.name}</span>
+              {userAccounts && (
+                <span className="text-muted-foreground block truncate text-xs font-normal">
+                  {profile.username}
+                </span>
+              )}
+            </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="h-11 gap-3" onClick={manageProfile}>
-            <Icons.User className="size-4" />
-            {t("profiles.settings")}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="h-11 gap-3"
-            onClick={singleProfile ? addProfile : switchProfile}
-          >
-            {singleProfile ? <Icons.Plus className="size-4" /> : <Icons.Users className="size-4" />}
-            {t(singleProfile ? "profiles.add" : "profiles.switch")}
-          </DropdownMenuItem>
-          {profile.lockEnabled && (
+          {userAccounts ? (
+            <AccountMenuItems />
+          ) : (
             <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem className="h-11 gap-3" onClick={lockProfile}>
-                <Icons.Lock className="size-4" />
-                {t("profiles.lock")}
+              <DropdownMenuItem className="h-11 gap-3" onClick={manageProfile}>
+                <Icons.User className="size-4" />
+                {t("profiles.settings")}
               </DropdownMenuItem>
+              <DropdownMenuItem
+                className="h-11 gap-3"
+                onClick={singleProfile ? addProfile : switchProfile}
+              >
+                {singleProfile ? (
+                  <Icons.Plus className="size-4" />
+                ) : (
+                  <Icons.Users className="size-4" />
+                )}
+                {t(singleProfile ? "profiles.add" : "profiles.switch")}
+              </DropdownMenuItem>
+              {profile.lockEnabled && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="h-11 gap-3" onClick={lockProfile}>
+                    <Icons.Lock className="size-4" />
+                    {t("profiles.lock")}
+                  </DropdownMenuItem>
+                </>
+              )}
             </>
           )}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function AccountMenuItems() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+  return (
+    <>
+      <DropdownMenuItem className="h-11 gap-3" onClick={() => void navigate("/settings/account")}>
+        <Icons.User className="size-4" />
+        {t("settings:nav.items.my_account")}
+      </DropdownMenuItem>
+      <DropdownMenuItem className="h-11 gap-3" onClick={logout}>
+        <Icons.LogOut className="size-4" />
+        {t("common:layout.logout")}
+      </DropdownMenuItem>
+    </>
   );
 }

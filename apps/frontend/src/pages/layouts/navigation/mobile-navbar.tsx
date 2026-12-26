@@ -377,6 +377,7 @@ export function MobileNavBar({ navigation }: MobileNavBarProps) {
                     >
                       <ProfileAvatar
                         id={profileContext.profile.avatarId}
+                        photo={profileContext.profile.photo}
                         className="mx-0 size-8 shrink-0 rounded-full"
                       />
                       <span className="min-w-0 flex-1 truncate font-semibold">

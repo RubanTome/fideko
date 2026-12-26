@@ -1,6 +1,7 @@
 import { FontSelector } from "@/components/font-selector";
 import { gainColorLabelKeys, GainColorsSelector } from "@/components/gain-colors-selector";
 import { TextSizeSelector } from "@/components/text-size-selector";
+import { accentColorOptions, resolveAccentColor, type AccentColor } from "@/themes/accent-colors";
 import { resolveGainColors, type GainColors } from "@/themes/gain-colors";
 import { fontLabelKeys, type FontRole } from "@/themes/selection";
 import type { TextSize } from "@/themes/text-size";
@@ -100,6 +101,68 @@ export function TextSizeRow({
           value={value}
           onChange={onChange}
         />
+      </ItemActions>
+    </Item>
+  );
+}
+
+const accentLabelKeys: Record<AccentColor, string> = {
+  theme: "settings:appearance_accent_theme",
+  blue: "settings:appearance_accent_blue",
+  indigo: "settings:appearance_accent_indigo",
+  violet: "settings:appearance_accent_violet",
+  pink: "settings:appearance_accent_pink",
+  orange: "settings:appearance_accent_orange",
+  teal: "settings:appearance_accent_teal",
+  graphite: "settings:appearance_accent_graphite",
+};
+
+export function AccentColorRow({
+  value,
+  onChange,
+}: {
+  value?: string;
+  onChange: (accentColor: AccentColor) => void;
+}) {
+  const { t } = useTranslation();
+  const selected = resolveAccentColor(value);
+  return (
+    <Item size="sm" className="px-0">
+      <ItemContent className={contentClassName}>
+        <ItemTitle>{t("settings:appearance_accent_title")}</ItemTitle>
+        <ItemDescription className="line-clamp-none">
+          {t("settings:appearance_accent_description")}
+        </ItemDescription>
+        <p className="text-sm font-medium">{t(accentLabelKeys[selected])}</p>
+      </ItemContent>
+      <ItemActions className={actionsClassName}>
+        <div
+          role="group"
+          aria-label={t("settings:appearance_accent_title")}
+          className="flex flex-wrap gap-2"
+        >
+          {accentColorOptions.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-label={t(accentLabelKeys[option])}
+              title={t(accentLabelKeys[option])}
+              aria-pressed={selected === option}
+              onClick={() => onChange(option)}
+              data-accent-swatch={option}
+              className="focus-visible:ring-ring ring-offset-card flex size-9 items-center justify-center rounded-full border-2 border-transparent focus-visible:ring-2 focus-visible:ring-offset-2 aria-pressed:border-current"
+            >
+              <span
+                aria-hidden
+                className={
+                  option === "theme"
+                    ? "border-muted-foreground block size-6 rounded-full border-2 border-dashed"
+                    : "block size-6 rounded-full bg-(--accent-tint)"
+                }
+              />
+            </button>
+          ))}
+        </div>
       </ItemActions>
     </Item>
   );

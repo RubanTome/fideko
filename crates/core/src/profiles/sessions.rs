@@ -68,6 +68,28 @@ impl ProfileSessions {
         Ok(grants.get(owner).map(|g| g.session.clone()))
     }
 
+    /// For a signed-in user account: the authenticated session itself is the grant.
+    /// Concurrent first requests share one scope instead of replacing each other's.
+    pub fn current_or_issue(&self, owner: &str, profile_id: Uuid) -> ProfileResult<ProfileSession> {
+        let mut grants = self
+            .0
+            .lock()
+            .map_err(|_| ProfileError::Unavailable("Session state is unavailable.".into()))?;
+        let grant = grants.entry(owner.into()).or_insert_with(|| Grant {
+            session: ProfileSession {
+                profile_id,
+                scope_id: Uuid::new_v4(),
+                generation: None,
+            },
+            protected: false,
+            activity: Instant::now(),
+        });
+        if grant.session.profile_id != profile_id {
+            return Err(ProfileError::Locked);
+        }
+        Ok(grant.session.clone())
+    }
+
     pub fn admit(&self, owner: &str, scope: Uuid) -> ProfileResult<ProfileSession> {
         let session = self.current(owner)?.ok_or(ProfileError::Locked)?;
         if session.scope_id != scope {

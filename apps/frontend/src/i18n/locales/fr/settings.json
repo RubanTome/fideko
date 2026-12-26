@@ -477,7 +477,8 @@
       "agent_access": "Accès agent IA",
       "addons": "Extensions",
       "about": "À propos",
-      "ibkr_flex": "Interactive Brokers"
+      "ibkr_flex": "Interactive Brokers",
+      "my_account": "Mon compte"
     },
     "subtitles": {
       "general": "Devise, taux de change et mises à jour",
@@ -495,7 +496,8 @@
       "agent_access": "Serveur MCP et jetons d'agent",
       "addons": "Étendez Fideko avec des fonctionnalités",
       "about": "Informations sur l'application",
-      "ibkr_flex": "Import en lecture seule, directement depuis IBKR"
+      "ibkr_flex": "Import en lecture seule, directement depuis IBKR",
+      "my_account": "Photo, style et mot de passe"
     }
   },
   "timezone_title": "Fuseau horaire",
@@ -2114,5 +2116,32 @@
       "untrusted_host": "IBKR a renvoyé une adresse de téléchargement hors d’interactivebrokers.com ; le jeton n’a pas été envoyé.",
       "sync_in_progress": "Une synchronisation est déjà en cours. Attendez qu’elle se termine, puis réessayez."
     }
-  }
+  },
+  "appearance_accent_title": "Couleur d’accent",
+  "appearance_accent_description": "Utilisée pour les boutons, les liens et la sélection en cours.",
+  "appearance_accent_theme": "Couleur du thème",
+  "appearance_accent_blue": "Bleu",
+  "appearance_accent_indigo": "Indigo",
+  "appearance_accent_violet": "Violet",
+  "appearance_accent_pink": "Rose",
+  "appearance_accent_orange": "Orange",
+  "appearance_accent_teal": "Bleu canard",
+  "appearance_accent_graphite": "Graphite",
+  "account_page_description": "Votre profil, votre style et votre mot de passe.",
+  "account_identity_title": "Profil",
+  "account_signed_in_as": "Identifiant : {{username}}",
+  "account_saved": "Profil mis à jour",
+  "account_photo_change": "Choisir une photo",
+  "account_photo_remove": "Retirer la photo",
+  "account_photo_position": "Cadrer votre photo",
+  "account_photo_zoom": "Zoom",
+  "account_photo_use": "Utiliser cette photo",
+  "account_photo_error": "Ce fichier est illisible. Choisissez une image PNG, JPEG ou WebP.",
+  "account_style_title": "Mon style",
+  "account_style_description": "Enregistré avec votre compte : vous le retrouvez sur tous vos appareils.",
+  "account_password_title": "Mot de passe",
+  "account_password_description": "Le changer déconnecte vos autres appareils et vous donne un nouveau code de secours.",
+  "account_password_action": "Changer le mot de passe",
+  "account_delete_title": "Supprimer mon compte",
+  "account_delete_description": "Supprime définitivement votre compte et toutes ses données de ce serveur."
 }

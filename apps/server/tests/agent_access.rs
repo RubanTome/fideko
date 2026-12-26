@@ -85,6 +85,7 @@ async fn build_test_router(mcp_enabled: bool, audit_enabled: bool) -> (axum::Rou
             .unwrap()
             .to_string();
         std::env::set_var("WF_AUTH_PASSWORD_HASH", password_hash);
+        std::env::set_var("WF_USER_ACCOUNTS", "false");
         let mut secret_bytes = [0u8; 32];
         rand::fill(&mut secret_bytes);
         std::env::set_var("WF_SECRET_KEY", BASE64.encode(secret_bytes));

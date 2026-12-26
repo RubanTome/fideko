@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 /* Theme roles: Classic on :root and .dark, other themes on :root[data-theme]. */
 @import "./themes/generated/themes.css";
+@import "./themes/accent-colors.css";
 @plugin "@tailwindcss/typography";
 @source "../../../packages/ui/src";
 /* Fonts - using variable fonts where available for best performance */

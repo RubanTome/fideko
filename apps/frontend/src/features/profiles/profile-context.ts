@@ -10,6 +10,9 @@ interface ProfileContextValue {
   lockProfile: () => void;
   switchProfile: () => void;
   selectProfile: (profileId: string) => void;
+  /** The profile is a user account, managed in Settings → My account. */
+  userAccounts: boolean;
+  refreshProfile: () => void;
 }
 
 export const ProfileContext = createContext<ProfileContextValue | null>(null);

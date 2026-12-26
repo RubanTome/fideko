@@ -1073,6 +1073,8 @@ export interface Settings {
   font: string;
   /** Text size name; absent on older backends, which show the default size. */
   textSize?: string;
+  /** Accent colour name; absent when the theme's own accent is used. */
+  accentColor?: string;
   language: string;
   formattingRegion: string;
   /** Formatting regions for amounts in specific currencies, keyed by currency code. */

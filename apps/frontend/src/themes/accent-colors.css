@@ -1,0 +1,75 @@
+/* Accent colours a user can pick over the theme's own. Each tint reads at 4.5:1
+   or more under its label and as text on the page and cards of both modes
+   (accent-colors.test.ts). Swatches use the same tints through data-accent-swatch.
+   There is no green or red: those mean gains and losses. */
+:root[data-accent="blue"],
+[data-accent-swatch="blue"] {
+  --accent-tint: #0062c4;
+}
+:root[data-accent="indigo"],
+[data-accent-swatch="indigo"] {
+  --accent-tint: #4a48c8;
+}
+:root[data-accent="violet"],
+[data-accent-swatch="violet"] {
+  --accent-tint: #8a3ab9;
+}
+:root[data-accent="pink"],
+[data-accent-swatch="pink"] {
+  --accent-tint: #c2185b;
+}
+:root[data-accent="orange"],
+[data-accent-swatch="orange"] {
+  --accent-tint: #ad4a00;
+}
+:root[data-accent="teal"],
+[data-accent-swatch="teal"] {
+  --accent-tint: #00706f;
+}
+:root[data-accent="graphite"],
+[data-accent-swatch="graphite"] {
+  --accent-tint: #55555c;
+}
+:root.dark[data-accent="blue"],
+.dark [data-accent-swatch="blue"] {
+  --accent-tint: #64aeff;
+}
+:root.dark[data-accent="indigo"],
+.dark [data-accent-swatch="indigo"] {
+  --accent-tint: #a09fff;
+}
+:root.dark[data-accent="violet"],
+.dark [data-accent-swatch="violet"] {
+  --accent-tint: #d08cf5;
+}
+:root.dark[data-accent="pink"],
+.dark [data-accent-swatch="pink"] {
+  --accent-tint: #ff85ab;
+}
+:root.dark[data-accent="orange"],
+.dark [data-accent-swatch="orange"] {
+  --accent-tint: #ffa04d;
+}
+:root.dark[data-accent="teal"],
+.dark [data-accent-swatch="teal"] {
+  --accent-tint: #4fd0cd;
+}
+:root.dark[data-accent="graphite"],
+.dark [data-accent-swatch="graphite"] {
+  --accent-tint: #b4b4bd;
+}
+
+/* The repeated attribute outranks every theme's own light and dark values. */
+:root[data-accent][data-accent][data-accent]:not([data-accent="theme"]) {
+  --primary: var(--accent-tint);
+  --primary-foreground: #ffffff;
+  --secondary-foreground: var(--accent-tint);
+  --ring: var(--accent-tint);
+  --sidebar-primary: var(--accent-tint);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: var(--accent-tint);
+}
+:root.dark[data-accent][data-accent][data-accent]:not([data-accent="theme"]) {
+  --primary-foreground: #121214;
+  --sidebar-primary-foreground: #121214;
+}

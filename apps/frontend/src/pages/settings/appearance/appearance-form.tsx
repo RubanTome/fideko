@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import * as z from "zod";
 
 import {
+  AccentColorRow,
   controlRowControlClassName,
   FontRow,
   GainColorsRow,
@@ -127,6 +128,11 @@ export function AppearanceForm() {
             <ThemeModeNote
               theme={activeTheme}
               onSwitch={(mode) => handlePartialUpdate({ theme: mode })}
+            />
+            <ItemSeparator />
+            <AccentColorRow
+              value={settings?.accentColor}
+              onChange={(accentColor) => handlePartialUpdate({ accentColor })}
             />
           </CardContent>
         </Card>
