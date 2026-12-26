@@ -1,6 +1,6 @@
 name: Warm Rust Cache
 
-# Seeds the cache that pr-check.yml's Rust Check restores; PR runs restore it
+# Seeds the cache that pr-check.yml's Rust job restores; PR runs restore it
 # without saving, so each PR starts from main's compiled dependencies.
 #
 # Dependency artifacts (the only thing rust-cache keeps - workspace crates are
@@ -51,21 +51,9 @@ jobs:
         with:
           shared-key: pr-rust-check
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev librsvg2-dev
-
-      - name: Stub frontend dist
-        run:
-          mkdir -p dist && echo '<!DOCTYPE html><html><head></head><body></body></html>' >
-          dist/index.html
-
       - name: Build PR check dependencies
-        # Rust Check's builds without running tests. Lint and test flags only
+        # The Rust job's builds without running tests. Lint and test flags only
         # affect workspace crates, which rust-cache prunes.
         run: |
-          cargo clippy --locked --workspace --all-targets --all-features
-          CONNECT_API_URL=http://test.local cargo test --locked --workspace --no-run
-          cargo test --locked -p wealthfolio-ai --features test-utils --no-run
-          cargo check --locked -p wealthfolio-server --release
+          cargo clippy --locked --workspace --exclude wealthfolio-app --all-targets --all-features
+          CONNECT_API_URL=http://test.local cargo test --locked --workspace --exclude wealthfolio-app --no-run
