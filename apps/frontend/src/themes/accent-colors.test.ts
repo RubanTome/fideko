@@ -22,7 +22,9 @@ it.each(accentColorOptions.filter((option) => option !== "theme"))(
   "%s stays readable in light and dark mode",
   (option) => {
     const tint = (selector: string) =>
-      css.split(`${selector}[data-accent="${option}"]`)[1]?.match(/--accent-tint: (#\w{6})/)?.[1];
+      /--accent-tint: (#\w{6})/.exec(
+        css.split(`${selector}[data-accent="${option}"]`)[1] ?? "",
+      )?.[1];
     const light = tint("\n:root") ?? "";
     const dark = tint("\n:root.dark") ?? "";
     for (const surface of ["#ffffff", "#f2f2f4"])
