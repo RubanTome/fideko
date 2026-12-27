@@ -1226,6 +1226,22 @@
       "clear_filters": "絞り込みをクリア",
       "recategorize_confirm_title": "すべての取引を再分類しますか?",
       "recategorize_confirm_desc": "支出管理の対象口座にあるすべての取引に対してルールを再実行します。自動分類された既存の設定は上書きされる場合があります。手動で設定した分類は保持されます。"
+    },
+    "people": {
+      "title": "人",
+      "text": "支出や収入が誰のためかを記録します。複数の人のための金額は均等に分けられます。",
+      "add": "人を追加",
+      "rename": "名前を変更",
+      "rename_named": "{{name}}の名前を変更",
+      "archived": "アーカイブ済み",
+      "restore": "復元",
+      "restore_named": "{{name}}を復元",
+      "empty_title": "まだ誰もいません",
+      "empty_description": "家族を追加して、それぞれにかかる金額を確認しましょう。",
+      "error_description": "人を変更する前に、もう一度お試しください。",
+      "name_taken": "同じ名前の人がすでにいます。",
+      "remove_title": "{{name}}を削除しますか？",
+      "remove_description": "過去の記録には名前が残りますが、新しい記録では選べなくなります。どの記録でも使われていない場合は削除されます。"
     }
   },
   "addons_updates_critical_one": "(重要 {{count}}件)",

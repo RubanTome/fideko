@@ -148,6 +148,7 @@ pub struct AppState {
     pub categorization_rules_service:
         Arc<wealthfolio_spending::categorization_rules::CategorizationRulesService>,
     pub events_service: Arc<wealthfolio_spending::events::EventsService>,
+    pub people_service: Arc<wealthfolio_spending::people::PeopleService>,
     pub budget_service: Arc<wealthfolio_spending::budget::BudgetService>,
     pub category_merge_service: Arc<wealthfolio_spending::category_merge::CategoryMergeService>,
     pub spending_analytics_service: Arc<wealthfolio_spending::analytics::AnalyticsService>,
@@ -550,6 +551,15 @@ async fn initialize_profile_state(
             writer.clone(),
         ),
     );
+    let people_repo: Arc<dyn wealthfolio_spending::people::PeopleRepositoryTrait> = Arc::new(
+        wealthfolio_storage_sqlite::spending::people::PeopleRepository::new(
+            pool.clone(),
+            writer.clone(),
+        ),
+    );
+    let people_service = Arc::new(wealthfolio_spending::people::PeopleService::new(
+        people_repo.clone(),
+    ));
     let activity_splits_repo: Arc<
         dyn wealthfolio_spending::activity_splits::ActivitySplitRepositoryTrait,
     > = Arc::new(
@@ -870,6 +880,7 @@ async fn initialize_profile_state(
             events_service.clone(),
             fx_service.clone(),
             taxonomy_service.clone(),
+            people_repo.clone(),
         ),
     );
 
@@ -932,6 +943,7 @@ async fn initialize_profile_state(
             events_service.clone(),
             fx_service.clone(),
             activity_events_repo.clone(),
+            people_repo.clone(),
         ));
 
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
@@ -1184,6 +1196,7 @@ async fn initialize_profile_state(
                     budget_service.clone(),
                     spending_analytics_service.clone(),
                     categorization_rules_service.clone(),
+                    people_repo.clone(),
                 ),
             ),
             base_currency: base_currency.clone(),
@@ -1254,6 +1267,7 @@ async fn initialize_profile_state(
         cash_activity_service,
         categorization_rules_service,
         events_service,
+        people_service,
         budget_service,
         category_merge_service,
         spending_analytics_service,

@@ -189,6 +189,8 @@ export interface Activity {
    * cash-activity search, which JOINs against `activity_events`.
    */
   eventId?: string | null;
+  /** People the entry is for; filled by the spending cash-activity search, like `eventId`. */
+  personIds?: string[];
 
   // Source identity
   sourceSystem?: string; // SNAPTRADE, PLAID, MANUAL, CSV

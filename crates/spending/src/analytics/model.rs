@@ -46,6 +46,18 @@ pub struct CategoryBreakdownRow {
     pub count: usize,
 }
 
+/// What one person's share of a category comes to. An activity for several
+/// people is shared equally, so the rows of a category add up to its total.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PersonBreakdownRow {
+    /// `None`: activities without a person.
+    pub person_id: Option<String>,
+    pub taxonomy_id: String,
+    pub category_id: String,
+    pub amount: f64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DayBucket {
@@ -71,7 +83,7 @@ pub struct DayCategoryBucket {
     pub count: usize,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MonthlyReport {
     /// Currency of every monetary amount, including empty reports.
@@ -82,6 +94,9 @@ pub struct MonthlyReport {
     pub income_breakdown: Vec<CategoryBreakdownRow>,
     #[serde(default)]
     pub savings_breakdown: Vec<CategoryBreakdownRow>,
+    /// Spending and income per person and category.
+    #[serde(default)]
+    pub people_breakdown: Vec<PersonBreakdownRow>,
     pub by_day: Vec<DayBucket>,
     pub by_day_by_category: Vec<DayCategoryBucket>,
 }

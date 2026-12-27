@@ -123,6 +123,18 @@ export const bulkAssignCategories = async (
   }
 };
 
+export const setActivityPeople = async (
+  activityId: string,
+  personIds: readonly string[],
+): Promise<void> => {
+  try {
+    await invoke<void>("set_activity_people", { activityId, personIds });
+  } catch (error) {
+    logger.error("Error setting activity people.");
+    throw error;
+  }
+};
+
 export const setActivityEvent = async (
   activityId: string,
   eventId: string | null,

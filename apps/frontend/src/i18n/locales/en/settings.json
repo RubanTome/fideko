@@ -1202,6 +1202,22 @@
       "clear_filters": "Clear filters",
       "recategorize_confirm_title": "Re-categorize all activities?",
       "recategorize_confirm_desc": "This will re-run all rules against every activity in your spending accounts and may overwrite existing auto-categorized assignments. Manual categorizations are preserved."
+    },
+    "people": {
+      "title": "People",
+      "text": "Say who an expense or income is for. An amount for several people is shared equally between them.",
+      "add": "Add a person",
+      "rename": "Rename person",
+      "rename_named": "Rename {{name}}",
+      "archived": "Archived",
+      "restore": "Restore",
+      "restore_named": "Restore {{name}}",
+      "empty_title": "No one yet",
+      "empty_description": "Add the people of your household to follow what each one costs.",
+      "error_description": "Try again before changing people.",
+      "name_taken": "There is already a person with this name.",
+      "remove_title": "Remove {{name}}?",
+      "remove_description": "Past entries keep the name, but it is no longer offered for new ones. If no entry uses it, it is deleted."
     }
   },
   "addons_updates_critical_one": "({{count}} critical)",

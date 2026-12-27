@@ -1281,6 +1281,22 @@
       "clear_filters": "Borrar filtros",
       "recategorize_confirm_title": "¿Recategorizar todas las actividades?",
       "recategorize_confirm_desc": "Esto volverá a ejecutar todas las reglas sobre cada actividad de tus cuentas de gasto y puede sobrescribir las asignaciones autocategorizadas existentes. Las categorizaciones manuales se conservan."
+    },
+    "people": {
+      "title": "Personas",
+      "text": "Indica para quién es un gasto o un ingreso. Un importe para varias personas se reparte a partes iguales.",
+      "add": "Añadir una persona",
+      "rename": "Cambiar nombre",
+      "rename_named": "Cambiar el nombre de {{name}}",
+      "archived": "Archivada",
+      "restore": "Restaurar",
+      "restore_named": "Restaurar a {{name}}",
+      "empty_title": "Nadie todavía",
+      "empty_description": "Añade a las personas de tu hogar para seguir lo que cuesta cada una.",
+      "error_description": "Inténtalo de nuevo antes de modificar las personas.",
+      "name_taken": "Ya hay una persona con este nombre.",
+      "remove_title": "¿Quitar a {{name}}?",
+      "remove_description": "Las entradas anteriores conservan el nombre, pero ya no se ofrece para las nuevas. Si ninguna entrada lo usa, se elimina."
     }
   },
   "addons_updates_critical_one": "({{count}} crítica)",

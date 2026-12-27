@@ -125,6 +125,7 @@ impl DataExportService {
                 record.set("category", columns.category);
                 record.set("categoryId", columns.category_id);
                 record.set("event", columns.event);
+                record.set("people", columns.people);
                 record.set("splits", columns.splits.unwrap_or(Value::Null));
                 Ok(record)
             })

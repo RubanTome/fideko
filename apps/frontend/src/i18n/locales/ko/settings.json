@@ -1226,6 +1226,22 @@
       "clear_filters": "필터 지우기",
       "recategorize_confirm_title": "모든 활동을 재분류하시겠습니까?",
       "recategorize_confirm_desc": "지출 계좌의 모든 활동에 모든 규칙을 다시 실행하며, 기존의 자동 분류된 항목을 덮어쓸 수 있습니다. 수동 분류는 유지됩니다."
+    },
+    "people": {
+      "title": "사람",
+      "text": "지출이나 수입이 누구를 위한 것인지 표시합니다. 여러 사람을 위한 금액은 똑같이 나뉩니다.",
+      "add": "사람 추가",
+      "rename": "이름 변경",
+      "rename_named": "{{name}} 이름 변경",
+      "archived": "보관됨",
+      "restore": "복원",
+      "restore_named": "{{name}} 복원",
+      "empty_title": "아직 아무도 없습니다",
+      "empty_description": "가족을 추가해 각자에게 드는 비용을 확인하세요.",
+      "error_description": "사람을 변경하기 전에 다시 시도하세요.",
+      "name_taken": "같은 이름의 사람이 이미 있습니다.",
+      "remove_title": "{{name}}을(를) 제거할까요?",
+      "remove_description": "지난 기록에는 이름이 남지만 새 기록에서는 더 이상 표시되지 않습니다. 사용하는 기록이 없으면 삭제됩니다."
     }
   },
   "addons_updates_critical_one": "(긴급 {{count}}개)",

@@ -12,6 +12,7 @@ import { BudgetOverviewCard } from "./components/budget-overview-card";
 import { CategoriesOverviewCard } from "./components/categories-overview-card";
 import { EventTypesOverviewCard } from "./components/event-types-overview-card";
 import { ModuleCard } from "./components/module-card";
+import { PeopleOverviewCard } from "./components/people-overview-card";
 import { RulesOverviewCard } from "./components/rules-overview-card";
 
 export default function SpendingSettingsPage() {
@@ -99,6 +100,7 @@ export default function SpendingSettingsPage() {
               <CategoriesOverviewCard variant="income" />
               <CategoriesOverviewCard variant="savings" />
             </div>
+            <PeopleOverviewCard />
             <EventTypesOverviewCard />
           </Section>
 

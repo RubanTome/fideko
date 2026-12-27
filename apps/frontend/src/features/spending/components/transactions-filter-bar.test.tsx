@@ -35,6 +35,8 @@ function renderBar(
       onSubcategoriesChange={vi.fn()}
       selectedEvents={new Set()}
       onEventsChange={vi.fn()}
+      selectedPeople={new Set()}
+      onPeopleChange={vi.fn()}
       amountRange={{ min: null, max: null }}
       onAmountRangeChange={vi.fn()}
       accountOptions={[]}
@@ -43,6 +45,7 @@ function renderBar(
       subcategoryOptions={[]}
       eventOptions={[]}
       hasEvents={false}
+      personOptions={[]}
       filtersActive={false}
       onClearAll={vi.fn()}
       visibleCount={2}

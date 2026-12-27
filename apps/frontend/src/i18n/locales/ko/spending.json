@@ -1126,5 +1126,23 @@
     "saveCategoryFirst": "카테고리를 먼저 저장한 다음 유형이나 계좌를 변경하세요.",
     "typeNotForAccount": "이 유형은 이 계좌에서 사용할 수 없습니다.",
     "amountRequired": "금액은 필수입니다."
+  },
+  "people": {
+    "label": "누구를 위해",
+    "optional": "사람 선택(선택 사항)",
+    "search": "사람 검색 또는 추가",
+    "empty": "이름을 입력해 추가하세요.",
+    "addNamed": "{{name}} 추가",
+    "change": "대상: {{names}}. 변경",
+    "sharedEqually": "금액은 똑같이 나뉩니다.",
+    "filter": "사람",
+    "byPerson": "사람별",
+    "byPersonView": "지출 또는 수입",
+    "noOne": "특정인 없음",
+    "nothingInPeriod": "이 기간에는 없습니다.",
+    "loadError": "사람을 불러올 수 없습니다.",
+    "addFailed": "사람을 추가할 수 없습니다.",
+    "saveFailed": "사람을 저장할 수 없습니다.",
+    "removeFailed": "사람을 제거할 수 없습니다."
   }
 }

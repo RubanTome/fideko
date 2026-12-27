@@ -32,6 +32,8 @@ interface TransactionRowProps {
   account: Account | undefined;
   event: { id: string; name: string; eventTypeId: string } | null;
   eventTypeColor: string | null;
+  /** Who the entry is for, as one text; empty for no one in particular. */
+  peopleNames?: string;
   appTimezone?: string;
   /** True when the loaded result set spans more than one account. */
   showAccount: boolean;
@@ -68,6 +70,7 @@ function TransactionRowImpl({
   account,
   event,
   eventTypeColor,
+  peopleNames,
   appTimezone,
   showAccount,
   showBalance = false,
@@ -139,6 +142,12 @@ function TransactionRowImpl({
           {showAccount && (
             <span className="text-muted-foreground max-w-[8rem] shrink-0 truncate text-xs">
               {accountName}
+            </span>
+          )}
+          {peopleNames && (
+            <span className="text-muted-foreground inline-flex max-w-[10rem] shrink-0 items-center gap-1 text-xs">
+              <Icons.Users className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">{peopleNames}</span>
             </span>
           )}
           <QuickEventPopover

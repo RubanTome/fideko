@@ -1138,5 +1138,23 @@
     "saveCategoryFirst": "Speichern Sie zuerst die Kategorie und ändern Sie dann Typ oder Konto.",
     "typeNotForAccount": "Dieser Typ ist für dieses Konto nicht verfügbar.",
     "amountRequired": "Ein Betrag ist erforderlich."
+  },
+  "people": {
+    "label": "Für wen",
+    "optional": "Personen auswählen (optional)",
+    "search": "Person suchen oder hinzufügen",
+    "empty": "Namen eingeben, um jemanden hinzuzufügen.",
+    "addNamed": "{{name}} hinzufügen",
+    "change": "Für {{names}}. Ändern",
+    "sharedEqually": "Der Betrag wird gleichmäßig aufgeteilt.",
+    "filter": "Person",
+    "byPerson": "Nach Person",
+    "byPersonView": "Ausgaben oder Einnahmen",
+    "noOne": "Niemand Bestimmtes",
+    "nothingInPeriod": "Nichts in diesem Zeitraum.",
+    "loadError": "Personen konnten nicht geladen werden.",
+    "addFailed": "Die Person konnte nicht hinzugefügt werden.",
+    "saveFailed": "Die Person konnte nicht gespeichert werden.",
+    "removeFailed": "Die Person konnte nicht entfernt werden."
   }
 }

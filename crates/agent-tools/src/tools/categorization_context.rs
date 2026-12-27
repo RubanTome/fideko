@@ -1015,6 +1015,7 @@ mod tests {
             assignments,
             splits: Vec::new(),
             event_id: None,
+            person_ids: vec![],
             transfer_link_status: None,
             net_amount: -10.0,
             net_amount_base: None,

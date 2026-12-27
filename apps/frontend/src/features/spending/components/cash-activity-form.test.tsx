@@ -75,6 +75,10 @@ vi.mock("../hooks/use-spending-settings", () => {
   const settings = { accountIds: ["card", "euro", "chequing"] };
   return { useSpendingSettings: () => ({ settings }) };
 });
+vi.mock("../hooks/use-people", () => {
+  const people: never[] = [];
+  return { usePeople: () => ({ people }), usePeopleMutations: () => ({ create: {} }) };
+});
 vi.mock("../hooks/use-spending-events", () => {
   const empty = { data: [] };
   return { useSpendingEvents: () => empty, useEventTypes: () => empty };

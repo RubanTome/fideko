@@ -40,6 +40,7 @@ use crate::activity_splits::{ActivitySplit, ActivitySplitRepositoryTrait, NewAct
 use crate::category_exclusions::{excluded_spending_native, ExclusionIndex};
 use crate::error::SpendingError;
 use crate::events::EventsService;
+use crate::people::PeopleRepositoryTrait;
 use crate::settings::SpendingSettingsService;
 
 const SPENDING_TAXONOMY: &str = "spending_categories";
@@ -60,6 +61,7 @@ pub struct CashActivityService {
     events: Arc<EventsService>,
     fx: Arc<dyn wealthfolio_core::fx::FxServiceTrait>,
     taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
+    people: Arc<dyn PeopleRepositoryTrait>,
 }
 
 /// Accounts in scope for a spending query, with the two lookups callers need.
@@ -98,6 +100,7 @@ impl CashActivityService {
         events: Arc<EventsService>,
         fx: Arc<dyn wealthfolio_core::fx::FxServiceTrait>,
         taxonomy_service: Arc<dyn TaxonomyServiceTrait>,
+        people: Arc<dyn PeopleRepositoryTrait>,
     ) -> Self {
         Self {
             activity_repo,
@@ -109,6 +112,7 @@ impl CashActivityService {
             events,
             fx,
             taxonomy_service,
+            people,
         }
     }
 
@@ -229,6 +233,7 @@ impl CashActivityService {
         let splits = self.splits.list_for_activities(&ids).await?;
         let mut splits_by_activity = group_splits_owned(splits);
         let mut tag_map = self.activity_events.list_for_activities(&ids).await?;
+        let mut people_map = self.people.list_for_activities(&ids).await?;
         let exclusions = self.spending_exclusions(&s.excluded_category_ids)?;
         let items: Vec<CashActivity> = activities
             .into_iter()
@@ -244,6 +249,7 @@ impl CashActivityService {
                 let assignments = by_activity.remove(&a.id).unwrap_or_default();
                 let splits = splits_by_activity.remove(&a.id).unwrap_or_default();
                 let event_id = tag_map.remove(&a.id);
+                let person_ids = people_map.remove(&a.id).unwrap_or_default();
                 let cash_flow_bucket = cash_flow_bucket_for(&a, &account_types, &transfer_groups);
                 let transfer_link_status = transfer_link_status_for(&a, &transfer_link_resolution);
                 let net_amount = decimal_to_f64(net_amount(&a, &account_types));
@@ -253,6 +259,7 @@ impl CashActivityService {
                     assignments,
                     splits,
                     event_id,
+                    person_ids,
                     transfer_link_status,
                     net_amount,
                     net_amount_base: None,
@@ -501,6 +508,16 @@ impl CashActivityService {
             }
         }
 
+        if let Some(people) = req.person_ids.as_deref().filter(|ids| !ids.is_empty()) {
+            let activity_ids: Vec<String> = activities.iter().map(|a| a.id.clone()).collect();
+            let people_map = self.people.list_for_activities(&activity_ids).await?;
+            activities.retain(|a| {
+                people_map
+                    .get(&a.id)
+                    .is_some_and(|ids| ids.iter().any(|id| people.contains(id)))
+            });
+        }
+
         if let Some(ids) = req.activity_ids.as_ref() {
             let ids: HashSet<&str> = ids.iter().map(String::as_str).collect();
             activities.retain(|activity| ids.contains(activity.id.as_str()));
@@ -689,6 +706,7 @@ impl CashActivityService {
         let splits = self.splits.list_for_activities(&page_ids).await?;
         let mut splits_by_activity = group_splits_owned(splits);
         let mut tag_map = self.activity_events.list_for_activities(&page_ids).await?;
+        let mut people_map = self.people.list_for_activities(&page_ids).await?;
         let exclusions = self.spending_exclusions(&s.excluded_category_ids)?;
 
         let items: Vec<CashActivity> = page
@@ -705,6 +723,7 @@ impl CashActivityService {
                 let assignments = by_activity.remove(&a.id).unwrap_or_default();
                 let splits = splits_by_activity.remove(&a.id).unwrap_or_default();
                 let event_id = tag_map.remove(&a.id);
+                let person_ids = people_map.remove(&a.id).unwrap_or_default();
                 let cash_flow_bucket = cash_flow_bucket_for(&a, &account_types, &transfer_groups);
                 let transfer_link_status = transfer_link_status_for(&a, &transfer_link_resolution);
                 let net = net_amount(&a, &account_types);
@@ -722,6 +741,7 @@ impl CashActivityService {
                     assignments,
                     splits,
                     event_id,
+                    person_ids,
                     transfer_link_status,
                     net_amount: decimal_to_f64(net),
                     net_amount_base,
@@ -816,6 +836,7 @@ impl CashActivityService {
         let splits = self.splits.list_for_activities(&ids).await?;
         let mut splits_by_activity = group_splits_owned(splits);
         let mut tag_map = self.activity_events.list_for_activities(&ids).await?;
+        let mut people_map = self.people.list_for_activities(&ids).await?;
         let exclusions = self.spending_exclusions(&s.excluded_category_ids)?;
         Ok(activities
             .into_iter()
@@ -831,6 +852,7 @@ impl CashActivityService {
                 let assignments = by_activity.remove(&activity.id).unwrap_or_default();
                 let splits = splits_by_activity.remove(&activity.id).unwrap_or_default();
                 let event_id = tag_map.remove(&activity.id);
+                let person_ids = people_map.remove(&activity.id).unwrap_or_default();
                 let cash_flow_bucket =
                     cash_flow_bucket_for(&activity, &account_types, &transfer_groups);
                 let transfer_link_status =
@@ -842,6 +864,7 @@ impl CashActivityService {
                     assignments,
                     splits,
                     event_id,
+                    person_ids,
                     transfer_link_status,
                     net_amount,
                     net_amount_base: None,
@@ -1065,6 +1088,26 @@ impl CashActivityService {
             .set_activity_event_tag(activity_id, event_id)
             .await?;
         Ok(activity)
+    }
+
+    /// Replace the people an activity is for. Archived people are accepted, so
+    /// an old entry keeps them when it is edited.
+    pub async fn set_people(&self, activity_id: &str, mut person_ids: Vec<String>) -> Result<()> {
+        self.ensure_activity_in_spending_scope(activity_id).await?;
+        person_ids.sort();
+        person_ids.dedup();
+        let known = self.people.list().await?;
+        if let Some(id) = person_ids
+            .iter()
+            .find(|id| !known.iter().any(|person| &person.id == *id))
+        {
+            return Err(SpendingError::NotFound {
+                entity: "Person",
+                id: id.clone(),
+            }
+            .into());
+        }
+        self.people.set_for_activity(activity_id, person_ids).await
     }
 
     pub async fn set_event_reviewed(
@@ -2639,6 +2682,7 @@ mod tests {
             events,
             fx,
             Arc::new(MockTaxonomyService { categories }),
+            Arc::new(crate::people::test_support::MockPeopleRepo::default()),
         );
         (service, assignment_repo, split_repo)
     }
@@ -3191,6 +3235,7 @@ mod tests {
             cash.events.clone(),
             cash.fx.clone(),
             cash.activity_events.clone(),
+            cash.people.clone(),
         );
         for (account_ids, expected_outflow) in [(None, 120.0), (Some(vec![]), 0.0)] {
             let report = analytics
@@ -3303,6 +3348,7 @@ mod tests {
             cash.events.clone(),
             cash.fx.clone(),
             cash.activity_events.clone(),
+            cash.people.clone(),
         );
         let report = analytics
             .monthly_report(
@@ -3581,6 +3627,7 @@ mod tests {
             cash.events.clone(),
             cash.fx.clone(),
             cash.activity_events.clone(),
+            cash.people.clone(),
         );
 
         let report = analytics
@@ -3613,6 +3660,136 @@ mod tests {
         assert_eq!(report.prior.saved, 700.0);
         assert_eq!(report.prior.from_savings, 0.0);
         assert_eq!(report.prior.net, -700.0);
+    }
+
+    async fn people_named(cash: &CashActivityService, names: &[&str]) -> Vec<String> {
+        let mut ids = Vec::new();
+        for name in names {
+            let person = crate::people::NewPerson {
+                name: name.to_string(),
+                color: None,
+            };
+            ids.push(cash.people.create(person).await.unwrap().id);
+        }
+        ids
+    }
+
+    #[tokio::test]
+    async fn search_filters_by_person_and_returns_the_people_of_each_row() {
+        let (cash, _, _) = make_service_with_fx(
+            vec![
+                cash_row("lunch", "WITHDRAWAL", 90, "USD"),
+                cash_row("shoes", "WITHDRAWAL", 50, "USD"),
+            ],
+            MockFx::none(),
+        );
+        let ids = people_named(&cash, &["Ana", "Rui"]).await;
+        cash.set_people(
+            "lunch",
+            vec![ids[1].clone(), ids[0].clone(), ids[1].clone()],
+        )
+        .await
+        .unwrap();
+        cash.set_people("shoes", vec![ids[0].clone()])
+            .await
+            .unwrap();
+
+        let response = cash
+            .search(
+                CashActivitySearchRequest {
+                    person_ids: Some(vec![ids[1].clone()]),
+                    limit: 50,
+                    ..Default::default()
+                },
+                None,
+                "",
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.items.len(), 1);
+        assert_eq!(response.items[0].activity.id, "lunch");
+        assert_eq!(response.items[0].person_ids, ids);
+
+        assert!(cash
+            .set_people("lunch", vec!["nobody".to_string()])
+            .await
+            .is_err());
+    }
+
+    #[tokio::test]
+    async fn report_shares_an_activity_equally_between_its_people() {
+        let march = |mut row: Activity| {
+            row.activity_date = "2024-03-05T12:00:00Z".parse().unwrap();
+            row
+        };
+        let (cash, assignments, _) = make_service_with_fx(
+            vec![
+                march(cash_row("lunch", "WITHDRAWAL", 100, "USD")),
+                march(cash_row("shoes", "WITHDRAWAL", 50, "USD")),
+                march(cash_row("rent", "WITHDRAWAL", 30, "USD")),
+                march(cash_row("salary", "DEPOSIT", 900, "USD")),
+            ],
+            MockFx::none(),
+        );
+        assignments
+            .assignments
+            .lock()
+            .unwrap()
+            .push(spending_assignment("lunch", "food"));
+        let ids = people_named(&cash, &["Ana", "Rui"]).await;
+        cash.set_people("lunch", ids.clone()).await.unwrap();
+        cash.set_people("shoes", vec![ids[0].clone()])
+            .await
+            .unwrap();
+        cash.set_people("salary", vec![ids[1].clone()])
+            .await
+            .unwrap();
+        let analytics = crate::analytics::AnalyticsService::new(
+            cash.activity_repo.clone(),
+            cash.account_repo.clone(),
+            assignments,
+            cash.splits.clone(),
+            cash.settings.clone(),
+            cash.taxonomy_service.clone(),
+            cash.events.clone(),
+            cash.fx.clone(),
+            cash.activity_events.clone(),
+            cash.people.clone(),
+        );
+
+        let report = analytics
+            .monthly_report(
+                crate::analytics::ReportRequest {
+                    start_date: "2024-03-01T00:00:00Z".to_string(),
+                    end_date: "2024-03-31T23:59:59Z".to_string(),
+                    account_ids: None,
+                },
+                "UTC",
+                "USD",
+            )
+            .await
+            .unwrap();
+
+        let share = |person: Option<&String>, taxonomy: &str| -> f64 {
+            report
+                .people_breakdown
+                .iter()
+                .filter(|row| row.person_id.as_ref() == person && row.taxonomy_id == taxonomy)
+                .map(|row| row.amount)
+                .sum()
+        };
+        assert_eq!(share(Some(&ids[0]), SPENDING_TAXONOMY), 100.0);
+        assert_eq!(share(Some(&ids[1]), SPENDING_TAXONOMY), 50.0);
+        assert_eq!(share(None, SPENDING_TAXONOMY), 30.0);
+        assert_eq!(share(Some(&ids[1]), INCOME_TAXONOMY), 900.0);
+        // Everyone's shares add up to the headline and to the category totals.
+        assert_eq!(report.current.outflow, 180.0);
+        let food = report
+            .spending_breakdown
+            .iter()
+            .find(|row| row.category_id == "food")
+            .unwrap();
+        assert_eq!((food.amount, food.count), (100.0, 1));
     }
 
     #[tokio::test]

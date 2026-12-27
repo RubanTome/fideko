@@ -12,8 +12,8 @@ use wealthfolio_core::taxonomies::TaxonomyServiceTrait;
 
 use super::model::{
     CategoryBreakdownRow, CategorySpending, DayBucket, DayCategoryBucket, EventCategorySpending,
-    EventSpendingSummary, EventSummariesRequest, MonthlyReport, PeriodSummary, ReportRequest,
-    SpendingSummary, SubcategorySpending,
+    EventSpendingSummary, EventSummariesRequest, MonthlyReport, PeriodSummary, PersonBreakdownRow,
+    ReportRequest, SpendingSummary, SubcategorySpending,
 };
 use crate::activity_allocations::{
     allocations_for_taxonomy, group_assignments, group_splits, AssignmentsByActivity,
@@ -30,6 +30,7 @@ use crate::category_exclusions::{
     excluded_spending_native, split_spending_allocations, ExclusionIndex,
 };
 use crate::events::EventsService;
+use crate::people::PeopleRepositoryTrait;
 use crate::settings::SpendingSettingsService;
 
 const SPENDING_TAXONOMY: &str = "spending_categories";
@@ -62,6 +63,7 @@ pub struct AnalyticsService {
     events_service: Arc<EventsService>,
     fx_service: Arc<dyn wealthfolio_core::fx::FxServiceTrait>,
     activity_events: Arc<dyn crate::activity_events::ActivityEventsRepositoryTrait>,
+    people: Arc<dyn PeopleRepositoryTrait>,
 }
 
 impl AnalyticsService {
@@ -76,6 +78,7 @@ impl AnalyticsService {
         events_service: Arc<EventsService>,
         fx_service: Arc<dyn wealthfolio_core::fx::FxServiceTrait>,
         activity_events: Arc<dyn crate::activity_events::ActivityEventsRepositoryTrait>,
+        people: Arc<dyn PeopleRepositoryTrait>,
     ) -> Self {
         Self {
             activity_repo,
@@ -87,6 +90,7 @@ impl AnalyticsService {
             events_service,
             fx_service,
             activity_events,
+            people,
         }
     }
 
@@ -129,13 +133,7 @@ impl AnalyticsService {
         if !s.enabled || s.account_ids.is_empty() {
             return Ok(MonthlyReport {
                 base_currency: base_currency.to_string(),
-                current: PeriodSummary::default(),
-                prior: PeriodSummary::default(),
-                spending_breakdown: vec![],
-                income_breakdown: vec![],
-                savings_breakdown: vec![],
-                by_day: vec![],
-                by_day_by_category: vec![],
+                ..Default::default()
             });
         }
         let requested_accounts: Vec<String> = match req.account_ids.clone() {
@@ -148,13 +146,7 @@ impl AnalyticsService {
         if requested_accounts.is_empty() {
             return Ok(MonthlyReport {
                 base_currency: base_currency.to_string(),
-                current: PeriodSummary::default(),
-                prior: PeriodSummary::default(),
-                spending_breakdown: vec![],
-                income_breakdown: vec![],
-                savings_breakdown: vec![],
-                by_day: vec![],
-                by_day_by_category: vec![],
+                ..Default::default()
             });
         }
         let (all_spending_accounts, account_types) =
@@ -162,13 +154,7 @@ impl AnalyticsService {
         if all_spending_accounts.is_empty() {
             return Ok(MonthlyReport {
                 base_currency: base_currency.to_string(),
-                current: PeriodSummary::default(),
-                prior: PeriodSummary::default(),
-                spending_breakdown: vec![],
-                income_breakdown: vec![],
-                savings_breakdown: vec![],
-                by_day: vec![],
-                by_day_by_category: vec![],
+                ..Default::default()
             });
         }
         let all_spending_account_ids: HashSet<&str> =
@@ -180,13 +166,7 @@ impl AnalyticsService {
         if target_account_ids.is_empty() {
             return Ok(MonthlyReport {
                 base_currency: base_currency.to_string(),
-                current: PeriodSummary::default(),
-                prior: PeriodSummary::default(),
-                spending_breakdown: vec![],
-                income_breakdown: vec![],
-                savings_breakdown: vec![],
-                by_day: vec![],
-                by_day_by_category: vec![],
+                ..Default::default()
             });
         }
 
@@ -347,6 +327,10 @@ impl AnalyticsService {
         let mut spending_acc: HashMap<(String, String), (Decimal, usize)> = HashMap::new();
         let mut income_acc: HashMap<(String, String), (Decimal, usize)> = HashMap::new();
         let mut savings_acc: HashMap<(String, String), (Decimal, usize)> = HashMap::new();
+        let current_ids: Vec<String> = current_acts.iter().map(|a| a.id.clone()).collect();
+        let people_by_activity = self.people.list_for_activities(&current_ids).await?;
+        // (person_id, taxonomy_id, category_id) → amount
+        let mut people_acc: HashMap<(Option<String>, String, String), Decimal> = HashMap::new();
         // (date, taxonomy_id, category_id) → (amount, count)
         let mut by_day_cat_acc: HashMap<(String, String, String), (Decimal, usize)> =
             HashMap::new();
@@ -371,8 +355,9 @@ impl AnalyticsService {
                 timezone,
             );
             let day_str = format!("{:04}-{:02}-{:02}", day.year(), day.month(), day.day());
+            let mut activity_acc: HashMap<(String, String), (Decimal, usize)> = HashMap::new();
             add_report_breakdown_allocations(
-                &mut spending_acc,
+                &mut activity_acc,
                 &mut by_day_cat_acc,
                 &a.id,
                 SPENDING_TAXONOMY,
@@ -388,7 +373,7 @@ impl AnalyticsService {
                 true,
             );
             add_report_breakdown_allocations(
-                &mut income_acc,
+                &mut activity_acc,
                 &mut by_day_cat_acc,
                 &a.id,
                 INCOME_TAXONOMY,
@@ -403,6 +388,20 @@ impl AnalyticsService {
                 &day_str,
                 false,
             );
+            let people = people_by_activity.get(&a.id).map_or(&[][..], Vec::as_slice);
+            for ((taxonomy_id, category_id), (amount, count)) in activity_acc {
+                share_between_people(&mut people_acc, people, &taxonomy_id, &category_id, amount);
+                let acc = if taxonomy_id == SPENDING_TAXONOMY {
+                    &mut spending_acc
+                } else {
+                    &mut income_acc
+                };
+                let entry = acc
+                    .entry((taxonomy_id, category_id))
+                    .or_insert((Decimal::ZERO, 0));
+                entry.0 += amount;
+                entry.1 += count;
+            }
             add_report_breakdown_allocations(
                 &mut savings_acc,
                 &mut by_day_cat_acc,
@@ -473,6 +472,20 @@ impl AnalyticsService {
                 .unwrap_or(std::cmp::Ordering::Equal)
         });
 
+        let mut people_breakdown: Vec<PersonBreakdownRow> = people_acc
+            .into_iter()
+            .filter(|(_, amount)| *amount != Decimal::ZERO)
+            .map(
+                |((person_id, taxonomy_id, category_id), amount)| PersonBreakdownRow {
+                    person_id,
+                    taxonomy_id,
+                    category_id,
+                    amount: decimal_to_f64(amount),
+                },
+            )
+            .collect();
+        people_breakdown.sort_by(|a, b| b.amount.total_cmp(&a.amount));
+
         let mut by_day_by_category: Vec<DayCategoryBucket> = by_day_cat_acc
             .into_iter()
             .filter(|(_, (amount, _))| *amount != Decimal::ZERO)
@@ -495,9 +508,33 @@ impl AnalyticsService {
             spending_breakdown,
             income_breakdown,
             savings_breakdown,
+            people_breakdown,
             by_day,
             by_day_by_category,
         })
+    }
+}
+
+/// Adds `amount` to each person in equal shares, or to nobody (`None`) when the
+/// activity has no person.
+fn share_between_people(
+    acc: &mut HashMap<(Option<String>, String, String), Decimal>,
+    people: &[String],
+    taxonomy_id: &str,
+    category_id: &str,
+    amount: Decimal,
+) {
+    let mut add = |person_id: Option<String>, share: Decimal| {
+        *acc.entry((person_id, taxonomy_id.to_string(), category_id.to_string()))
+            .or_default() += share;
+    };
+    if people.is_empty() {
+        add(None, amount);
+        return;
+    }
+    let share = amount / Decimal::from(people.len());
+    for person_id in people {
+        add(Some(person_id.clone()), share);
     }
 }
 

@@ -236,6 +236,11 @@ export const COMMANDS: CommandMap = {
   list_cash_activities: { method: "GET", path: "/spending/cash-activities" },
   search_cash_activities: { method: "POST", path: "/spending/cash-activities/search" },
   set_activity_event: { method: "PUT", path: "/spending/cash-activities" },
+  set_activity_people: { method: "PUT", path: "/spending/cash-activities" },
+  list_people: { method: "GET", path: "/spending/people" },
+  create_person: { method: "POST", path: "/spending/people" },
+  update_person: { method: "PUT", path: "/spending/people" },
+  remove_person: { method: "DELETE", path: "/spending/people" },
   get_activity_assignments: { method: "GET", path: "/spending/activities" },
   assign_activity_category: { method: "PUT", path: "/spending/activities" },
   unassign_activity_category: { method: "DELETE", path: "/spending/activities" },
@@ -1493,6 +1498,30 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
       };
       url += `/${encodeURIComponent(activityId)}/event`;
       body = JSON.stringify({ eventId });
+      break;
+    }
+    case "set_activity_people": {
+      const { activityId, personIds } = payload as { activityId: string; personIds: string[] };
+      url += `/${encodeURIComponent(activityId)}/people`;
+      body = JSON.stringify({ personIds });
+      break;
+    }
+    case "list_people":
+      break;
+    case "create_person": {
+      const { person } = payload as { person: Record<string, unknown> };
+      body = JSON.stringify(person);
+      break;
+    }
+    case "update_person": {
+      const { id, patch } = payload as { id: string; patch: Record<string, unknown> };
+      url += `/${encodeURIComponent(id)}`;
+      body = JSON.stringify(patch);
+      break;
+    }
+    case "remove_person": {
+      const { id } = payload as { id: string };
+      url += `/${encodeURIComponent(id)}`;
       break;
     }
     case "get_activity_assignments": {

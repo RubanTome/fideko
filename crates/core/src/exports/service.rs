@@ -134,6 +134,8 @@ pub struct ActivitySpendingColumns {
     pub category: Option<String>,
     pub category_id: Option<String>,
     pub event: Option<String>,
+    /// Names of the people the activity is for, as `Ana; Rui`.
+    pub people: Option<String>,
     /// The splits as `[{category, amount, note}]`, when the activity is split.
     pub splits: Option<Value>,
 }

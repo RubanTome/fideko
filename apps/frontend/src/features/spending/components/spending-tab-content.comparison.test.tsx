@@ -49,6 +49,7 @@ vi.mock("../hooks/use-spending-report", () => ({
       : { data: report(2025, 80), isLoading: false, isError: false, refetch: mocks.refetchCurrent };
   },
 }));
+vi.mock("../hooks/use-people", () => ({ usePeople: () => ({ people: [] }) }));
 vi.mock("../hooks/use-budget", () => ({ useBudget: () => ({ data: undefined }) }));
 vi.mock("../hooks/use-cash-activities", () => ({
   useCashActivities: () => ({ data: [] }),

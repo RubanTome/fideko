@@ -843,6 +843,10 @@ const SYNC_TABLE_SNAPSHOT_COPY_FILTERS: &[SyncTableFilterSpec] = &[
         table: "spending_activity_events",
         filter: SyncRowFilter::RowsWithExistingActivity,
     },
+    SyncTableFilterSpec {
+        table: "spending_activity_people",
+        filter: SyncRowFilter::RowsWithExistingActivity,
+    },
     // Only explicitly allowlisted settings participate in sync.
     SyncTableFilterSpec {
         table: "app_settings",
@@ -891,6 +895,10 @@ const SYNC_TABLE_SNAPSHOT_CLEAR_FILTERS: &[SyncTableFilterSpec] = &[
     },
     SyncTableFilterSpec {
         table: "spending_activity_events",
+        filter: SyncRowFilter::RowsWithExistingActivity,
+    },
+    SyncTableFilterSpec {
+        table: "spending_activity_people",
         filter: SyncRowFilter::RowsWithExistingActivity,
     },
     SyncTableFilterSpec {
@@ -1149,6 +1157,8 @@ fn entity_storage_mapping(entity: &SyncEntity) -> Option<(&'static str, &'static
         SyncEntity::SpendingPresetRuleDeletion => None,
         SyncEntity::SpendingEvent => Some(("spending_events", "id")),
         SyncEntity::SpendingEventType => Some(("spending_event_types", "id")),
+        SyncEntity::SpendingPerson => Some(("spending_people", "id")),
+        SyncEntity::SpendingActivityPerson => Some(("spending_activity_people", "id")),
         SyncEntity::BudgetGroup => Some(("budget_groups", "id")),
         SyncEntity::BudgetGroupAssignment => Some(("budget_group_assignments", "id")),
         SyncEntity::BudgetTarget => Some(("budget_targets", "id")),

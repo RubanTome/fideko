@@ -100,6 +100,8 @@ fn sync_entity_name(entity: &SyncEntity) -> &'static str {
         SyncEntity::SpendingPresetRuleDeletion => "spending_preset_rule_deletion",
         SyncEntity::SpendingEvent => "spending_event",
         SyncEntity::SpendingEventType => "spending_event_type",
+        SyncEntity::SpendingPerson => "spending_person",
+        SyncEntity::SpendingActivityPerson => "spending_activity_person",
         SyncEntity::BudgetGroup => "budget_group",
         SyncEntity::BudgetGroupAssignment => "budget_group_assignment",
         SyncEntity::BudgetTarget => "budget_target",

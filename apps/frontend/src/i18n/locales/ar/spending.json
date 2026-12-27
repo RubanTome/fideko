@@ -1374,5 +1374,23 @@
     "saveCategoryFirst": "احفظ الفئة أولًا، ثم غيّر النوع أو الحساب.",
     "typeNotForAccount": "هذا النوع غير متاح لهذا الحساب.",
     "amountRequired": "المبلغ مطلوب."
+  },
+  "people": {
+    "label": "لمن",
+    "optional": "اختر الأشخاص (اختياري)",
+    "search": "ابحث عن شخص أو أضفه",
+    "empty": "اكتب اسمًا لإضافة شخص.",
+    "addNamed": "إضافة {{name}}",
+    "change": "لـ {{names}}. تغيير",
+    "sharedEqually": "يُقسَّم المبلغ بينهم بالتساوي.",
+    "filter": "الشخص",
+    "byPerson": "حسب الشخص",
+    "byPersonView": "المصروفات أو الدخل",
+    "noOne": "لا أحد بعينه",
+    "nothingInPeriod": "لا شيء في هذه الفترة.",
+    "loadError": "تعذّر تحميل الأشخاص.",
+    "addFailed": "تعذّرت إضافة الشخص.",
+    "saveFailed": "تعذّر حفظ الشخص.",
+    "removeFailed": "تعذّرت إزالة الشخص."
   }
 }

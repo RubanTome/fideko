@@ -24,6 +24,7 @@ use wealthfolio_spending::categorization_rules::{
 };
 use wealthfolio_spending::events::{Event, EventType, NewEvent, NewEventType, UpdateEvent};
 use wealthfolio_spending::insight::{SpendingInsight, SpendingInsightRequest};
+use wealthfolio_spending::people::{NewPerson, Person, UpdatePerson};
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
@@ -213,6 +214,67 @@ pub async fn set_activity_event(
         .set_event(&activity_id, event_id)
         .await
         .map_err(|e| format!("Failed to set activity event: {}", e))
+}
+
+#[tauri::command]
+pub async fn set_activity_people(
+    activity_id: String,
+    person_ids: Vec<String>,
+    state: ProfileAccess,
+) -> Result<(), String> {
+    let context = state.context()?;
+    context
+        .cash_activity_service()
+        .set_people(&activity_id, person_ids)
+        .await
+        .map_err(|e| format!("Failed to set activity people: {}", e))
+}
+
+#[tauri::command]
+pub async fn list_people(state: ProfileAccess) -> Result<Vec<Person>, String> {
+    let context = state.context()?;
+    if !spending_enabled(&context).await? {
+        return Ok(Vec::new());
+    }
+    context
+        .people_service()
+        .list()
+        .await
+        .map_err(|e| format!("Failed to list people: {}", e))
+}
+
+#[tauri::command]
+pub async fn create_person(person: NewPerson, state: ProfileAccess) -> Result<Person, String> {
+    let context = state.context()?;
+    context
+        .people_service()
+        .create(person)
+        .await
+        .map_err(|e| format!("Failed to create person: {}", e))
+}
+
+#[tauri::command]
+pub async fn update_person(
+    id: String,
+    patch: UpdatePerson,
+    state: ProfileAccess,
+) -> Result<Person, String> {
+    let context = state.context()?;
+    context
+        .people_service()
+        .update(&id, patch)
+        .await
+        .map_err(|e| format!("Failed to update person: {}", e))
+}
+
+#[tauri::command]
+pub async fn remove_person(id: String, state: ProfileAccess) -> Result<(), String> {
+    let context = state.context()?;
+    context
+        .people_service()
+        .remove(&id)
+        .await
+        .map_err(|e| format!("Failed to remove person: {}", e))
 }
 
 #[tauri::command]

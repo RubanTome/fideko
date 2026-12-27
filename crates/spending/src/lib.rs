@@ -20,6 +20,7 @@
 //! - `categories_seed` — boot-time seeder for the two scope=`activity` system taxonomies.
 //! - `categorization_rules` — pattern-based auto-categorization (Gmail-filters style).
 //! - `events` — first-class event entity (trips, holidays) with event_types.
+//! - `people` — who an expense or income is for (labels, several per activity).
 //! - `budget` — monthly budget config and per-category allocations.
 //! - `analytics` — aggregations for the Spending overview / reports pages.
 //! - `insight` — reconciled period payload powering the Spending Insight dashboard.
@@ -41,6 +42,7 @@ pub mod events;
 pub mod exports;
 mod fx;
 pub mod insight;
+pub mod people;
 pub mod settings;
 
 pub use error::SpendingError;

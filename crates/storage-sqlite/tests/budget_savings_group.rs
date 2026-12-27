@@ -26,6 +26,7 @@ use wealthfolio_storage_sqlite::spending::activity_events::ActivityEventsReposit
 use wealthfolio_storage_sqlite::spending::activity_splits::ActivitySplitRepository;
 use wealthfolio_storage_sqlite::spending::budget::BudgetRepository;
 use wealthfolio_storage_sqlite::spending::events::{EventTypesRepository, EventsRepository};
+use wealthfolio_storage_sqlite::spending::people::PeopleRepository;
 use wealthfolio_storage_sqlite::spending::settings::SpendingSettingsRepository;
 use wealthfolio_storage_sqlite::taxonomies::TaxonomyRepository;
 
@@ -99,6 +100,7 @@ impl Fixture {
             events,
             fx.clone(),
             activity_events,
+            Arc::new(PeopleRepository::new(pool.clone(), writer.clone())),
         );
         let insight = InsightService::new(
             budget_repo,

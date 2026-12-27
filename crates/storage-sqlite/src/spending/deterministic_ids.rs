@@ -4,6 +4,10 @@ pub(super) fn activity_taxonomy_assignment_id(activity_id: &str, taxonomy_id: &s
     stable_id("activity_taxonomy_assignment", &[activity_id, taxonomy_id])
 }
 
+pub(super) fn activity_person_id(activity_id: &str, person_id: &str) -> String {
+    stable_id("spending_activity_person", &[activity_id, person_id])
+}
+
 pub(super) fn budget_group_assignment_id(taxonomy_id: &str, category_id: &str) -> String {
     stable_id("budget_group_assignment", &[taxonomy_id, category_id])
 }

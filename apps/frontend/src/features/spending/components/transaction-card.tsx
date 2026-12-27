@@ -32,6 +32,8 @@ interface TransactionCardProps {
   account: Account | undefined;
   event: { id: string; name: string; eventTypeId: string } | null;
   eventTypeColor: string | null;
+  /** Who the entry is for, as one text; empty for no one in particular. */
+  peopleNames?: string;
   appTimezone?: string;
   /** True when the loaded result set spans more than one account. */
   showAccount: boolean;
@@ -67,6 +69,7 @@ function TransactionCardImpl({
   account,
   event,
   eventTypeColor,
+  peopleNames,
   appTimezone,
   showAccount,
   selectionMode,
@@ -147,6 +150,12 @@ function TransactionCardImpl({
               {/* The form saves no notes as "", which must not leave a blank title. */}
               {a.notes?.trim() ? a.notes : <span className="text-muted-foreground italic">—</span>}
             </span>
+            {peopleNames && (
+              <span className="text-muted-foreground inline-flex max-w-[40%] shrink-0 items-center gap-1 text-xs">
+                <Icons.Users className="h-3 w-3 shrink-0" aria-hidden="true" />
+                <span className="truncate">{peopleNames}</span>
+              </span>
+            )}
             <span
               className={cn(
                 "shrink-0 text-sm font-medium tabular-nums",
