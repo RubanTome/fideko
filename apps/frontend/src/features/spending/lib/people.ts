@@ -1,14 +1,15 @@
 import type { Person } from "../types/person";
 
+// Theme colours, so the dots follow the chosen theme.
 const PERSON_COLORS = [
-  "#3b82f6",
-  "#f97316",
-  "#22c55e",
-  "#8b5cf6",
-  "#ec4899",
-  "#14b8a6",
-  "#eab308",
-  "#ef4444",
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+  "var(--chart-7)",
+  "var(--chart-8)",
 ];
 
 /** The first palette colour nobody has yet, so people stay easy to tell apart. */
