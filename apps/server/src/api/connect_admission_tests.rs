@@ -1,5 +1,5 @@
 use crate::{
-    auth::BackupSession,
+    auth::{BackupSession, SessionAccount},
     config::Config,
     main_lib::AppState,
     profiles::{admit, router, WebProfiles},
@@ -61,7 +61,8 @@ async fn connect_test_app() -> (
     let app = app
         .layer(axum::middleware::from_fn_with_state(root.clone(), admit))
         .merge(router(root.clone()))
-        .layer(Extension(BackupSession("browser".into())));
+        .layer(Extension(BackupSession("browser".into())))
+        .layer(Extension(SessionAccount(None)));
     (directory, root, state, grant, app)
 }
 
@@ -190,7 +191,8 @@ async fn admitted_holdings_does_not_block_a_connect_transition() {
             }
         }))
         .layer(axum::middleware::from_fn_with_state(root, admit))
-        .layer(Extension(BackupSession("browser".into())));
+        .layer(Extension(BackupSession("browser".into())))
+        .layer(Extension(SessionAccount(None)));
     let request = tokio::spawn(app.oneshot(profile_request(
         &grant,
         "/holdings/list/query",

@@ -431,7 +431,8 @@
       "agent_access": "AI agent access",
       "addons": "Add-ons",
       "about": "About",
-      "ibkr_flex": "Interactive Brokers"
+      "ibkr_flex": "Interactive Brokers",
+      "my_account": "My account"
     },
     "subtitles": {
       "general": "Currency, exchange rates, and updates",
@@ -449,7 +450,8 @@
       "agent_access": "MCP server and agent tokens",
       "addons": "Extend Fideko with features",
       "about": "Application information",
-      "ibkr_flex": "Read-only import straight from IBKR"
+      "ibkr_flex": "Read-only import straight from IBKR",
+      "my_account": "Photo, style, and password"
     }
   },
   "timezone_title": "Timezone",
@@ -2057,5 +2059,32 @@
       "untrusted_host": "IBKR returned a download address outside interactivebrokers.com, so the token was not sent.",
       "sync_in_progress": "A sync is already in progress. Wait for it to finish and try again."
     }
-  }
+  },
+  "appearance_accent_title": "Accent color",
+  "appearance_accent_description": "Used for buttons, links and the current selection.",
+  "appearance_accent_theme": "Theme color",
+  "appearance_accent_blue": "Blue",
+  "appearance_accent_indigo": "Indigo",
+  "appearance_accent_violet": "Violet",
+  "appearance_accent_pink": "Pink",
+  "appearance_accent_orange": "Orange",
+  "appearance_accent_teal": "Teal",
+  "appearance_accent_graphite": "Graphite",
+  "account_page_description": "Your profile, your style and your password.",
+  "account_identity_title": "Profile",
+  "account_signed_in_as": "Username: {{username}}",
+  "account_saved": "Profile updated",
+  "account_photo_change": "Choose a photo",
+  "account_photo_remove": "Remove the photo",
+  "account_photo_position": "Position your photo",
+  "account_photo_zoom": "Zoom",
+  "account_photo_use": "Use this photo",
+  "account_photo_error": "This file could not be read. Choose a PNG, JPEG or WebP picture.",
+  "account_style_title": "My style",
+  "account_style_description": "Saved with your account: you find it again on all your devices.",
+  "account_password_title": "Password",
+  "account_password_description": "Changing it signs out your other devices and gives you a new recovery code.",
+  "account_password_action": "Change password",
+  "account_delete_title": "Delete my account",
+  "account_delete_description": "Permanently removes your account and all its data from this server."
 }

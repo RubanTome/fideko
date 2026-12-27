@@ -63,7 +63,11 @@ export function DeleteProfileDialog({
       >
         <DialogHeader className="gap-3 text-start">
           <span className="profile-lock-avatar mx-auto mb-1 w-fit [--avatar-rim:3px]">
-            <ProfileAvatar id={profile.avatarId} className="size-14 rounded-full" />
+            <ProfileAvatar
+              id={profile.avatarId}
+              photo={profile.photo}
+              className="size-14 rounded-full"
+            />
           </span>
           <DialogTitle>
             {t(isWeb ? "profiles.deleteTitleServer" : "profiles.deleteTitleDevice", {

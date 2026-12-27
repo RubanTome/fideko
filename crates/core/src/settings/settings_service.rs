@@ -138,6 +138,16 @@ fn validate_theme_id(theme_id: &str) -> Result<()> {
     }
 }
 
+fn validate_accent_color(accent_color: &str) -> Result<()> {
+    if is_frontend_name(accent_color) {
+        Ok(())
+    } else {
+        Err(Error::InvalidConfigValue(format!(
+            "Invalid accent colour: {accent_color}"
+        )))
+    }
+}
+
 fn validate_text_size(text_size: &str) -> Result<()> {
     if is_frontend_name(text_size) {
         Ok(())
@@ -254,6 +264,10 @@ impl SettingsServiceTrait for SettingsService {
         }
         if let Some(ref text_size) = normalized_settings.text_size {
             validate_text_size(text_size)?;
+        }
+
+        if let Some(ref accent_color) = normalized_settings.accent_color {
+            validate_accent_color(accent_color)?;
         }
         if let Some(ref gain_colors) = normalized_settings.gain_colors {
             validate_gain_colors(gain_colors)?;

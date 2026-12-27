@@ -472,7 +472,8 @@
       "agent_access": "AI 代理程式存取",
       "addons": "擴充功能",
       "about": "關於",
-      "ibkr_flex": "Interactive Brokers"
+      "ibkr_flex": "Interactive Brokers",
+      "my_account": "我的帳戶"
     },
     "subtitles": {
       "general": "幣別、匯率與更新",
@@ -490,7 +491,8 @@
       "agent_access": "MCP 伺服器與代理程式權杖",
       "addons": "擴充 Fideko 功能",
       "about": "應用程式資訊",
-      "ibkr_flex": "直接從 IBKR 唯讀匯入"
+      "ibkr_flex": "直接從 IBKR 唯讀匯入",
+      "my_account": "照片、風格和密碼"
     }
   },
   "timezone_title": "時區",
@@ -2057,5 +2059,32 @@
       "untrusted_host": "IBKR 傳回的下載位址不在 interactivebrokers.com 內,因此未傳送權杖。",
       "sync_in_progress": "已有同步正在進行。請等待完成後再試一次。"
     }
-  }
+  },
+  "appearance_accent_title": "強調色",
+  "appearance_accent_description": "用於按鈕、連結和目前選取的項目。",
+  "appearance_accent_theme": "主題顏色",
+  "appearance_accent_blue": "藍色",
+  "appearance_accent_indigo": "靛藍色",
+  "appearance_accent_violet": "紫色",
+  "appearance_accent_pink": "粉紅色",
+  "appearance_accent_orange": "橙色",
+  "appearance_accent_teal": "藍綠色",
+  "appearance_accent_graphite": "石墨色",
+  "account_page_description": "您的個人檔案、風格和密碼。",
+  "account_identity_title": "個人檔案",
+  "account_signed_in_as": "使用者名稱：{{username}}",
+  "account_saved": "個人檔案已更新",
+  "account_photo_change": "選擇照片",
+  "account_photo_remove": "移除照片",
+  "account_photo_position": "調整照片位置",
+  "account_photo_zoom": "縮放",
+  "account_photo_use": "使用此照片",
+  "account_photo_error": "無法讀取此檔案。請選擇 PNG、JPEG 或 WebP 圖片。",
+  "account_style_title": "我的風格",
+  "account_style_description": "隨帳戶儲存，在您的所有裝置上通用。",
+  "account_password_title": "密碼",
+  "account_password_description": "變更後，您的其他裝置將登出，並會取得新的復原代碼。",
+  "account_password_action": "變更密碼",
+  "account_delete_title": "刪除我的帳戶",
+  "account_delete_description": "從此伺服器永久刪除您的帳戶及其所有資料。"
 }

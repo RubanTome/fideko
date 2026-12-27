@@ -1439,7 +1439,8 @@
       "portfolios": "المحافظ",
       "securities": "الأوراق المالية",
       "spending": "متتبع الإنفاق",
-      "ibkr_flex": "Interactive Brokers"
+      "ibkr_flex": "Interactive Brokers",
+      "my_account": "حسابي"
     },
     "sections": {
       "about": "حول",
@@ -1465,7 +1466,8 @@
       "portfolios": "نطاقات تقارير مسماة",
       "securities": "إدارة تعريفات الأوراق المالية",
       "spending": "التفعيل واختيار حسابات الإنفاق",
-      "ibkr_flex": "استيراد للقراءة فقط مباشرة من IBKR"
+      "ibkr_flex": "استيراد للقراءة فقط مباشرة من IBKR",
+      "my_account": "الصورة والمظهر وكلمة المرور"
     }
   },
   "portfolios": {
@@ -2285,5 +2287,32 @@
       "untrusted_host": "أعادت IBKR عنوان تنزيل خارج interactivebrokers.com، لذلك لم يُرسل الرمز.",
       "sync_in_progress": "هناك مزامنة قيد التنفيذ بالفعل. انتظر حتى تنتهي ثم أعد المحاولة."
     }
-  }
+  },
+  "appearance_accent_title": "لون التمييز",
+  "appearance_accent_description": "يُستخدم للأزرار والروابط والتحديد الحالي.",
+  "appearance_accent_theme": "لون السمة",
+  "appearance_accent_blue": "أزرق",
+  "appearance_accent_indigo": "نيلي",
+  "appearance_accent_violet": "بنفسجي",
+  "appearance_accent_pink": "وردي",
+  "appearance_accent_orange": "برتقالي",
+  "appearance_accent_teal": "أزرق مخضر",
+  "appearance_accent_graphite": "رمادي داكن",
+  "account_page_description": "ملفك الشخصي ومظهرك وكلمة مرورك.",
+  "account_identity_title": "الملف الشخصي",
+  "account_signed_in_as": "اسم المستخدم: {{username}}",
+  "account_saved": "تم تحديث الملف الشخصي",
+  "account_photo_change": "اختيار صورة",
+  "account_photo_remove": "إزالة الصورة",
+  "account_photo_position": "ضبط موضع الصورة",
+  "account_photo_zoom": "تكبير",
+  "account_photo_use": "استخدام هذه الصورة",
+  "account_photo_error": "تعذرت قراءة هذا الملف. اختر صورة PNG أو JPEG أو WebP.",
+  "account_style_title": "مظهري",
+  "account_style_description": "يُحفظ مع حسابك وتجده على جميع أجهزتك.",
+  "account_password_title": "كلمة المرور",
+  "account_password_description": "يؤدي تغييرها إلى تسجيل خروج أجهزتك الأخرى ومنحك رمز استرداد جديدًا.",
+  "account_password_action": "تغيير كلمة المرور",
+  "account_delete_title": "حذف حسابي",
+  "account_delete_description": "يزيل حسابك وجميع بياناته نهائيًا من هذا الخادم."
 }

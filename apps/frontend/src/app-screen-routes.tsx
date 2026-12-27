@@ -21,6 +21,7 @@ import PortfolioInsightsPage from "@/pages/insights/portfolio-insights";
 import NotFoundPage from "@/pages/not-found";
 import SettingsAccountsPage from "@/pages/settings/accounts/accounts-page";
 import PortfoliosPage from "@/pages/settings/portfolios/portfolios-page";
+import AccountSettingsPage from "@/pages/settings/account/account-page";
 import SettingsAppearancePage from "@/pages/settings/appearance/appearance-page";
 import SettingsLayout from "@/pages/settings/settings-layout";
 import AccountPage from "./pages/account/account-page";
@@ -131,6 +132,7 @@ export const AppScreenRoutes = memo(function AppScreenRoutes({ location }: AppSc
         <Route path="general" element={<GeneralSettingsPage />} />
         <Route path="accounts" element={<SettingsAccountsPage />} />
         <Route path="portfolios" element={<PortfoliosPage />} />
+        <Route path="account" element={<AccountSettingsPage />} />
         <Route path="appearance" element={<SettingsAppearancePage />} />
         <Route path="about" element={<AboutSettingsPage />} />
         <Route path="exports" element={<ExportSettingsPage />} />

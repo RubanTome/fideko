@@ -38,6 +38,7 @@ const PROFILE_MUTATIONS = new Set([
   "create_profile",
   "delete_profile",
   "update_profile",
+  "set_profile_photo",
   "set_profile_password",
   "recover_profile_password",
 ]);
@@ -49,12 +50,18 @@ export interface ProfileSummary {
   isLegacy?: boolean;
   /** Prior Connect association, independent of the current sign-in session. */
   hasConnectBinding?: boolean;
+  /** Sign-in name, on a server with user accounts. */
+  username?: string;
+  /** The user's own picture as a data URL; it replaces the avatar. */
+  photo?: string | null;
 }
 export interface ProfileState {
   profiles: ProfileSummary[];
   pendingDeletions?: ProfileSummary[];
   session: ProfileSession | null;
   starting: boolean;
+  /** The only profile is the signed-in account: nothing to choose, add or lock. */
+  userAccounts?: boolean;
   startupError?: string | null;
   /** Why the only profile did not open at startup, until the next unlock. */
   autoOpenError?: string | null;

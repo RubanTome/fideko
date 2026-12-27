@@ -532,3 +532,20 @@ existing logo asset.
 
 Avatars use the original atlases directly. There are no generated avatar
 snapshots, startup markup files, or avatar-generation commands.
+
+## User accounts (web server)
+
+With `WF_AUTH_PASSWORD_HASH` set and OIDC off, a profile becomes a user account:
+it gains a unique username and a mandatory password. Data isolation is the
+profile's own; accounts only decide which profile a browser may use.
+
+- The signed session names one account and its credential ID.
+  `AuthManager::validate_token` checks both on every request. Changing or
+  recovering a password replaces the credential ID, which ends the account's
+  other sessions; signing out revokes the session itself.
+- A session can only reach its own profile. The commands that choose, unlock or
+  protect profiles are refused, and the state lists no other profile.
+- There is no administrator. A forgotten password needs the recovery code.
+- Data from before accounts is linked by proving the server password (and the
+  profile's own, if it had one). A registration never receives existing data; it
+  can only adopt the empty profile of a new installation.

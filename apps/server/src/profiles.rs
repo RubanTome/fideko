@@ -1,7 +1,7 @@
 //! Instance authentication owns browser grants; each financial request receives
 //! a fixed AppState through extensions. Browser locks do not stop server workers.
 use crate::{
-    auth::BackupSession,
+    auth::{BackupSession, SessionAccount},
     config::Config,
     main_lib::{build_profile_state, AppState},
 };
@@ -138,6 +138,7 @@ impl WebProfiles {
             }
         }
         let auth = crate::auth::AuthState::from_config(config).await?;
+        enable_accounts(config, auth.auth.as_deref(), &registry);
         Ok(Arc::new(Self {
             registry,
             config: config.clone(),
@@ -247,6 +248,7 @@ impl WebProfiles {
         let default_id = registry.default_id()?;
         let auth = default.auth.clone();
         let oidc = default.oidc.clone();
+        enable_accounts(config, auth.as_deref(), &registry);
         let _ = default.profile_binding.set((registry.clone(), default_id));
         crate::scheduler::start_background_workers(default.clone());
         let mut runtimes = HashMap::new();
@@ -372,6 +374,28 @@ impl WebProfiles {
     }
 }
 
+fn enable_accounts(
+    config: &Config,
+    auth: Option<&crate::auth::AuthManager>,
+    registry: &Arc<ProfileRegistry>,
+) {
+    if config.auth.as_ref().is_some_and(|auth| auth.user_accounts) {
+        if let Some(auth) = auth {
+            auth.enable_accounts(registry.clone());
+        }
+    }
+}
+
+/// Commands that choose, open or protect a profile. A signed-in account always
+/// has exactly its own, and changes its password through `/auth/password`.
+const SHARED_PROFILE_COMMANDS: &[&str] = &[
+    "create_profile",
+    "unlock_profile",
+    "lock_profile",
+    "set_profile_password",
+    "recover_profile_password",
+];
+
 async fn close_mcp_sessions(
     manager: &rmcp::transport::streamable_http_server::session::local::LocalSessionManager,
 ) -> Result<()> {
@@ -450,6 +474,7 @@ fn allowed_profile_origin(headers: &axum::http::HeaderMap, configured: &[String]
 async fn command(
     State(root): State<Arc<WebProfiles>>,
     Extension(owner): Extension<BackupSession>,
+    Extension(SessionAccount(account)): Extension<SessionAccount>,
     Path(command): Path<String>,
     headers: axum::http::HeaderMap,
     Json(body): Json<Value>,
@@ -465,7 +490,45 @@ async fn command(
             .admit(&owner.0, scope(&headers)?)
             .map_err(failure)
     };
+    if account.is_some() && SHARED_PROFILE_COMMANDS.contains(&command.as_str()) {
+        return Err((
+            StatusCode::FORBIDDEN,
+            "PROFILE_ACCOUNT_MODE: This server uses user accounts.".into(),
+        ));
+    }
     match command.as_str() {
+        "get_profile_state" if account.is_some() => {
+            let id = account.unwrap_or_default();
+            let session = registry
+                .sessions
+                .current_or_issue(&owner.0, id)
+                .map_err(failure)?;
+            root.runtime(id).await?;
+            registry
+                .sessions
+                .admit(&owner.0, session.scope_id)
+                .map_err(failure)?;
+            let profile = registry.profile(id).map_err(failure)?;
+            let mut summary = json!(wealthfolio_core::profiles::ProfileSummary::from(&profile));
+            summary["photo"] = json!(registry.photo(id).map_err(failure)?);
+            Ok(Json(
+                json!({"profiles":[summary],"session":session,"starting":false,"userAccounts":true}),
+            ))
+        }
+        "set_profile_photo" => {
+            use base64::Engine as _;
+            let session = admitted()?;
+            let photo = body
+                .get("photo")
+                .and_then(Value::as_str)
+                .map(|data| base64::engine::general_purpose::STANDARD.decode(data))
+                .transpose()
+                .map_err(|_| (StatusCode::BAD_REQUEST, "Invalid picture".to_string()))?;
+            registry
+                .set_photo(session.profile_id, photo.as_deref())
+                .map_err(|error| (StatusCode::BAD_REQUEST, error.to_string()))?;
+            Ok(Json(Value::Null))
+        }
         "get_profile_state" => {
             let profiles = registry.list().map_err(failure)?;
             let mut session = registry.sessions.current(&owner.0).map_err(failure)?;
@@ -487,6 +550,9 @@ async fn command(
         }
         "delete_profile" => {
             let id = id(&body)?;
+            if account.is_some_and(|account| account != id) {
+                return Err(failure("PROFILE_STALE"));
+            }
             let selected = scope(&headers).ok();
             let confirmation = text(&body, "confirmation")?.to_string();
             let proof = body.get("proof").and_then(Value::as_str).map(str::to_owned);
@@ -681,7 +747,21 @@ pub async fn admit(
     } else {
         None
     };
-    let session = if let Some(selected) = selected {
+    let account = request
+        .extensions()
+        .get::<SessionAccount>()
+        .and_then(|account| account.0);
+    let session = if let Some(account) = account {
+        let session = root
+            .registry
+            .sessions
+            .current_or_issue(&owner, account)
+            .map_err(failure)?;
+        if selected.is_some_and(|selected| selected != session.scope_id) {
+            return Err(failure("PROFILE_STALE"));
+        }
+        session
+    } else if let Some(selected) = selected {
         root.registry
             .sessions
             .admit(&owner, selected)
@@ -799,6 +879,7 @@ pub async fn instance_logout(
         if let Some(auth) = &root.auth {
             if let Ok(token) = crate::auth::extract_token(&request) {
                 if let Ok(claims) = auth.validate_token(&token) {
+                    auth.sign_out(&claims);
                     use sha2::Digest;
                     let owner = if claims.sid.is_empty() {
                         hex::encode(sha2::Sha256::digest(token.as_bytes()))

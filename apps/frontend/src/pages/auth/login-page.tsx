@@ -10,6 +10,7 @@ import {
   CardTitle,
   Input,
 } from "@wealthfolio/ui";
+import { AccountSignIn } from "./account-sign-in";
 import { FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -43,6 +44,7 @@ export function LoginPage() {
     requiresPassword,
     oidcEnabled,
     statusLoading,
+    userAccounts,
   } = useAuth();
   const [password, setPassword] = useState("");
 
@@ -67,6 +69,8 @@ export function LoginPage() {
       console.error("Login failed", error);
     }
   };
+
+  if (userAccounts) return <AccountSignIn />;
 
   return (
     <ApplicationShell className="fixed inset-0 flex items-center justify-center p-6">

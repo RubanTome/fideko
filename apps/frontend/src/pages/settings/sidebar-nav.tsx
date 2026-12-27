@@ -25,7 +25,7 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
             rowClass,
             // Inset, because the settings sidebar scrolls and would clip a ring drawn outside.
             "min-w-0 focus-visible:ring-inset",
-            location.pathname.includes(item.href) && activeRowClass,
+            `${location.pathname}/`.includes(`${item.href}/`) && activeRowClass,
           )}
           title={item.title}
         >

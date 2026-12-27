@@ -472,7 +472,8 @@
       "agent_access": "AIエージェントアクセス",
       "addons": "アドオン",
       "about": "このアプリについて",
-      "ibkr_flex": "Interactive Brokers"
+      "ibkr_flex": "Interactive Brokers",
+      "my_account": "マイアカウント"
     },
     "subtitles": {
       "general": "通貨、為替レート、アップデート",
@@ -490,7 +491,8 @@
       "agent_access": "MCPサーバーとエージェントトークン",
       "addons": "Fidekoの機能を拡張",
       "about": "アプリケーション情報",
-      "ibkr_flex": "IBKR から直接、読み取り専用でインポート"
+      "ibkr_flex": "IBKR から直接、読み取り専用でインポート",
+      "my_account": "写真、スタイル、パスワード"
     }
   },
   "timezone_title": "タイムゾーン",
@@ -2030,5 +2032,32 @@
       "untrusted_host": "IBKR が interactivebrokers.com 以外のダウンロード先を返したため、トークンは送信されませんでした。",
       "sync_in_progress": "すでに同期が実行中です。完了するまで待ってから、もう一度お試しください。"
     }
-  }
+  },
+  "appearance_accent_title": "アクセントカラー",
+  "appearance_accent_description": "ボタン、リンク、選択中の項目に使われます。",
+  "appearance_accent_theme": "テーマの色",
+  "appearance_accent_blue": "ブルー",
+  "appearance_accent_indigo": "インディゴ",
+  "appearance_accent_violet": "バイオレット",
+  "appearance_accent_pink": "ピンク",
+  "appearance_accent_orange": "オレンジ",
+  "appearance_accent_teal": "ティール",
+  "appearance_accent_graphite": "グラファイト",
+  "account_page_description": "プロフィール、スタイル、パスワード。",
+  "account_identity_title": "プロフィール",
+  "account_signed_in_as": "ユーザー名: {{username}}",
+  "account_saved": "プロフィールを更新しました",
+  "account_photo_change": "写真を選択",
+  "account_photo_remove": "写真を削除",
+  "account_photo_position": "写真の位置を調整",
+  "account_photo_zoom": "ズーム",
+  "account_photo_use": "この写真を使う",
+  "account_photo_error": "このファイルを読み取れませんでした。PNG、JPEG、WebP の画像を選択してください。",
+  "account_style_title": "マイスタイル",
+  "account_style_description": "アカウントに保存され、すべてのデバイスで使えます。",
+  "account_password_title": "パスワード",
+  "account_password_description": "変更すると、ほかのデバイスからサインアウトし、新しい復旧コードが発行されます。",
+  "account_password_action": "パスワードを変更",
+  "account_delete_title": "アカウントを削除",
+  "account_delete_description": "アカウントとそのすべてのデータをこのサーバーから完全に削除します。"
 }

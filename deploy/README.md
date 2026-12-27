@@ -117,12 +117,21 @@ add:
 | `WF_CORS_ALLOW_ORIGINS` | the address you open Fideko at, e.g. `http://192.168.1.20:8088` |
 | `FIDEKO_UPDATER_TOKEN`  | the hex updater token                                           |
 | `FIDEKO_PORT`           | optional, host port (default `8088`)                            |
+| `WF_SIGNUP_ENABLED`     | optional, `false` refuses new accounts (default `true`)         |
 
 Docker Compose treats `$` as the start of a variable, hence `$$`. After
 deploying, check _Containers > fideko > Inspect > Env_: the hash must read
 `$argon2id$v=19$...` with single `$`.
 
-_Deploy the stack_, then open the address above and log in.
+_Deploy the stack_, then open the address above and create an account.
+
+**User accounts.** Each person has their own username, password and data. Nobody
+can open or reset somebody else's account: keep the recovery code shown at
+sign-up. The password behind `WF_AUTH_PASSWORD_HASH` no longer opens the app; it
+only proves that you own data from before accounts existed. In that case choose
+_Link my existing data to an account_ on the sign-in page **instead of**
+creating an account. Once everybody has theirs, set `WF_SIGNUP_ENABLED` to
+`false`.
 
 ### 3. Create the staging stack
 

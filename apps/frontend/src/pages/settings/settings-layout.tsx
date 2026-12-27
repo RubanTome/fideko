@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useIsCompactTableViewport, usePlatform } from "@/hooks/use-platform";
+import { useProfile } from "@/features/profiles/profile-context";
 import { SidebarNav } from "./sidebar-nav";
 import { cardSurfaceClassName } from "@wealthfolio/ui/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -13,6 +14,7 @@ export default function SettingsLayout() {
   const navigate = useNavigate();
   const { isTauri, isMobile } = usePlatform();
   // The embedded MCP server only ships in the desktop build & web server, not on iOS/Android app.
+  const userAccounts = useProfile()?.userAccounts === true;
   const hasMcpServer = !(isTauri && isMobile);
 
   const sections = useMemo(
@@ -20,6 +22,16 @@ export default function SettingsLayout() {
       {
         title: t("settings:nav.sections.preferences"),
         items: [
+          ...(userAccounts
+            ? [
+                {
+                  title: t("settings:nav.items.my_account"),
+                  href: "account",
+                  subtitle: t("settings:nav.subtitles.my_account"),
+                  icon: <Icons.User className="size-5" />,
+                },
+              ]
+            : []),
           {
             title: t("settings:nav.items.general"),
             href: "general",
@@ -148,7 +160,7 @@ export default function SettingsLayout() {
         ],
       },
     ],
-    [t, hasMcpServer],
+    [t, hasMcpServer, userAccounts],
   );
 
   // Check if we're on the main settings page (mobile) or a specific setting page

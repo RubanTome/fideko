@@ -22,6 +22,7 @@ use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
 use crate::main_lib::AppState;
+use wealthfolio_core::profiles::ProfileRegistry;
 
 /// Authentication survives database service replacement and holds no database handles.
 #[derive(Clone)]
@@ -78,6 +79,7 @@ pub(crate) fn router<S: Clone + Send + Sync + 'static>(state: AuthState) -> axum
             axum::routing::post(login).layer(GovernorLayer::new(login_governor)),
         )
         .route("/auth/logout", axum::routing::post(logout))
+        .merge(crate::user_accounts::router())
         .route("/auth/me", get(auth_me))
         .route(
             "/auth/oidc/login",
@@ -121,6 +123,10 @@ pub struct AuthConfig {
     pub jwt_secret: Vec<u8>,
     pub access_token_ttl: Duration,
     pub cookie_secure: CookieSecurePolicy,
+    /// Everyone signs in to their own account. When off, `password_hash` opens
+    /// the whole server and its profiles.
+    pub user_accounts: bool,
+    pub signup_enabled: bool,
 }
 
 pub struct AuthManager {
@@ -130,7 +136,24 @@ pub struct AuthManager {
     validation: Validation,
     token_ttl: Duration,
     cookie_secure: CookieSecurePolicy,
+    signup_enabled: bool,
+    /// Set once at startup when user accounts are on. Every session is then
+    /// checked against it, so a session without a valid account is refused.
+    accounts: std::sync::OnceLock<Arc<ProfileRegistry>>,
+    /// Signed-out session IDs and their expiry: a copied cookie stops working.
+    signed_out: std::sync::Mutex<std::collections::HashMap<String, usize>>,
 }
+
+/// The account a signed session belongs to.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
+pub(crate) struct AccountClaim {
+    pub(crate) id: uuid::Uuid,
+    credential: uuid::Uuid,
+}
+
+/// Request extension: the signed-in account, or `None` without user accounts.
+#[derive(Clone, Copy)]
+pub(crate) struct SessionAccount(pub Option<uuid::Uuid>);
 
 #[derive(Debug)]
 pub enum AuthError {
@@ -153,6 +176,8 @@ pub(crate) struct Claims {
     iat: usize,
     #[serde(default)]
     pub(crate) sid: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) account: Option<AccountClaim>,
 }
 
 /// Stable across sliding JWT refreshes; scopes transient whole-database jobs.
@@ -161,6 +186,8 @@ pub(crate) struct BackupSession(pub String);
 
 #[derive(Deserialize)]
 pub struct LoginRequest {
+    #[serde(default)]
+    pub username: Option<String>,
     pub password: String,
 }
 
@@ -176,6 +203,10 @@ pub struct LoginResponse {
 pub struct AuthStatusResponse {
     pub requires_password: bool,
     pub oidc_enabled: bool,
+    pub user_accounts: bool,
+    pub signup_enabled: bool,
+    /// Data from before user accounts is waiting for its owner.
+    pub claim_available: bool,
 }
 
 impl AuthManager {
@@ -201,7 +232,57 @@ impl AuthManager {
             validation,
             token_ttl: config.access_token_ttl,
             cookie_secure: config.cookie_secure.clone(),
+            signup_enabled: config.signup_enabled,
+            accounts: Default::default(),
+            signed_out: Default::default(),
         })
+    }
+
+    pub(crate) fn enable_accounts(&self, registry: Arc<ProfileRegistry>) {
+        let _ = self.accounts.set(registry);
+    }
+
+    pub(crate) fn accounts(&self) -> Option<&Arc<ProfileRegistry>> {
+        self.accounts.get()
+    }
+
+    pub(crate) fn signup_enabled(&self) -> bool {
+        self.signup_enabled
+    }
+
+    pub(crate) fn sign_out(&self, claims: &Claims) {
+        let now = Self::now_secs();
+        if let Ok(mut signed_out) = self.signed_out.lock() {
+            signed_out.retain(|_, expiry| *expiry > now);
+            // A refreshed copy of the cookie can outlive this one.
+            let expiry = now.saturating_add(self.token_ttl.as_secs() as usize);
+            signed_out.insert(claims.sid.clone(), expiry);
+        }
+    }
+
+    fn now_secs() -> usize {
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs() as usize
+    }
+
+    /// Fail closed on every mismatch between the session and the sign-in mode.
+    fn check_account(&self, claims: &Claims) -> Result<(), AuthError> {
+        let current = match (self.accounts.get(), claims.account) {
+            (None, None) => true,
+            (Some(registry), Some(account)) => {
+                registry
+                    .account_credential(account.id)
+                    .is_ok_and(|credential| credential == account.credential)
+                    && self
+                        .signed_out
+                        .lock()
+                        .is_ok_and(|signed_out| !signed_out.contains_key(&claims.sid))
+            }
+            _ => false,
+        };
+        current.then_some(()).ok_or(AuthError::Unauthorized)
     }
 
     /// Whether password login is enabled (a hash is configured).
@@ -226,10 +307,14 @@ impl AuthManager {
     }
 
     pub fn issue_token(&self) -> Result<String, AuthError> {
-        self.issue_token_for_session(uuid::Uuid::new_v4().to_string())
+        self.issue_token_for_session(uuid::Uuid::new_v4().to_string(), None)
     }
 
-    fn issue_token_for_session(&self, sid: String) -> Result<String, AuthError> {
+    fn issue_token_for_session(
+        &self,
+        sid: String,
+        account: Option<AccountClaim>,
+    ) -> Result<String, AuthError> {
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_err(|_| AuthError::Internal("System clock is before UNIX_EPOCH".into()))?;
@@ -239,13 +324,14 @@ impl AuthManager {
             iat: now.as_secs() as usize,
             exp: exp.as_secs() as usize,
             sid,
+            account,
         };
         encode(&Header::default(), &claims, &self.encoding_key)
             .map_err(|e| AuthError::Internal(format!("Failed to sign token: {e}")))
     }
 
     pub(crate) fn validate_token(&self, token: &str) -> Result<Claims, AuthError> {
-        decode::<Claims>(token, &self.decoding_key, &self.validation)
+        let claims = decode::<Claims>(token, &self.decoding_key, &self.validation)
             .map(|data| data.claims)
             .map_err(|err| match err.kind() {
                 jsonwebtoken::errors::ErrorKind::ExpiredSignature
@@ -255,7 +341,9 @@ impl AuthManager {
                     AuthError::Unauthorized
                 }
                 other => AuthError::Internal(format!("Failed to validate token: {other:?}")),
-            })
+            })?;
+        self.check_account(&claims)?;
+        Ok(claims)
     }
 
     /// Returns `true` if the token is past 50% of its TTL and should be refreshed.
@@ -279,6 +367,29 @@ impl AuthManager {
         let ttl_secs = self.expires_in().as_secs();
         let cookie = build_session_cookie(&token, ttl_secs, self.should_secure_cookie(headers));
         Ok((cookie, ttl_secs))
+    }
+
+    /// Starts a new session for one account.
+    pub(crate) fn issue_account_cookie(
+        &self,
+        headers: &HeaderMap,
+        id: uuid::Uuid,
+    ) -> Result<String, AuthError> {
+        let credential = self
+            .accounts
+            .get()
+            .ok_or(AuthError::NotConfigured)?
+            .account_credential(id)
+            .map_err(|_| AuthError::Unauthorized)?;
+        let token = self.issue_token_for_session(
+            uuid::Uuid::new_v4().to_string(),
+            Some(AccountClaim { id, credential }),
+        )?;
+        Ok(build_session_cookie(
+            &token,
+            self.expires_in().as_secs(),
+            self.should_secure_cookie(headers),
+        ))
     }
 
     /// Resolve whether the `Secure` cookie attribute should be set for this request.
@@ -404,6 +515,9 @@ pub async fn login(
     Json(payload): Json<LoginRequest>,
 ) -> Result<Response, AuthError> {
     let auth = state.auth.as_ref().ok_or(AuthError::NotConfigured)?.clone();
+    if auth.accounts().is_some() {
+        return Ok(crate::user_accounts::login(auth, headers, payload).await);
+    }
     auth.verify_password(&payload.password)?;
     let (cookie_value, ttl_secs) = auth.issue_session_cookie(&headers)?;
 
@@ -449,7 +563,19 @@ pub async fn auth_me(
 pub async fn auth_status(
     axum::extract::State(state): axum::extract::State<AuthState>,
 ) -> Json<AuthStatusResponse> {
+    let accounts = state.auth.as_ref().and_then(|auth| auth.accounts());
     Json(AuthStatusResponse {
+        user_accounts: accounts.is_some(),
+        signup_enabled: accounts.is_some()
+            && state
+                .auth
+                .as_ref()
+                .is_some_and(|auth| auth.signup_enabled()),
+        claim_available: accounts.is_some_and(|registry| {
+            registry
+                .unclaimed_profiles()
+                .is_ok_and(|profiles| !profiles.is_empty())
+        }),
         requires_password: state.auth.as_ref().is_some_and(|auth| auth.has_password()),
         oidc_enabled: state.oidc.is_some(),
     })
@@ -486,6 +612,7 @@ pub(crate) async fn require_backup_session(
         request
             .extensions_mut()
             .insert(BackupSession(id.to_string()));
+        request.extensions_mut().insert(SessionAccount(None));
         let mut response = next.run(request).await;
         if existing.is_none() {
             response.headers_mut().append(
@@ -513,12 +640,16 @@ pub(crate) async fn require_backup_session(
     request
         .extensions_mut()
         .insert(BackupSession(session.clone()));
+    request
+        .extensions_mut()
+        .insert(SessionAccount(claims.account.map(|account| account.id)));
     let secure = needs_refresh.then(|| auth.should_secure_cookie(request.headers()));
 
     let mut response = next.run(request).await;
 
-    if needs_refresh {
-        if let Ok(new_token) = auth.issue_token_for_session(session) {
+    // A response that starts another session, such as after a password change, wins.
+    if needs_refresh && !response.headers().contains_key(SET_COOKIE) {
+        if let Ok(new_token) = auth.issue_token_for_session(session, claims.account) {
             let ttl_secs = auth.expires_in().as_secs();
             let cookie = build_session_cookie(&new_token, ttl_secs, secure.unwrap_or(false));
             if let Ok(val) = HeaderValue::from_str(&cookie) {
@@ -582,7 +713,11 @@ mod tests {
             .validate_token(&manager.issue_token().unwrap())
             .unwrap();
         let refreshed = manager
-            .validate_token(&manager.issue_token_for_session(first.sid.clone()).unwrap())
+            .validate_token(
+                &manager
+                    .issue_token_for_session(first.sid.clone(), None)
+                    .unwrap(),
+            )
             .unwrap();
         let second = manager
             .validate_token(&manager.issue_token().unwrap())
@@ -599,6 +734,8 @@ mod tests {
             jwt_secret: vec![0u8; 32],
             access_token_ttl: Duration::from_secs(3600),
             cookie_secure: policy,
+            user_accounts: false,
+            signup_enabled: false,
         };
         AuthManager::new(&config).unwrap()
     }
@@ -712,6 +849,8 @@ mod tests {
             jwt_secret: vec![0u8; 32],
             access_token_ttl: Duration::from_secs(3600),
             cookie_secure: CookieSecurePolicy::Auto,
+            user_accounts: false,
+            signup_enabled: false,
         })
         .unwrap();
         manager

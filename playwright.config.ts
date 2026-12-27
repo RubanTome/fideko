@@ -13,6 +13,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 // Suites with their own configs.
 const OTHER_SUITES = [
+  "**/accounts/**",
   "**/addon-sandbox/**",
   "**/design-system/**",
   "**/net-worth/**",

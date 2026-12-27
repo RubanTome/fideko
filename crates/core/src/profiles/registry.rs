@@ -26,16 +26,16 @@ const RECOVERY_DOMAIN: &[u8] = b"wealthfolio/profile-recovery/v1/";
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct RegistryData {
+pub(super) struct RegistryData {
     version: u32,
-    default_profile_id: Option<Uuid>,
+    pub(super) default_profile_id: Option<Uuid>,
 
-    profiles: Vec<Profile>,
+    pub(super) profiles: Vec<Profile>,
 }
 
 #[derive(Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct LockRecord {
+pub(super) struct LockRecord {
     verifier: Option<String>,
     recovery_hash: Option<String>,
     failures: u32,
@@ -43,7 +43,7 @@ struct LockRecord {
 }
 
 pub struct ProfileRegistry {
-    root: PathBuf,
+    pub(super) root: PathBuf,
     /// An in-memory override for hosts whose sandbox moves between launches.
     legacy_database_override: Option<PathBuf>,
     data: Mutex<RegistryData>,
@@ -54,11 +54,11 @@ pub struct ProfileRegistry {
     _owner: File,
 }
 
-fn storage_error(error: impl std::fmt::Display) -> ProfileError {
+pub(super) fn storage_error(error: impl std::fmt::Display) -> ProfileError {
     ProfileError::Unavailable(error.to_string())
 }
 
-fn storage_io_error(error: std::io::Error) -> ProfileError {
+pub(super) fn storage_io_error(error: std::io::Error) -> ProfileError {
     ProfileError::StorageIo {
         kind: error.kind(),
         os_code: error.raw_os_error(),
@@ -69,7 +69,7 @@ fn credential_error(_: crate::Error) -> ProfileError {
     ProfileError::Unavailable("The profile credential store could not be accessed.".into())
 }
 
-fn validate_name(name: &str, avatar: &str) -> ProfileResult<()> {
+pub(super) fn validate_name(name: &str, avatar: &str) -> ProfileResult<()> {
     if name.trim().is_empty() || name.chars().count() > 60 || name.chars().any(char::is_control) {
         return Err(ProfileError::Invalid(
             "Use a profile name of 1–60 characters.".into(),
@@ -96,8 +96,17 @@ fn validate_data(data: &RegistryData) -> ProfileResult<()> {
             "The profile registry is invalid.".into(),
         ));
     }
+    let mut usernames = std::collections::HashSet::new();
     for profile in &data.profiles {
         validate_name(&profile.name, &profile.avatar_id)?;
+        if let Some(username) = &profile.username {
+            if super::accounts::normalize_username(username)? != *username {
+                return Err(ProfileError::InvalidUsername);
+            }
+            if !usernames.insert(username) {
+                return Err(ProfileError::UsernameTaken);
+            }
+        }
     }
     Ok(())
 }
@@ -154,7 +163,7 @@ fn read_registry(path: &Path) -> ProfileResult<RegistryData> {
     Ok(data)
 }
 
-fn atomic_write(path: &Path, bytes: &[u8]) -> ProfileResult<()> {
+pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> ProfileResult<()> {
     let temporary = path.with_extension(format!("{}.tmp", Uuid::new_v4()));
     let result = (|| {
         let mut file = OpenOptions::new()
@@ -300,6 +309,8 @@ impl ProfileRegistry {
                 legacy_database: legacy_database.exists().then_some(legacy_database),
                 legacy_addons_root: None,
                 connect: None,
+                username: None,
+                credential: None,
             };
             let data = RegistryData {
                 version: REGISTRY_VERSION,
@@ -459,6 +470,7 @@ impl ProfileRegistry {
                 paths.scratch(),
                 paths.addons(),
                 paths.root.join("pending-exports"),
+                self.photo_path(&profile),
             ] {
                 remove_owned_path(&path)?;
             }
@@ -476,13 +488,13 @@ impl ProfileRegistry {
         self.save(&mut data, next)
     }
 
-    fn data(&self) -> ProfileResult<MutexGuard<'_, RegistryData>> {
+    pub(super) fn data(&self) -> ProfileResult<MutexGuard<'_, RegistryData>> {
         self.data
             .lock()
             .map_err(|_| ProfileError::Unavailable("Profile registry state is unavailable.".into()))
     }
 
-    fn save(&self, current: &mut RegistryData, next: RegistryData) -> ProfileResult<()> {
+    pub(super) fn save(&self, current: &mut RegistryData, next: RegistryData) -> ProfileResult<()> {
         validate_data(&next)?;
         atomic_write(
             &self.root.join(REGISTRY_BACKUP),
@@ -607,6 +619,8 @@ impl ProfileRegistry {
             legacy_database: None,
             legacy_addons_root: None,
             connect: None,
+            username: None,
+            credential: None,
         };
         let mut next = data.clone();
         next.profiles.push(profile.clone());
@@ -740,7 +754,7 @@ impl ProfileRegistry {
         }
     }
 
-    fn write_lock(&self, profile: &Profile, record: &LockRecord) -> ProfileResult<()> {
+    pub(super) fn write_lock(&self, profile: &Profile, record: &LockRecord) -> ProfileResult<()> {
         let encoded = Zeroizing::new(serde_json::to_string(record).map_err(storage_error)?);
         let store = self.secret_store(profile);
         store
@@ -851,11 +865,15 @@ impl ProfileRegistry {
         // Seal the conservative state in memory and BOTH registry copies before
         // attempting a credential write. set_secret/readback can fail after the
         // credential was saved; backup recovery must never skip that credential.
-        data.profiles
+        let sealed = data
+            .profiles
             .iter_mut()
             .find(|p| p.id == id)
-            .ok_or(ProfileError::NotFound)?
-            .never_protected = false;
+            .ok_or(ProfileError::NotFound)?;
+        sealed.never_protected = false;
+        if sealed.username.is_some() {
+            sealed.credential = Some(Uuid::new_v4());
+        }
         let encoded = serde_json::to_vec_pretty(&*data).map_err(storage_error)?;
         atomic_write(&self.root.join(REGISTRY_FILE), &encoded)?;
         atomic_write(&self.root.join(REGISTRY_BACKUP), &encoded)?;
@@ -872,7 +890,9 @@ impl ProfileRegistry {
     }
 }
 
-fn new_lock_record(password: Option<&str>) -> ProfileResult<(LockRecord, Option<String>)> {
+pub(super) fn new_lock_record(
+    password: Option<&str>,
+) -> ProfileResult<(LockRecord, Option<String>)> {
     if password
         .is_some_and(|p| !(MIN_PASSWORD_LENGTH..=MAX_PASSWORD_LENGTH).contains(&p.chars().count()))
     {
@@ -916,7 +936,7 @@ fn recovery_hash(code: &str) -> String {
     hex::encode(hasher.finalize())
 }
 
-fn remove_owned_path(path: &Path) -> ProfileResult<()> {
+pub(super) fn remove_owned_path(path: &Path) -> ProfileResult<()> {
     match fs::symlink_metadata(path) {
         Ok(meta) if meta.is_dir() && !meta.file_type().is_symlink() => {
             fs::remove_dir_all(path).map_err(storage_io_error)

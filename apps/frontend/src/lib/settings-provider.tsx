@@ -13,6 +13,7 @@ import { setLanguageDirection, useDocumentDirection } from "@/i18n/direction";
 import i18n, { LANGUAGE_STORAGE_KEY } from "@/i18n/i18n";
 import { DEFAULT_LOCALE } from "@/i18n/locales";
 import { Settings, SettingsContextType } from "@/lib/types";
+import { resolveAccentColor } from "@/themes/accent-colors";
 import { isGainColors, resolveGainColors } from "@/themes/gain-colors";
 import {
   isTextSize,
@@ -34,6 +35,7 @@ interface ExtendedSettingsContextType extends SettingsContextType {
         | "theme"
         | "font"
         | "textSize"
+        | "accentColor"
         | "language"
         | "formattingRegion"
         | "currencyFormattingRegions"
@@ -79,6 +81,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         | "theme"
         | "font"
         | "textSize"
+        | "accentColor"
         | "language"
         | "formattingRegion"
         | "currencyFormattingRegions"
@@ -326,6 +329,7 @@ const applySettingsToDocument = async (newSettings: Settings) => {
   // Gain and loss colours; a value this version doesn't know shows green up.
   const gainColors = resolveGainColors(newSettings.gainColors);
   document.documentElement.dataset.gainColors = gainColors;
+  document.documentElement.dataset.accent = resolveAccentColor(newSettings.accentColor);
 
   // Font classes
   document.body.classList.remove("font-mono", "font-sans", "font-serif");

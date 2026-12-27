@@ -19,6 +19,8 @@ pub const DEFAULT_FONT: &str = "font-sans";
 /// Unset until the user picks one, so the frontend can start from the device's
 /// own font size.
 pub const TEXT_SIZE_KEY: &str = "text_size";
+/// Accent colour name, defined by the frontend. Unset keeps the theme's own accent.
+pub const ACCENT_COLOR_KEY: &str = "accent_color";
 /// Gain and loss colours: green up (the default), red up, or red up and blue down.
 /// Synced with the Insights layout: it is about what a colour means, not one
 /// screen's look. A stored value this version doesn't know reads as green up and
@@ -39,6 +41,8 @@ pub struct Settings {
     pub font: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub text_size: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accent_color: Option<String>,
     pub language: String,
     pub formatting_region: String,
     /// Formatting regions for amounts in specific currencies, keyed by currency
@@ -76,6 +80,7 @@ impl Default for Settings {
             theme: "light".to_string(),
             font: DEFAULT_FONT.to_string(),
             text_size: None,
+            accent_color: None,
             language: "en".to_string(),
             formatting_region: "system".to_string(),
             currency_formatting_regions: BTreeMap::new(),
@@ -100,6 +105,7 @@ pub struct SettingsUpdate {
     pub theme: Option<String>,
     pub font: Option<String>,
     pub text_size: Option<String>,
+    pub accent_color: Option<String>,
     pub language: Option<String>,
     pub formatting_region: Option<String>,
     /// Replaces the whole map; an empty map removes every override.

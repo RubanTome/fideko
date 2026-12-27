@@ -17,13 +17,27 @@ import { cn } from "@wealthfolio/ui/lib/utils";
 
 export function ProfileAvatar({
   id,
+  photo,
   className,
   animated = true,
 }: {
   id: string;
+  photo?: string | null;
   className?: string;
   animated?: boolean;
 }) {
+  if (photo)
+    return (
+      <img
+        src={photo}
+        alt=""
+        className={cn(
+          "mx-auto block aspect-square w-20 max-w-full rounded-2xl",
+          className,
+          "object-cover",
+        )}
+      />
+    );
   return <AvatarArtwork id={id} className={cn(className, !animated && "profile-avatar-static")} />;
 }
 

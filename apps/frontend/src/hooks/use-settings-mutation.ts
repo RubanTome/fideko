@@ -14,6 +14,7 @@ const appearanceKeys = new Set([
   "gainColors",
   "font",
   "textSize",
+  "accentColor",
   "menuBarVisible",
 ]);
 

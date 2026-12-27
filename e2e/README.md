@@ -346,6 +346,16 @@ See the
 [profile architecture](../docs/architecture/multi-profile-and-app-lock.md) for
 access boundaries and additional release verification requirements.
 
+## User accounts
+
+Same setup as the profile suite, with a server password set, which turns user
+accounts on. It covers sign-up, the recovery code, separate data, the account
+page, password changes and deletion on port 18389.
+
+```bash
+pnpm exec playwright test --config playwright.accounts.config.ts
+```
+
 ## UI primitive guardrails (on demand)
 
 `e2e/design-system/` checks the `@wealthfolio/ui` primitives on a synthetic

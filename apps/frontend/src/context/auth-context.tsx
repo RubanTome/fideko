@@ -1,5 +1,6 @@
 import { revokeProfileSession, hasProfileSession } from "@/features/profiles/session";
 import { isWeb } from "@/adapters";
+import { RecoveryCodeScreen } from "@/pages/auth/recovery-code-screen";
 import { Button } from "@wealthfolio/ui/components/ui/button";
 import { reloadApplication } from "@/lib/reload-application";
 import { setUnauthorizedHandler, type AuthFailure } from "@/lib/auth-token";
@@ -30,7 +31,24 @@ interface AuthContextValue {
   login: (password: string) => Promise<void>;
   logout: () => void;
   clearError: () => void;
+  /** Everyone has their own account; otherwise one password opens the server. */
+  userAccounts: boolean;
+  signupEnabled: boolean;
+  /** Data from before user accounts is waiting for its owner. */
+  claimAvailable: boolean;
+  accountRequest: <T>(action: AccountAction, body: Record<string, string | null>) => Promise<T>;
 }
+
+export type AccountAction =
+  | "login"
+  | "register"
+  | "claim"
+  | "claim/profiles"
+  | "recover"
+  | "password";
+
+/** A refused account request, with the server's error code. */
+export class AccountRequestError extends Error {}
 
 /** Translation keys for `?oidc_error=` codes set by the server callback. */
 const OIDC_ERROR_KEYS: Record<string, string> = {
@@ -84,6 +102,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [queries]);
   const [requiresPassword, setRequiresPassword] = useState(false);
   const [oidcEnabled, setOidcEnabled] = useState(false);
+  const [userAccounts, setUserAccounts] = useState(false);
+  const [signupEnabled, setSignupEnabled] = useState(false);
+  const [claimAvailable, setClaimAvailable] = useState(false);
+  // Shown once, above everything else: signing devices out must not hide it.
+  const [recoveryCode, setRecoveryCode] = useState<string>();
   const [statusLoading, setStatusLoading] = useState(isWeb);
   const [statusError, setStatusError] = useState(false);
   const [cookieSession, setCookieSession] = useState(false);
@@ -125,6 +148,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (cancelled) return;
         setRequiresPassword(data.requiresPassword);
         setOidcEnabled(data.oidcEnabled);
+        setUserAccounts("userAccounts" in data && data.userAccounts === true);
+        setSignupEnabled("signupEnabled" in data && data.signupEnabled === true);
+        setClaimAvailable("claimAvailable" in data && data.claimAvailable === true);
 
         if (data.requiresPassword || data.oidcEnabled) {
           const meRes = await fetch("/api/v1/auth/me", {
@@ -240,6 +266,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [t],
   );
 
+  const accountRequest = useCallback(
+    async <T,>(action: AccountAction, body: Record<string, string | null>): Promise<T> => {
+      const response = await fetch(`/api/v1/auth/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        credentials: "same-origin",
+      });
+      const result = (await response.json().catch(() => null)) as {
+        code?: unknown;
+        recoveryCode?: string;
+      } | null;
+      if (!response.ok) {
+        const code = response.status === 429 ? "TOO_MANY_ATTEMPTS" : result?.code;
+        throw new AccountRequestError(typeof code === "string" ? code : "UNAVAILABLE");
+      }
+      // The server set the session cookie. A new recovery code comes first.
+      if (result?.recoveryCode) setRecoveryCode(result.recoveryCode);
+      else if (action === "login") {
+        setLoginError(null);
+        setCookieSession(true);
+      }
+      return result as T;
+    },
+    [],
+  );
+
   const logout = useCallback(() => {
     invalidateSession();
     if (isWeb) {
@@ -255,14 +308,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       // Clear server-side cookie session
-      fetch("/api/v1/auth/logout", {
+      const signedOut = fetch("/api/v1/auth/logout", {
         method: "POST",
         credentials: "same-origin",
       }).catch(() => {});
+      if (userAccounts) {
+        // The next person starts from a clean page, without this one's theme or data.
+        void signedOut.then(() => reloadApplication({ dashboard: true }));
+        return;
+      }
     }
     setCookieSession(false);
     setLoginError(null);
-  }, [oidcEnabled, invalidateSession]);
+  }, [oidcEnabled, userAccounts, invalidateSession]);
 
   const clearError = useCallback(() => setLoginError(null), []);
 
@@ -281,6 +339,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       login,
       logout,
       clearError,
+      userAccounts,
+      signupEnabled,
+      claimAvailable,
+      accountRequest,
     }),
     [
       requiresAuth,
@@ -294,10 +356,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       login,
       logout,
       clearError,
+      userAccounts,
+      signupEnabled,
+      claimAvailable,
+      accountRequest,
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {recoveryCode ? <RecoveryCodeScreen code={recoveryCode} /> : children}
+    </AuthContext.Provider>
+  );
 }
 
 export const useAuth = () => {

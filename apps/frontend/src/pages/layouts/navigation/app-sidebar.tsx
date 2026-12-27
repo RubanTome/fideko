@@ -35,7 +35,7 @@ const SECTIONS: NavSection[] = ["portfolio", "planning"];
 export function AppSidebar({ navigation }: AppSidebarProps) {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
-  const { logout, requiresAuth } = useAuth();
+  const { logout, requiresAuth, userAccounts } = useAuth();
   const addonMenuItems = navigation?.addonMenuItems ?? navigation?.addons ?? [];
   const primary = navigation?.primary ?? [];
   const unsectioned = primary.filter((item) => !item.section);
@@ -166,7 +166,7 @@ export function AppSidebar({ navigation }: AppSidebarProps) {
           {navigation?.secondary?.map((item) => (
             <NavItem key={item.title} item={item} collapsed={collapsed} />
           ))}
-          {isWeb && requiresAuth && (
+          {isWeb && requiresAuth && !userAccounts && (
             <button
               type="button"
               onClick={logout}
