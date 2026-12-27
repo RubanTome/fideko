@@ -121,7 +121,7 @@
     "savings": "儲蓄",
     "top_expenses": "最大支出",
     "no_expenses": "今年沒有支出記錄。",
-    "load_error": "無法載入這些數據。",
+    "load_error": "無法載入這些資料。",
     "no_bank_accounts": "還沒有銀行帳戶。",
     "no_bank_accounts_description": "新增現金帳戶或信用卡，即可在此查看餘額。",
     "setup_title": "追蹤收入與支出",
