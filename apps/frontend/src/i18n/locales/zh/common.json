@@ -102,14 +102,18 @@
   "connect": "Connect",
   "addons": "插件",
   "nav": {
-    "label_dashboard": "查看仪表盘",
     "label_insights": "查看洞察",
     "label_holdings": "查看持仓",
     "label_activities": "查看活动",
     "label_goals": "目标",
     "label_assistant": "AI 助手",
-    "section_portfolio": "投资组合",
-    "section_planning": "规划"
+    "section_planning": "规划",
+    "section_daily": "日常",
+    "section_wealth": "财富",
+    "section_investments": "投资",
+    "overview": "总览",
+    "cash_flow": "收入与支出",
+    "bank_accounts": "银行账户"
   },
   "layout": {
     "search": "搜索...",

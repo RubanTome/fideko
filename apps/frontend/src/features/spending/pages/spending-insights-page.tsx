@@ -702,7 +702,7 @@ export default function SpendingInsightsPage({
   // Without this, disabling tracking from ModuleCard leaves Insights live and
   // continues rendering numbers the user explicitly opted out of seeing.
   if (!settingsLoading && !isEnabled) {
-    return <Navigate to="/dashboard?tab=spending" replace />;
+    return <Navigate to="/cashflow" replace />;
   }
 
   return (

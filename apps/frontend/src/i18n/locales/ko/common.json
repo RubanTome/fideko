@@ -102,14 +102,18 @@
   "connect": "연결",
   "addons": "애드온",
   "nav": {
-    "label_dashboard": "대시보드 보기",
     "label_insights": "인사이트 보기",
     "label_holdings": "보유 종목 보기",
     "label_activities": "활동 보기",
     "label_goals": "목표",
     "label_assistant": "AI 어시스턴트",
-    "section_portfolio": "포트폴리오",
-    "section_planning": "계획"
+    "section_planning": "계획",
+    "section_daily": "일상",
+    "section_wealth": "자산",
+    "section_investments": "투자",
+    "overview": "개요",
+    "cash_flow": "수입 및 지출",
+    "bank_accounts": "은행 계좌"
   },
   "layout": {
     "search": "검색...",

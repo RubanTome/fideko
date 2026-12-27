@@ -99,14 +99,18 @@
   "connect": "Connect",
   "addons": "Add-ons",
   "nav": {
-    "label_dashboard": "Übersicht anzeigen",
     "label_insights": "Einblicke anzeigen",
     "label_holdings": "Bestände anzeigen",
     "label_activities": "Aktivitäten anzeigen",
     "label_goals": "Ziele",
     "label_assistant": "KI-Assistent",
-    "section_portfolio": "Portfolio",
-    "section_planning": "Planung"
+    "section_planning": "Planung",
+    "section_daily": "Alltag",
+    "section_wealth": "Vermögen",
+    "section_investments": "Investitionen",
+    "overview": "Übersicht",
+    "cash_flow": "Einnahmen und Ausgaben",
+    "bank_accounts": "Bankkonten"
   },
   "layout": {
     "search": "Suchen...",

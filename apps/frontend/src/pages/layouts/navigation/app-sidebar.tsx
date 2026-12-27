@@ -30,7 +30,7 @@ interface AppSidebarProps {
 
 const modKey = isAppleDevice() ? "⌘" : "Ctrl";
 
-const SECTIONS: NavSection[] = ["portfolio", "planning"];
+const SECTIONS: NavSection[] = ["daily", "wealth", "investments", "planning"];
 
 export function AppSidebar({ navigation }: AppSidebarProps) {
   const { t } = useTranslation();
@@ -40,7 +40,9 @@ export function AppSidebar({ navigation }: AppSidebarProps) {
   const primary = navigation?.primary ?? [];
   const unsectioned = primary.filter((item) => !item.section);
   const sectionTitles: Record<NavSection, string> = {
-    portfolio: t("common:nav.section_portfolio"),
+    daily: t("common:nav.section_daily"),
+    wealth: t("common:nav.section_wealth"),
+    investments: t("common:nav.section_investments"),
     planning: t("common:nav.section_planning"),
   };
 

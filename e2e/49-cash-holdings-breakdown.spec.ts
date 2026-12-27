@@ -124,7 +124,7 @@ test("net-worth cash items open accounts on desktop and phone in LTR and RTL", a
   for (const width of [1440, 390]) {
     for (const direction of ["ltr", "rtl"]) {
       await page.setViewportSize({ width, height: 900 });
-      await gotoAppPath(page, `/dashboard?tab=net-worth&dir=${direction}`);
+      await gotoAppPath(page, `/net-worth?dir=${direction}`);
       const cashRow = page
         .getByRole("button")
         .filter({ has: page.getByText("Cash", { exact: true }) });

@@ -64,7 +64,7 @@ test("phone links open the Spending tab of the dashboard and Insights", async ({
     });
     expect(enable.ok(), await enable.text()).toBeTruthy();
 
-    for (const path of ["/dashboard?tab=spending", "/insights?tab=spending"]) {
+    for (const path of ["/insights?tab=spending"]) {
       await gotoAppPath(page, path);
       const spendingPill = page
         .getByRole("button", { name: "Spending", exact: true })

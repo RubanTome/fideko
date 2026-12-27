@@ -74,9 +74,9 @@ test("tab bar moves between the main pages and marks the current one", async ({ 
   const nav = tabBar(page);
   // Each tab shows its own page: its path, its own content, and the tab marked current.
   for (const [name, path, content] of [
-    ["Insights", "/insights", page.getByRole("button", { name: "Overview", exact: true })],
-    ["Holdings", "/holdings", page.getByRole("button", { name: "Investments", exact: true })],
-    ["Dashboard", "/dashboard", page.getByRole("heading", { name: "Accounts", level: 2 })],
+    ["Spending", "/cashflow", page.getByRole("main").getByText("Spending", { exact: true })],
+    ["Portfolio", "/dashboard", page.getByRole("heading", { name: "Accounts", level: 2 })],
+    ["Overview", "/overview", page.getByRole("heading", { name: "Goals", level: 2 })],
   ] as const) {
     await nav.getByRole("link", { name, exact: true }).click();
     await expect.poll(() => pathOf(page)).toBe(path);
@@ -94,10 +94,10 @@ test("tab bar moves between the main pages and marks the current one", async ({ 
   await expect(launcher.getByPlaceholder("Search actions, holdings, or accounts...")).toBeVisible();
   await page.touchscreen.tap(195, 20);
   await expect(launcher).toBeHidden();
-  expect(await pathOf(page)).toBe("/dashboard");
+  expect(await pathOf(page)).toBe("/overview");
 });
 
-test("create an account, open it from Settings and from the Dashboard", async ({ page }) => {
+test("create an account, open it from Settings and from the Portfolio", async ({ page }) => {
   test.setTimeout(90_000);
   const name = uniqueName("Phone account");
   const base = await baseCurrency(page);
@@ -139,8 +139,8 @@ test("create an account, open it from Settings and from the Dashboard", async ({
   await expect.poll(() => pathOf(page)).toBe("/settings/accounts");
   await expect(row).toBeVisible();
 
-  // On the Dashboard, its card opens the account's own page.
-  await tabBar(page).getByRole("link", { name: "Dashboard", exact: true }).click();
+  // On the Portfolio, its card opens the account's own page.
+  await tabBar(page).getByRole("link", { name: "Portfolio", exact: true }).click();
   const card = page.getByRole("link", { name: new RegExp(`^${name}\\b`) });
   await expect(card).toContainText(base);
   await card.click();
@@ -165,8 +165,7 @@ test("a holding opens from the Holdings list, with its quantity and value", asyn
   });
   await waitForHolding(page, account.id, buy.assetId ?? "");
 
-  await gotoAppPath(page, "/dashboard");
-  await tabBar(page).getByRole("link", { name: "Holdings", exact: true }).click();
+  await gotoAppPath(page, "/holdings");
   const holding = page.getByText(symbol, { exact: true }).locator("visible=true").first();
   await holding.click();
   await expect.poll(() => pathOf(page)).toBe(`/holdings/${encodeURIComponent(buy.assetId!)}`);
@@ -234,7 +233,8 @@ test("dashboard and Insights show an account's value", async ({ page }) => {
     "1,234.50",
   );
 
-  await tabBar(page).getByRole("link", { name: "Insights", exact: true }).click();
+  await tabBar(page).getByRole("button", { name: "More options", exact: true }).click();
+  await page.getByRole("link", { name: "Insights", exact: true }).click();
   await expect.poll(() => pathOf(page)).toBe("/insights");
   await page.getByRole("combobox", { name: /^Select account scope/ }).click();
   const scope = page.getByRole("dialog", { name: "Select account scope", exact: true });
@@ -286,10 +286,12 @@ test("Spending dashboard records an expense added from its menu", async ({ page 
   });
   const previous = await useSpendingAccounts(page, [account.id]);
   try {
-    await gotoAppPath(page, "/dashboard?tab=spending");
-    const spending = page.getByRole("button", { name: "Spending", exact: true });
-    await expect(spending.filter({ visible: true })).toHaveAttribute("aria-current", "page");
-    await page.getByRole("button", { name: "More options", exact: true }).first().click();
+    await gotoAppPath(page, "/cashflow");
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "More options", exact: true })
+      .first()
+      .click();
     await page.getByRole("button", { name: "Add expense", exact: true }).click();
     const sheet = page.getByRole("dialog", { name: "Add expense", exact: true });
     // The only spending account is filled in.

@@ -112,5 +112,20 @@
     "unavailable": "所選投資組合已無法使用。正在顯示所有帳戶。",
     "load_error": "無法載入所選投資組合。",
     "empty": "此投資組合中沒有可顯示的帳戶。"
+  },
+  "overview": {
+    "over_12_months": "過去 12 個月",
+    "this_year": "今年",
+    "monthly_average": "每月平均",
+    "expenses": "支出",
+    "savings": "儲蓄",
+    "top_expenses": "最大支出",
+    "no_expenses": "今年沒有支出記錄。",
+    "load_error": "無法載入這些數據。",
+    "no_bank_accounts": "還沒有銀行帳戶。",
+    "no_bank_accounts_description": "新增現金帳戶或信用卡，即可在此查看餘額。",
+    "setup_title": "追蹤收入與支出",
+    "setup_description": "開啟支出追蹤，查看收入、支出和儲蓄情況。",
+    "setup_action": "開啟追蹤"
   }
 }

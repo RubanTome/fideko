@@ -54,7 +54,11 @@ function strayScrollers(page: Page, maxOverflow: number) {
 }
 
 const ROUTES = [
+  "/overview",
   "/dashboard",
+  "/cashflow",
+  "/net-worth",
+  "/banking",
   "/holdings",
   "/insights?tab=overview",
   "/insights?tab=performance",

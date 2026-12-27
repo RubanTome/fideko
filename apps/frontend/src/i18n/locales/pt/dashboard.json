@@ -117,5 +117,20 @@
     "unavailable": "A carteira selecionada já não está disponível. São apresentadas todas as contas.",
     "load_error": "Não foi possível carregar a carteira selecionada.",
     "empty": "Não há contas para exibir nesta carteira."
+  },
+  "overview": {
+    "over_12_months": "em 12 meses",
+    "this_year": "Este ano",
+    "monthly_average": "Média mensal",
+    "expenses": "Despesas",
+    "savings": "Poupança",
+    "top_expenses": "Maiores despesas",
+    "no_expenses": "Nenhuma despesa registrada este ano.",
+    "load_error": "Não foi possível carregar estes valores.",
+    "no_bank_accounts": "Ainda não há contas bancárias.",
+    "no_bank_accounts_description": "Adicione uma conta de caixa ou um cartão de crédito para ver o saldo aqui.",
+    "setup_title": "Acompanhe suas receitas e despesas",
+    "setup_description": "Ative o acompanhamento de gastos para ver o que entra, o que sai e o que você poupa.",
+    "setup_action": "Ativar acompanhamento"
   }
 }

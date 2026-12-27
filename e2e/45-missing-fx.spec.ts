@@ -182,7 +182,7 @@ for (const [direction, width, currency] of [
         await close.click();
       }
       await page.screenshot({ path: test.info().outputPath("investments.png"), fullPage: true });
-      await page.getByRole("button", { name: "Net Worth", exact: true }).click();
+      await gotoAppPath(page, `/net-worth?dir=${direction}`);
       await expect(
         page.getByTestId("portfolio-balance").filter({ hasText: "N/A" }).last(),
       ).toBeVisible();
@@ -283,8 +283,7 @@ for (const [direction, width, currency] of [
         fullPage: true,
         animations: "disabled",
       });
-      await gotoAppPath(page, `/dashboard?dir=${direction}`);
-      await page.getByRole("button", { name: "Net Worth", exact: true }).click();
+      await gotoAppPath(page, `/net-worth?dir=${direction}`);
       await review.click();
       await expect(page).toHaveURL(/\/health/);
       await page.getByText(`Missing exchange rate for ${currency}`, { exact: true }).click();
@@ -404,9 +403,8 @@ for (const [direction, width, currency] of [
       ).toHaveCount(0);
       // Reload to check the actual adapter responses render after recovery.
       await gotoAppPath(page, `/dashboard?dir=${direction}`);
-      await page.getByRole("button", { name: "Investments", exact: true }).click();
       await expect(page.getByTestId("portfolio-balance-value").first()).toContainText("15,000");
-      await page.getByRole("button", { name: "Net Worth", exact: true }).click();
+      await gotoAppPath(page, `/net-worth?dir=${direction}`);
       await expect(
         page
           .getByTestId("portfolio-balance-value")

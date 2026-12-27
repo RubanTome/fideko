@@ -34,6 +34,12 @@ interface SwipablePageProps {
   persistKey?: string;
 }
 
+function SingleViewTitle({ children }: { children: string }) {
+  return (
+    <p className="flex min-h-9 items-center truncate px-2 text-base font-semibold">{children}</p>
+  );
+}
+
 // Navigation Pills Component - Segmented control style
 function NavigationPills({
   views,
@@ -45,6 +51,8 @@ function NavigationPills({
   onViewChange: (view: string) => void;
 }) {
   const layoutId = React.useId();
+  // One view leaves nothing to switch to: its name titles the page.
+  if (views.length === 1) return <SingleViewTitle>{views[0].label}</SingleViewTitle>;
 
   return (
     <nav className="bg-muted/60 inline-flex items-center rounded-(--segmented-radius) p-1">
@@ -108,6 +116,8 @@ function MobileNavigation({
       ?.querySelector('[aria-current="page"]')
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [currentView]);
+
+  if (views.length === 1) return <SingleViewTitle>{views[0].label}</SingleViewTitle>;
 
   // The mobile reset clips .flex and sets every max-width to 100vw. Keep
   // this strip's own scrolling and its parent's width as the limit.

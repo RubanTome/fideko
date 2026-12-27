@@ -29,7 +29,7 @@ export default function SpendingActivityPage() {
     if (!open) return;
     setOpen(false);
     if (backgroundLocation) goBack();
-    else navigate("/?tab=spending", { replace: true });
+    else navigate("/cashflow", { replace: true });
   }, [backgroundLocation, goBack, navigate, open]);
   const transferAccounts = useMemo(
     () =>
@@ -51,7 +51,7 @@ export default function SpendingActivityPage() {
         <Spinner />
       </Page>
     );
-  if (!isEnabled) return <Navigate to="/" replace />;
+  if (!isEnabled) return <Navigate to="/cashflow" replace />;
   if (type === "TRANSFER") {
     return isMobile ? (
       <MobileActivityForm

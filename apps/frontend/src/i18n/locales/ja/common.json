@@ -102,14 +102,18 @@
   "connect": "連携",
   "addons": "アドオン",
   "nav": {
-    "label_dashboard": "ダッシュボードを表示",
     "label_insights": "インサイトを表示",
     "label_holdings": "保有銘柄を表示",
     "label_activities": "取引を表示",
     "label_goals": "目標",
     "label_assistant": "AIアシスタント",
-    "section_portfolio": "ポートフォリオ",
-    "section_planning": "プランニング"
+    "section_planning": "プランニング",
+    "section_daily": "日常",
+    "section_wealth": "資産",
+    "section_investments": "投資",
+    "overview": "概要",
+    "cash_flow": "収入と支出",
+    "bank_accounts": "銀行口座"
   },
   "layout": {
     "search": "検索...",

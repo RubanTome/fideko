@@ -94,7 +94,7 @@ for (const mobile of [false, true]) {
             insightRequests.push(request.postDataJSON());
           }
         });
-        await gotoAppPath(page, `/dashboard?tab=spending&dir=${direction}&spendingYear=2025`);
+        await gotoAppPath(page, `/cashflow?dir=${direction}&spendingYear=2025`);
         const visible = (name: string | RegExp) =>
           page
             .getByRole("button", { name, exact: typeof name === "string" })
@@ -184,8 +184,8 @@ for (const mobile of [false, true]) {
         });
         await yearButton(2025).click();
 
-        for (const tab of ["investments", "net-worth"]) {
-          await gotoAppPath(page, `/dashboard?tab=${tab}&dir=${direction}`);
+        for (const path of ["/dashboard", "/net-worth"]) {
+          await gotoAppPath(page, `${path}?dir=${direction}`);
           await expect(periodButton("2025")).toBeVisible();
           await expect(
             page.getByText("Current value", { exact: true }).filter({ visible: true }).first(),
@@ -236,7 +236,7 @@ for (const mobile of [false, true]) {
           path: testInfo.outputPath("insights-period-navigation.png"),
           animations: "disabled",
         });
-        await gotoAppPath(page, `/dashboard?tab=spending&dir=${direction}`);
+        await gotoAppPath(page, `/cashflow?dir=${direction}`);
         await expect(visible("6M")).toHaveAttribute("aria-pressed", "true");
         await expect
           .poll(() => reportRequests)
@@ -275,7 +275,7 @@ for (const mobile of [false, true]) {
         await expect(nextInsight).toBeDisabled();
 
         // Restore the calendar year before continuing the dashboard picker flow.
-        await gotoAppPath(page, `/dashboard?tab=spending&dir=${direction}&spendingYear=2024`);
+        await gotoAppPath(page, `/cashflow?dir=${direction}&spendingYear=2024`);
         await spendingPeriodButton("2024").click();
         await expect(popup).toBeVisible();
         await popup.getByRole("button", { name: "Month", exact: true }).click();
@@ -357,15 +357,15 @@ for (const mobile of [false, true]) {
         );
         await expect(visible("Next period")).toBeDisabled();
 
-        for (const tab of ["investments", "net-worth"]) {
-          await gotoAppPath(page, `/dashboard?tab=${tab}&dir=${direction}`);
+        for (const path of ["/dashboard", "/net-worth"]) {
+          await gotoAppPath(page, `${path}?dir=${direction}`);
           await visible("1M").click();
           await expect(visible("Previous period")).toBeEnabled();
           const header = visible("Previous period").locator(
             "xpath=ancestor::*[@data-testid='dashboard-period-header']",
           );
           await expect(header.getByTestId("dashboard-period-caption")).toContainText(
-            tab === "investments" ? "Investments" : "Net Worth",
+            path === "/dashboard" ? "Investments" : "Net Worth",
           );
           const balance = header.locator("..").getByRole("heading", { level: 1 });
           await expect(balance).toBeVisible();
@@ -378,7 +378,7 @@ for (const mobile of [false, true]) {
             await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
           ).toBe(true);
           await page.screenshot({
-            path: testInfo.outputPath(`${tab}-matching-header.png`),
+            path: testInfo.outputPath(`${path.slice(1)}-matching-header.png`),
             animations: "disabled",
           });
           await visible("Previous period").click();
@@ -389,13 +389,13 @@ for (const mobile of [false, true]) {
           await expect(visible("1M")).toHaveAttribute("aria-pressed", "true");
         }
 
-        await gotoAppPath(page, `/dashboard?tab=investments&dir=${direction}`);
+        await gotoAppPath(page, `/dashboard?dir=${direction}`);
         await visible("ALL").click();
         await expect(visible("ALL")).toHaveAttribute("aria-pressed", "true");
         for (const year of ["2026", "invalid"]) {
-          await gotoAppPath(page, `/dashboard?tab=spending&dir=${direction}&spendingYear=${year}`);
+          await gotoAppPath(page, `/cashflow?dir=${direction}&spendingYear=${year}`);
           await expect(page).not.toHaveURL(/spendingYear/);
-          await gotoAppPath(page, `/dashboard?tab=investments&dir=${direction}`);
+          await gotoAppPath(page, `/dashboard?dir=${direction}`);
           await expect(visible("ALL")).toHaveAttribute("aria-pressed", "true");
         }
       } finally {

@@ -110,5 +110,20 @@
     "unavailable": "所选投资组合已不可用。正在显示所有账户。",
     "load_error": "无法加载所选投资组合。",
     "empty": "此投资组合中没有可显示的账户。"
+  },
+  "overview": {
+    "over_12_months": "过去 12 个月",
+    "this_year": "今年",
+    "monthly_average": "月均",
+    "expenses": "支出",
+    "savings": "储蓄",
+    "top_expenses": "最大支出",
+    "no_expenses": "今年没有支出记录。",
+    "load_error": "无法加载这些数据。",
+    "no_bank_accounts": "还没有银行账户。",
+    "no_bank_accounts_description": "添加现金账户或信用卡，即可在此查看余额。",
+    "setup_title": "跟踪收入与支出",
+    "setup_description": "开启支出跟踪，查看收入、支出和储蓄情况。",
+    "setup_action": "开启跟踪"
   }
 }

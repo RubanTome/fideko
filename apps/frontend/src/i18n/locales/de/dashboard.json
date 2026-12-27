@@ -112,5 +112,20 @@
     "unavailable": "Das ausgewählte Portfolio ist nicht mehr verfügbar. Alle Konten werden angezeigt.",
     "load_error": "Das ausgewählte Portfolio konnte nicht geladen werden.",
     "empty": "In diesem Portfolio gibt es keine Konten zum Anzeigen."
+  },
+  "overview": {
+    "over_12_months": "über 12 Monate",
+    "this_year": "Dieses Jahr",
+    "monthly_average": "Monatsdurchschnitt",
+    "expenses": "Ausgaben",
+    "savings": "Ersparnis",
+    "top_expenses": "Größte Ausgaben",
+    "no_expenses": "Dieses Jahr sind keine Ausgaben erfasst.",
+    "load_error": "Diese Zahlen konnten nicht geladen werden.",
+    "no_bank_accounts": "Noch keine Bankkonten.",
+    "no_bank_accounts_description": "Füge ein Barkonto oder eine Kreditkarte hinzu, um den Saldo hier zu sehen.",
+    "setup_title": "Einnahmen und Ausgaben verfolgen",
+    "setup_description": "Aktiviere die Ausgabenverfolgung, um zu sehen, was hereinkommt, was hinausgeht und was du sparst.",
+    "setup_action": "Verfolgung aktivieren"
   }
 }

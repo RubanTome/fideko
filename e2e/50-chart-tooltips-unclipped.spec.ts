@@ -126,7 +126,7 @@ test("chart tooltips stay whole where flex boxes clip their overflow", async ({ 
 
       // The net worth chart places its tooltip the same way. A phone keeps the dashboard's
       // other tabs mounted beside it, off screen.
-      await page.goto(`${BASE_URL}/dashboard?tab=net-worth&dir=${dir}`);
+      await page.goto(`${BASE_URL}/net-worth?dir=${dir}`);
       const netWorthChart = await chartOnScreen(
         page,
         page.locator("[data-chart]").filter({ has: page.locator(".recharts-area") }),
