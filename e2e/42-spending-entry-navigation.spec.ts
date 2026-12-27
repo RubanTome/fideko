@@ -33,7 +33,7 @@ async function expectOriginRetained(page: Page) {
 test("desktop sheets retain their origin and return without adding another history entry", async ({
   page,
 }) => {
-  await gotoAppPath(page, "/?tab=spending");
+  await gotoAppPath(page, "/cashflow");
   await markOrigin(page);
   await page.getByRole("button", { name: "More options", exact: true }).first().click();
   await page.getByRole("button", { name: "Add expense", exact: true }).click();
@@ -55,7 +55,7 @@ test("desktop sheets retain their origin and return without adding another histo
     .getByRole("dialog", { name: "Add expense", exact: true })
     .getByRole("button", { name: "Close", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/\?tab=spending$/);
+  await expect(page).toHaveURL(/\/cashflow$/);
   await expectOriginRetained(page);
   await page.goBack();
   await expect(page).not.toHaveURL(/transactions\/new/);
@@ -92,6 +92,6 @@ test("closing a direct entry link replaces it with the Spending dashboard", asyn
     .getByRole("dialog", { name: "Add expense", exact: true })
     .getByRole("button", { name: "Close", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/\?tab=spending$/);
+  await expect(page).toHaveURL(/\/cashflow$/);
   expect(await page.evaluate(() => history.length)).toBe(length);
 });
