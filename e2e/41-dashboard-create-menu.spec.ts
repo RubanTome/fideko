@@ -43,13 +43,11 @@ for (const direction of ["ltr", "rtl"] as const) {
   }) => {
     const { bank, card } = seeded!;
     await page.setViewportSize({ width: 320, height: 844 });
-    await gotoAppPath(page, `/?tab=spending&dir=${direction}`);
-    // Spending joins the tabs once settings load; until then the header shows
-    // Investments' menu, which has no "Add expense".
-    await expect(
-      page.getByRole("button", { name: "Spending", exact: true }).filter({ visible: true }),
-    ).toHaveAttribute("aria-current", "page");
-    const add = page.getByRole("button", { name: "More options", exact: true }).first();
+    await gotoAppPath(page, `/cashflow?dir=${direction}`);
+    const add = page
+      .getByRole("main")
+      .getByRole("button", { name: "More options", exact: true })
+      .first();
     await expect(add).toBeInViewport();
     const bounds = await tapArea(add);
     expect(bounds.width).toBeGreaterThanOrEqual(44);
@@ -118,28 +116,25 @@ for (const direction of ["ltr", "rtl"] as const) {
   });
 }
 
-test("compact dashboard tabs share a row with square actions and keep swipe navigation", async ({
-  page,
-}) => {
+test("the compact dashboard title shares a row with square actions", async ({ page }) => {
   for (const direction of ["ltr", "rtl"]) {
     for (const width of [320, 402]) {
       await page.setViewportSize({ width, height: 874 });
-      await gotoAppPath(page, `/dashboard?tab=investments&dir=${direction}`);
-      const investments = page.getByRole("button", { name: "Investments", exact: true });
-      const netWorth = page.getByRole("button", { name: "Net Worth", exact: true });
-      const spending = page.getByRole("button", { name: "Spending", exact: true });
-      await expect(investments).toHaveText("Investments");
-      await expect(netWorth).toHaveText("");
-      await expect(spending).toHaveText("");
+      await gotoAppPath(page, `/dashboard?dir=${direction}`);
+      const title = page.getByRole("main").getByText("Investments", { exact: true }).first();
+      await expect(title).toBeVisible();
       const filter = page.getByRole("combobox", {
         name: "Choose portfolio: All Accounts",
         exact: true,
       });
-      const menu = page.getByRole("button", { name: "More options", exact: true }).first();
+      const menu = page
+        .getByRole("main")
+        .getByRole("button", { name: "More options", exact: true })
+        .first();
       for (const action of [filter, menu]) {
         await expect(action).toBeInViewport({ ratio: 1 });
         const box = (await action.boundingBox())!;
-        const tab = (await investments.boundingBox())!;
+        const tab = (await title.boundingBox())!;
         expect(Math.abs(box.width - box.height)).toBeLessThanOrEqual(1);
         expect((await tapArea(action)).width).toBeGreaterThanOrEqual(44);
         expect(Math.abs(box.y + box.height / 2 - (tab.y + tab.height / 2))).toBeLessThan(2);
@@ -147,67 +142,35 @@ test("compact dashboard tabs share a row with square actions and keep swipe navi
       if (width === 402 && direction === "ltr") {
         await page.screenshot({ path: test.info().outputPath("restored-dashboard-header.png") });
       }
-      await netWorth.click();
-      await expect(netWorth).toHaveAttribute("aria-current", "page");
-      await expect(netWorth).toHaveText("Net Worth");
-      await expect(investments).toHaveText("");
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         .toBe(true);
     }
   }
-
-  await gotoAppPath(page, "/dashboard?tab=investments&dir=ltr");
-  await expect(page.getByRole("button", { name: "Investments", exact: true })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expect(page.locator(".touch-pan-y:has(> .basis-full)").first()).toHaveCSS(
-    "transform",
-    /matrix/,
-  );
-  const accounts = page.getByRole("heading", { name: "Accounts", exact: true });
-  await expect(accounts).toBeVisible();
-  // Swipe once Spending has joined the tabs, not while the carousel changes.
-  await expect(
-    page.getByRole("button", { name: "Spending", exact: true }).filter({ visible: true }),
-  ).toBeVisible();
-  const swipeY = (await accounts.boundingBox())!.y + 10;
-  // A real finger gesture in the page body still switches the carousel.
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.dispatchTouchEvent", {
-    type: "touchStart",
-    touchPoints: [{ x: 350, y: swipeY }],
-  });
-  for (let step = 1; step <= 10; step++) {
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: [{ x: 350 - step * 30, y: swipeY }],
-    });
-    await page.waitForTimeout(16);
-  }
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await cdp.detach();
-  await expect(page.getByRole("button", { name: "Net Worth", exact: true })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
 });
 
 test("all dashboards use the overflow menu for creation without a separate plus button", async ({
   page,
 }) => {
-  await gotoAppPath(page, "/?tab=investments");
+  await gotoAppPath(page, "/dashboard");
   await expect(page.getByRole("button", { name: "Add", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "More options", exact: true }).first().click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "More options", exact: true })
+    .first()
+    .click();
   await expect(page.getByRole("button", { name: "Add transaction", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add expense", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add income", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Update prices", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await gotoAppPath(page, "/?tab=net-worth");
+  await gotoAppPath(page, "/net-worth");
   await expect(page.getByRole("button", { name: "Add", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "More options", exact: true }).first().click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "More options", exact: true })
+    .first()
+    .click();
   await expect(page.getByRole("button", { name: "Add expense", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Add income", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add Asset", exact: true }).click();

@@ -259,11 +259,12 @@ other workers run at the same time on their own databases.
 | `43-phone-dashboard-bottom.spec.ts`    | Phone: each dashboard tab scrolls clear of the navigation bar, and does not scroll when shorter than the screen             |
 | `44-performance-date-range.spec.ts`    | ALL calendar inception, mobile Done/Clear persistence and unbounded requests, on desktop/phone in LTR and RTL               |
 | `45-moex-provider.spec.ts`             | MOEX fixtures, provider icon, symbol guidance in LTR/RTL, and disabling the provider                                        |
-| `46-phone-tab-links.spec.ts`           | Phone: links to the dashboard's and Insights' Spending tab open it, though the tab joins the page after settings load       |
+| `46-phone-tab-links.spec.ts`           | Phone: a link to Insights' Spending tab opens it, though the tab joins the page after settings load                         |
 | `47-currency-picker-scroll.spec.ts`    | Desktop currency pickers (base currency, exchange rate From/To) scroll in one area, not two nested ones (#2450)             |
-| `51-phone-happy-path.spec.ts`          | Phone: tab bar, account, holding, activity edit, Dashboard/Insights, goal, expense, settings                                |
+| `51-phone-happy-path.spec.ts`          | Phone: tab bar, account, holding, activity edit, dashboards, goal, expense, settings                                        |
 | `52-phone-activity-entry.spec.ts`      | Phone: each activity type saved through the step form and read back from the API                                            |
 | `53-phone-validation.spec.ts`          | Phone: activity form errors stay on screen; amounts typed with a decimal comma save their value                             |
+| `54-overview.spec.ts`                  | Overview: income, expenses, savings and bank balances; old dashboard tab links open the new pages                           |
 
 ---
 

@@ -373,12 +373,16 @@
   "nav": {
     "label_activities": "عرض الأنشطة",
     "label_assistant": "مساعد الذكاء الاصطناعي",
-    "label_dashboard": "عرض لوحة المعلومات",
     "label_goals": "الأهداف",
     "label_holdings": "عرض الحيازات",
     "label_insights": "عرض الرؤى التحليلية",
-    "section_portfolio": "المحفظة",
-    "section_planning": "التخطيط"
+    "section_planning": "التخطيط",
+    "section_daily": "اليومية",
+    "section_wealth": "الثروة",
+    "section_investments": "الاستثمارات",
+    "overview": "نظرة عامة",
+    "cash_flow": "الدخل والمصروفات",
+    "bank_accounts": "الحسابات المصرفية"
   },
   "navStyle": {
     "floating": "شريط عائم",

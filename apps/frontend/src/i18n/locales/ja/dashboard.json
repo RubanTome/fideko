@@ -110,5 +110,20 @@
     "unavailable": "選択したポートフォリオは利用できなくなりました。すべての口座を表示しています。",
     "load_error": "選択したポートフォリオを読み込めませんでした。",
     "empty": "このポートフォリオに表示できる口座はありません。"
+  },
+  "overview": {
+    "over_12_months": "過去12か月",
+    "this_year": "今年",
+    "monthly_average": "月平均",
+    "expenses": "支出",
+    "savings": "貯蓄",
+    "top_expenses": "主な支出",
+    "no_expenses": "今年の支出はまだ記録されていません。",
+    "load_error": "これらの数値を読み込めませんでした。",
+    "no_bank_accounts": "銀行口座はまだありません。",
+    "no_bank_accounts_description": "現金口座またはクレジットカードを追加すると、ここに残高が表示されます。",
+    "setup_title": "収入と支出を記録",
+    "setup_description": "支出の追跡を有効にすると、入ってくるお金、出ていくお金、貯蓄額を確認できます。",
+    "setup_action": "追跡を有効にする"
   }
 }

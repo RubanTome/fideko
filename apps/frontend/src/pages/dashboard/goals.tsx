@@ -6,6 +6,7 @@ import { DashboardCard } from "@/components/dashboard-card";
 import { useBalancePrivacy } from "@/hooks/use-balance-privacy";
 import { QueryKeys } from "@/lib/query-keys";
 import type { Goal } from "@/lib/types";
+import { ViewAllLink } from "@/pages/overview/view-all-link";
 import { useQuery } from "@tanstack/react-query";
 import { cn, useAmountFormatting, useNumberFormatting } from "@wealthfolio/ui";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
@@ -77,19 +78,6 @@ function formatTimeRemaining(t: TFunction, targetDate?: string, timezone?: strin
   return t("goals:card.years_months_left", { years, months: remMonths });
 }
 
-function ViewAllLink() {
-  const { t } = useTranslation();
-  return (
-    <Link
-      to="/goals"
-      className="text-muted-foreground hover:bg-success-subtle inline-flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors"
-    >
-      {t("dashboard:view_all")}
-      <Icons.ChevronRight className="ms-1 h-3 w-3 rtl:rotate-180" />
-    </Link>
-  );
-}
-
 export function SavingGoals() {
   const { settings } = useSettingsContext();
   const amountFormatting = useAmountFormatting();
@@ -126,7 +114,7 @@ export function SavingGoals() {
 
   if (activeGoals.length === 0) {
     return (
-      <DashboardCard title={t("common:goals")} action={<ViewAllLink />}>
+      <DashboardCard title={t("common:goals")} action={<ViewAllLink to="/goals" />}>
         <div className="py-2 text-center">
           <p className="text-sm">{t("dashboard:goals.no_goals_set")}</p>
           <Link
@@ -142,7 +130,7 @@ export function SavingGoals() {
   }
 
   return (
-    <DashboardCard title={t("common:goals")} action={<ViewAllLink />}>
+    <DashboardCard title={t("common:goals")} action={<ViewAllLink to="/goals" />}>
       {visibleGoals.map((goal, index) => {
         const hasCurrentValue = goal.summaryCurrentValue != null;
         const progress = goal.summaryProgress ?? 0;

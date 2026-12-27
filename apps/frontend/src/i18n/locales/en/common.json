@@ -102,14 +102,18 @@
   "connect": "Connect",
   "addons": "Add-ons",
   "nav": {
-    "label_dashboard": "View Dashboard",
     "label_insights": "View Insights",
     "label_holdings": "View Holdings",
     "label_activities": "View Activities",
     "label_goals": "Goals",
     "label_assistant": "AI Assistant",
-    "section_portfolio": "Portfolio",
-    "section_planning": "Planning"
+    "section_planning": "Planning",
+    "section_daily": "Daily",
+    "section_wealth": "Wealth",
+    "section_investments": "Investments",
+    "overview": "Overview",
+    "cash_flow": "Income and expenses",
+    "bank_accounts": "Bank accounts"
   },
   "layout": {
     "search": "Search...",

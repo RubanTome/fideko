@@ -45,7 +45,7 @@ export default function SpendingBudgetPage() {
   );
 
   if (!settingsLoading && !isEnabled) {
-    return <Navigate to="/dashboard?tab=spending" replace />;
+    return <Navigate to="/cashflow" replace />;
   }
 
   const headerActions = (
@@ -68,7 +68,7 @@ export default function SpendingBudgetPage() {
         text={t("spending:budgetPage.subheading")}
         onBack={() => {
           if (window.history.length > 1) goBack();
-          else navigate("/dashboard?tab=spending");
+          else navigate("/cashflow");
         }}
         actions={headerActions}
       />

@@ -117,5 +117,20 @@
     "unavailable": "La cartera seleccionada ya no está disponible. Se muestran todas las cuentas.",
     "load_error": "No se pudo cargar la cartera seleccionada.",
     "empty": "No hay cuentas para mostrar en esta cartera."
+  },
+  "overview": {
+    "over_12_months": "en 12 meses",
+    "this_year": "Este año",
+    "monthly_average": "Media mensual",
+    "expenses": "Gastos",
+    "savings": "Ahorro",
+    "top_expenses": "Mayores gastos",
+    "no_expenses": "No hay gastos registrados este año.",
+    "load_error": "No se pudieron cargar estas cifras.",
+    "no_bank_accounts": "Aún no hay cuentas bancarias.",
+    "no_bank_accounts_description": "Añade una cuenta de efectivo o una tarjeta de crédito para ver su saldo aquí.",
+    "setup_title": "Controla tus ingresos y gastos",
+    "setup_description": "Activa el seguimiento de gastos para ver lo que entra, lo que sale y lo que ahorras.",
+    "setup_action": "Activar seguimiento"
   }
 }

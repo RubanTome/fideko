@@ -117,5 +117,20 @@
     "unavailable": "Il portafoglio selezionato non è più disponibile. Sono visualizzati tutti i conti.",
     "load_error": "Impossibile caricare il portafoglio selezionato.",
     "empty": "Nessun conto da visualizzare in questo portafoglio."
+  },
+  "overview": {
+    "over_12_months": "in 12 mesi",
+    "this_year": "Quest’anno",
+    "monthly_average": "Media mensile",
+    "expenses": "Uscite",
+    "savings": "Risparmio",
+    "top_expenses": "Spese principali",
+    "no_expenses": "Nessuna spesa registrata quest’anno.",
+    "load_error": "Impossibile caricare questi dati.",
+    "no_bank_accounts": "Ancora nessun conto bancario.",
+    "no_bank_accounts_description": "Aggiungi un conto di liquidità o una carta di credito per vederne qui il saldo.",
+    "setup_title": "Tieni traccia di entrate e uscite",
+    "setup_description": "Attiva il monitoraggio delle spese per vedere cosa entra, cosa esce e quanto risparmi.",
+    "setup_action": "Attiva monitoraggio"
   }
 }

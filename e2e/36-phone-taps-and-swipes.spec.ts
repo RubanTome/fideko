@@ -160,22 +160,20 @@ test.describe("period rows inside swipe pages", () => {
     });
   });
 
-  test("a sideways swipe scrolls the dashboard intervals instead of opening Net Worth", async ({
-    page,
-  }) => {
+  test("a sideways swipe scrolls the dashboard intervals instead of the page", async ({ page }) => {
     test.setTimeout(120_000);
     // 360 px: the nine intervals are wider than the row on main's padding.
     await page.setViewportSize({ width: 360, height: 800 });
     await completeOnboardingIfNeeded(page);
     await newAccount(page, `Dashboard swipe ${Date.now().toString(36)}`, "SECURITIES");
-    await gotoAppPath(page, "/dashboard?tab=investments");
+    await gotoAppPath(page, "/dashboard");
     await expect(page.getByRole("button", { name: "1M", exact: true }).first()).toBeVisible();
     const { month, row } = await periodRowOnScreen(page);
 
     await swipeLeft(page, month);
     await page.waitForTimeout(800);
 
-    expect(new URL(page.url()).searchParams.get("tab") ?? "investments").toBe("investments");
+    expect(new URL(page.url()).pathname).toBe("/dashboard");
     await expect(row.getByRole("button", { name: "ALL", exact: true })).toBeInViewport({
       ratio: 1,
     });

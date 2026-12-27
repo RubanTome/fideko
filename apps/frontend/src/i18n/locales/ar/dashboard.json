@@ -132,5 +132,20 @@
     "updating_quotes": "جارٍ تحديث الأسعار..."
   },
   "view_all": "عرض الكل",
-  "welcome_message": "مرحبًا بك في Fideko"
+  "welcome_message": "مرحبًا بك في Fideko",
+  "overview": {
+    "over_12_months": "خلال 12 شهرًا",
+    "this_year": "هذا العام",
+    "monthly_average": "المتوسط الشهري",
+    "expenses": "المصروفات",
+    "savings": "المدخرات",
+    "top_expenses": "أكبر المصروفات",
+    "no_expenses": "لا توجد مصروفات مسجلة هذا العام.",
+    "load_error": "تعذر تحميل هذه الأرقام.",
+    "no_bank_accounts": "لا توجد حسابات مصرفية بعد.",
+    "no_bank_accounts_description": "أضف حسابًا نقديًا أو بطاقة ائتمان لعرض الرصيد هنا.",
+    "setup_title": "تتبّع دخلك ومصروفاتك",
+    "setup_description": "فعّل تتبّع المصروفات لترى ما يدخل وما يخرج وما تدّخره.",
+    "setup_action": "تفعيل التتبّع"
+  }
 }

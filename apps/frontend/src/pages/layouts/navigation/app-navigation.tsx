@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { getAddonNavPinKey, useAddonNavigationPins } from "./addon-navigation-pins";
 
 /** Sidebar group a primary destination belongs to. */
-export type NavSection = "portfolio" | "planning";
+export type NavSection = "daily" | "wealth" | "investments" | "planning";
 
 export interface NavLink {
   id?: string;
@@ -14,6 +14,8 @@ export interface NavLink {
   href: string;
   icon?: ReactNode;
   keywords?: string[];
+  /** One of the few destinations the phone's bar keeps one tap away. */
+  inPhoneBar?: boolean;
   label?: string; // Optional descriptive label for launcher/search
 }
 
@@ -32,18 +34,54 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
   return {
     primary: [
       {
+        icon: <Icons.Home className="size-6" />,
+        title: t("common:nav.overview"),
+        href: "/overview",
+        keywords: ["home", "overview", "summary", "dashboard"],
+        inPhoneBar: true,
+      },
+      {
+        icon: <Icons.Receipt className="size-6" />,
+        title: t("dashboard:tabs.spending"),
+        href: "/cashflow",
+        section: "daily",
+        keywords: ["spending", "expenses", "income", "cash flow"],
+        inPhoneBar: true,
+      },
+      {
+        icon: <Icons.PiggyBank className="size-6" />,
+        title: t("spending:budgetPage.heading"),
+        href: "/spending/budget",
+        section: "daily",
+        keywords: ["budget", "limits", "categories"],
+      },
+      {
+        icon: <Icons.Wallet className="size-6" />,
+        title: t("dashboard:tabs.net_worth"),
+        href: "/net-worth",
+        section: "wealth",
+        keywords: ["net worth", "assets", "liabilities", "property", "loans"],
+      },
+      {
+        icon: <Icons.Building className="size-6" />,
+        title: t("common:nav.bank_accounts"),
+        href: "/banking",
+        section: "wealth",
+        keywords: ["bank", "cash", "accounts", "credit card", "balance"],
+      },
+      {
         icon: <Icons.Insight className="size-6" />,
-        title: t("common:dashboard"),
+        title: t("common:portfolio"),
         href: "/dashboard",
-        section: "portfolio",
-        keywords: ["home", "overview", "summary"],
-        label: t("common:nav.label_dashboard"),
+        section: "investments",
+        keywords: ["investments", "dashboard", "performance"],
+        inPhoneBar: true,
       },
       {
         icon: <Icons.Dashboard className="size-6" />,
         title: t("common:insights"),
         href: "/insights",
-        section: "portfolio",
+        section: "investments",
         keywords: ["insights", "Analytics"],
         label: t("common:nav.label_insights"),
       },
@@ -51,7 +89,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         icon: <Icons.Holdings className="size-6" />,
         title: t("common:holdings"),
         href: "/holdings",
-        section: "portfolio",
+        section: "investments",
         keywords: ["Holdings", "portfolio", "assets", "positions", "stocks"],
         label: t("common:nav.label_holdings"),
       },
@@ -59,7 +97,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         icon: <Icons.Activity className="size-6" />,
         title: t("common:activities"),
         href: "/activities",
-        section: "portfolio",
+        section: "investments",
         keywords: ["transactions", "trades", "history"],
         label: t("common:nav.label_activities"),
       },
@@ -116,8 +154,6 @@ export function useNavigation() {
     };
   }, []);
 
-  // Spending lives entirely on the dashboard tab (and its deep-linked pages);
-  // no top-level nav entry. Combine static navigation items with addons.
   const primary = [...staticNavigation.primary];
   const addons = useMemo(() => dynamicItems ?? [], [dynamicItems]);
 
@@ -172,11 +208,8 @@ export function isPathActive(pathname: string, href: string): boolean {
     return normalizedPath === "/";
   }
 
-  // Dashboard and Net Worth are grouped together
-  if (normalizedHref === "/dashboard") {
-    return (
-      normalizedPath === "/" || normalizedPath === "/dashboard" || normalizedPath === "/net-worth"
-    );
+  if (normalizedHref === "/overview" && normalizedPath === "/") {
+    return true;
   }
 
   return normalizedPath === normalizedHref || normalizedPath.startsWith(`${normalizedHref}/`);

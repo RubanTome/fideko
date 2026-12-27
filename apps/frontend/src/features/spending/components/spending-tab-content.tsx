@@ -386,7 +386,7 @@ export default function SpendingTabContent({ compareEnabled = false }: SpendingT
   } = useSpendingSettings();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  // A link such as `/dashboard?tab=spending&spendingInterval=3M` opens on that
+  // A link such as `/cashflow?spendingInterval=3M` opens on that
   // period: it is applied once as the shared pick and then removed from the URL,
   // so back/forward never revives a stale period. Without a link, the tab
   // follows the shared pick, then the persisted preference, then DEFAULT_INTERVAL.

@@ -170,7 +170,7 @@ for (const tab of ["investments", "net-worth"]) {
     });
     const go = async () => {
       requests.length = 0;
-      await page.goto(`/dashboard?tab=${tab}`);
+      await page.goto(tab === "net-worth" ? "/net-worth" : "/dashboard");
     };
     const verify = async (period: string, days: number) => {
       await expect(page.getByRole("button", { name: period, exact: true })).toHaveAttribute(

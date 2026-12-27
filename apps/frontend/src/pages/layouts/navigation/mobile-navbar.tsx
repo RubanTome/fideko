@@ -144,7 +144,11 @@ export function MobileNavBar({ navigation }: MobileNavBarProps) {
     setMobileMenuOpen(true);
   };
 
-  const primaryItems = navigation?.primary ?? [];
+  const primary = navigation?.primary ?? [];
+  const primaryItems = [
+    ...primary.filter((item) => item.inPhoneBar),
+    ...primary.filter((item) => !item.inPhoneBar),
+  ];
   const secondaryItems = navigation?.secondary ?? [];
   const pinnedAddonItems = navigation?.pinnedAddons ?? [];
   const addonMenuItems = navigation?.addonMenuItems ?? navigation?.addons ?? [];
@@ -157,8 +161,8 @@ export function MobileNavBar({ navigation }: MobileNavBarProps) {
     icon: <Icons.Search2 className="size-6" />,
   };
 
-  // Portrait keeps Dashboard, Insights and Holdings one tap away, with Activities first in
-  // More. A pinned add-on takes Holdings' place, so the bar never holds more than five
+  // Portrait keeps the overview, spending and the portfolio one tap away, the rest in
+  // More. A pinned add-on takes the portfolio's place, so the bar never holds more than five
   // items. Landscape has room for one more.
   const portraitPrimaryCount = directPinnedAddonItems.length > 0 ? 2 : 3;
   const visiblePrimaryCount = isLandscape ? portraitPrimaryCount + 1 : portraitPrimaryCount;

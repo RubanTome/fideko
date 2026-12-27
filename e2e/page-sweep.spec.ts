@@ -18,7 +18,11 @@ interface Seed {
 
 // Routes from apps/frontend/src/app-screen-routes.tsx, ids filled from `Seed`.
 const ROUTES: Array<string | ((seed: Seed) => string)> = [
+  "/overview",
   "/dashboard",
+  "/cashflow",
+  "/net-worth",
+  "/banking",
   "/activities",
   "/activities/add",
   "/activities/manage",

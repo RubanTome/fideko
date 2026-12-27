@@ -112,5 +112,20 @@
     "unavailable": "The selected portfolio is no longer available. Showing all accounts.",
     "load_error": "Unable to load the selected portfolio.",
     "empty": "No accounts to display in this portfolio."
+  },
+  "overview": {
+    "over_12_months": "over 12 months",
+    "this_year": "This year",
+    "monthly_average": "Monthly average",
+    "expenses": "Expenses",
+    "savings": "Savings",
+    "top_expenses": "Largest expenses",
+    "no_expenses": "No expenses recorded this year.",
+    "load_error": "These figures could not be loaded.",
+    "no_bank_accounts": "No bank accounts yet.",
+    "no_bank_accounts_description": "Add a cash account or a credit card to see its balance here.",
+    "setup_title": "Track your income and expenses",
+    "setup_description": "Turn on spending tracking to see what comes in, what goes out and what you save.",
+    "setup_action": "Turn on tracking"
   }
 }

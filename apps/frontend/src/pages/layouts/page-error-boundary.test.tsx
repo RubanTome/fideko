@@ -22,8 +22,8 @@ const app = (path: string) =>
       </nav>
       <PageErrorBoundary>
         <Routes>
-          <Route path="/" element={<Page name="Dashboard" />} />
-          <Route path="/dashboard" element={<Broken />} />
+          <Route path="/" element={<Page name="Overview" />} />
+          <Route path="/overview" element={<Broken />} />
           <Route path="/health" element={<Broken />} />
           <Route path="/holdings" element={<Page name="Holdings" />} />
         </Routes>
@@ -38,13 +38,13 @@ describe("a page that fails to render", () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it("leaves navigation usable and offers a way back to the dashboard", () => {
+  it("leaves navigation usable and offers a way back to the overview", () => {
     app("/health");
     expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong");
     expect(screen.getByText(/Sidebar/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Go to Dashboard" }));
     // The next route starts afresh.
-    expect(screen.getByText("Dashboard page")).toBeInTheDocument();
+    expect(screen.getByText("Overview page")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
@@ -56,14 +56,14 @@ describe("a page that fails to render", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("offers the plain dashboard from a dashboard view that fails", () => {
+  it("offers the plain overview from an overview address that fails", () => {
     app("/?tab=broken");
     fireEvent.click(screen.getByRole("button", { name: "Go to Dashboard" }));
-    expect(screen.getByText("Dashboard page")).toBeInTheDocument();
+    expect(screen.getByText("Overview page")).toBeInTheDocument();
   });
 
-  it("offers no way to the dashboard from the dashboard itself", () => {
-    app("/dashboard");
+  it("offers no way to the overview from the overview itself", () => {
+    app("/overview");
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Go to Dashboard" })).toBeNull();
   });

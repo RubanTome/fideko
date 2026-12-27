@@ -57,7 +57,7 @@ async function measureBottom(page: Page) {
   });
 }
 
-test("phone dashboard tabs end above the navigation bar", async ({ page }) => {
+test("phone dashboards end above the navigation bar", async ({ page }) => {
   test.setTimeout(120_000);
   await completeOnboardingIfNeeded(page);
   const accountId = await seedCashAccount(page);
@@ -76,7 +76,7 @@ test("phone dashboard tabs end above the navigation bar", async ({ page }) => {
   const portfolioKey = `profile:${state.session?.profileId ?? state.profiles[0].id}:dashboard-portfolio-id`;
 
   try {
-    for (const tab of ["investments", "net-worth"]) {
+    for (const path of ["/dashboard", "/net-worth"]) {
       for (const { viewport, scrolls } of [
         // Content longer than the screen scrolls clear of the bar.
         { viewport: { width: 375, height: 667 }, scrolls: true },
@@ -84,8 +84,8 @@ test("phone dashboard tabs end above the navigation bar", async ({ page }) => {
         { viewport: { width: 393, height: 4000 }, scrolls: false },
       ]) {
         await page.setViewportSize(viewport);
-        await gotoAppPath(page, `/dashboard?tab=${tab}`);
-        if (tab === "investments" && !scrolls) {
+        await gotoAppPath(page, path);
+        if (path === "/dashboard" && !scrolls) {
           await page.evaluate(({ key, id }) => localStorage.setItem(key, JSON.stringify(id)), {
             key: portfolioKey,
             id: portfolioId,
@@ -94,11 +94,11 @@ test("phone dashboard tabs end above the navigation bar", async ({ page }) => {
         }
         await expect(async () => {
           const layout = await measureBottom(page);
-          expect(layout, `${tab} cards not found`).not.toBeNull();
+          expect(layout, `${path} cards not found`).not.toBeNull();
           expect(layout!.scrolls).toBe(scrolls);
           // The nav bar floats over the content: the last card must end above it.
           expect(layout!.lastCardBottom).toBeLessThanOrEqual(layout!.navTop + 1);
-        }, `${tab} at ${viewport.width}×${viewport.height}`).toPass({ timeout: 30_000 });
+        }, `${path} at ${viewport.width}×${viewport.height}`).toPass({ timeout: 30_000 });
       }
     }
   } finally {

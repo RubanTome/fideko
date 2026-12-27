@@ -102,14 +102,18 @@
   "connect": "Connect",
   "addons": "Extensões",
   "nav": {
-    "label_dashboard": "Ver painel",
     "label_insights": "Ver análises",
     "label_holdings": "Ver posições",
     "label_activities": "Ver atividades",
     "label_goals": "Metas",
     "label_assistant": "Assistente de IA",
-    "section_portfolio": "Carteira",
-    "section_planning": "Planejamento"
+    "section_planning": "Planejamento",
+    "section_daily": "Dia a dia",
+    "section_wealth": "Patrimônio",
+    "section_investments": "Investimentos",
+    "overview": "Visão geral",
+    "cash_flow": "Receitas e despesas",
+    "bank_accounts": "Contas bancárias"
   },
   "layout": {
     "search": "Buscar...",

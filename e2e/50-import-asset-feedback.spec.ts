@@ -115,12 +115,12 @@ for (const { mode, dir, width } of [
         // Exercise the real kept-screen Activity lifecycle used by phone web
         // and iOS/Android Tauri, while the real retry response is pending.
         const navigation = page.getByRole("navigation", { name: "Primary navigation" });
-        await navigation.getByRole("link", { name: "Holdings", exact: true }).click();
-        await expect(page).toHaveURL(/\/holdings/);
+        await navigation.getByRole("link", { name: "Portfolio", exact: true }).click();
+        await expect(page).toHaveURL(/\/dashboard/);
         const response = page.waitForResponse("**/api/v1/activities/import/assets/preview");
         releaseRetry();
         await (await response).finished();
-        await navigation.getByRole("link", { name: "Dashboard", exact: true }).click();
+        await navigation.getByRole("link", { name: "Overview", exact: true }).click();
         await expect(page).toHaveURL(/\/import/);
       }
       const review = page.getByRole("button", {
@@ -194,12 +194,12 @@ for (const { accountType, activityType, dir } of [
       const confirm = page.getByRole("button", { name: /Continue to Import/i });
       await expect(page.getByRole("button", { name: /Revalidate & Continue/i })).toBeDisabled();
       const navigation = page.getByRole("navigation", { name: "Primary navigation" });
-      await navigation.getByRole("link", { name: "Holdings", exact: true }).click();
-      await expect(page).toHaveURL(/\/holdings/);
+      await navigation.getByRole("link", { name: "Portfolio", exact: true }).click();
+      await expect(page).toHaveURL(/\/dashboard/);
       const response = page.waitForResponse("**/api/v1/activities/import/check");
       release();
       await (await response).finished();
-      await navigation.getByRole("link", { name: "Dashboard", exact: true }).click();
+      await navigation.getByRole("link", { name: "Overview", exact: true }).click();
       await expect(page).toHaveURL(/\/import/);
       await expect(confirm).toBeEnabled();
       expect(checks).toBe(1);

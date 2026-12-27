@@ -189,7 +189,7 @@ test("leaving Settings and coming back shows the screen that was open", async ({
 
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
   await nav.locator("a").first().click();
-  await expect.poll(() => pathOf(page)).toBe("/dashboard");
+  await expect.poll(() => pathOf(page)).toBe("/overview");
   await nav.getByLabel("More options").click();
   await page.getByRole("link", { name: /^Settings$/ }).click();
   await expect.poll(() => pathOf(page)).toBe("/settings/general");
@@ -355,13 +355,11 @@ test("a holding opened at a larger text size: no ring on its title, quantity and
   }
 });
 
-test("a holding opened from an account keeps the Dashboard as the current tab", async ({
-  page,
-}) => {
+test("a holding opened from an account keeps the Overview as the current tab", async ({ page }) => {
   test.setTimeout(120_000);
   const { accountId, assetId, symbol } = await seedHolding(page);
 
-  // A link to an account opens it over the Dashboard; its holding joins that stack.
+  // A link to an account opens it over the Overview; its holding joins that stack.
   await gotoAppPath(page, `/accounts/${accountId}`);
   const holding = page.getByText(symbol, { exact: true }).locator("visible=true").first();
   await expect(holding).toBeVisible({ timeout: 15_000 });
@@ -369,9 +367,6 @@ test("a holding opened from an account keeps the Dashboard as the current tab", 
   await expect.poll(() => pathOf(page)).toBe(`/holdings/${encodeURIComponent(assetId)}`);
 
   const nav = page.getByRole("navigation", { name: "Primary navigation" });
-  await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(nav.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
   await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
 });

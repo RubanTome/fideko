@@ -1,6 +1,6 @@
 import { SPENDING_ENTRY_PATH } from "./features/spending/lib/activity-entry";
 import SpendingActivityPage from "./features/spending/pages/spending-activity-page";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, type Location } from "react-router-dom";
 
 import {
@@ -16,9 +16,12 @@ import ActivityImportPage from "@/pages/activity/import/activity-import-page";
 import { TransferReviewPage } from "@/pages/activity/transfer-review/transfer-review-page";
 import AssetsPage from "@/pages/asset/assets-page";
 import PortfolioPage from "@/pages/dashboard/portfolio-page";
+import BankingPage from "@/pages/banking/banking-page";
 import HoldingsPage from "@/pages/holdings/holdings-page";
 import PortfolioInsightsPage from "@/pages/insights/portfolio-insights";
+import NetWorthPage from "@/pages/net-worth/net-worth-page";
 import NotFoundPage from "@/pages/not-found";
+import OverviewPage from "@/pages/overview/overview-page";
 import SettingsAccountsPage from "@/pages/settings/accounts/accounts-page";
 import PortfoliosPage from "@/pages/settings/portfolios/portfolios-page";
 import AccountSettingsPage from "@/pages/settings/account/account-page";
@@ -41,6 +44,7 @@ import MarketDataImportPage from "./pages/settings/market-data/market-data-impor
 import MarketDataSettingsPage from "./pages/settings/market-data/market-data-settings";
 import TaxonomiesPage from "./pages/settings/taxonomies/taxonomies-page";
 import ConnectSettingsPage from "./pages/settings/wealthfolio-connect/connect-settings-page";
+import CashFlowPage from "./features/spending/pages/cash-flow-page";
 import SpendingBudgetPage from "./features/spending/pages/spending-budget-page";
 import SpendingSettingsPage from "./pages/settings/spending/spending-settings-page";
 import SpendingSettingsCategoriesPage from "./pages/settings/spending/categories/spending-categories-page";
@@ -51,6 +55,23 @@ import GoalsDashboardPage from "@/features/goals/pages/goals-dashboard-page";
 import GoalNewPage from "@/features/goals/pages/goal-new-page";
 import GoalDetailPage from "@/features/goals/pages/goal-detail-page";
 import GoalRetirementGuidePage from "@/features/goals/pages/goal-retirement-guide-page";
+
+// Net worth and spending were tabs of the dashboard, which was also the home page.
+const FORMER_DASHBOARD_TABS: Record<string, string> = {
+  investments: "/dashboard",
+  "net-worth": "/net-worth",
+  spending: "/cashflow",
+};
+
+/** Shows `children`, unless an old link asks for a tab that is now a page of its own. */
+function FormerDashboardTabs({ children }: { children: ReactNode }) {
+  const { pathname, search, hash } = useLocation();
+  const params = new URLSearchParams(search);
+  const target = FORMER_DASHBOARD_TABS[params.get("tab") ?? ""];
+  if (!target || target === pathname) return children;
+  params.delete("tab");
+  return <Navigate to={{ pathname: target, search: params.toString(), hash }} replace />;
+}
 
 // Old deep links carry stage/period/range params and a #cashflow anchor.
 function SpendingInsightsRedirect() {
@@ -92,8 +113,26 @@ export const AppScreenRoutes = memo(function AppScreenRoutes({ location }: AppSc
 
   return (
     <Routes location={location}>
-      <Route index element={<PortfolioPage />} />
-      <Route path="dashboard" element={<PortfolioPage />} />
+      <Route
+        index
+        element={
+          <FormerDashboardTabs>
+            <OverviewPage />
+          </FormerDashboardTabs>
+        }
+      />
+      <Route path="overview" element={<OverviewPage />} />
+      <Route path="cashflow" element={<CashFlowPage />} />
+      <Route path="net-worth" element={<NetWorthPage />} />
+      <Route path="banking" element={<BankingPage />} />
+      <Route
+        path="dashboard"
+        element={
+          <FormerDashboardTabs>
+            <PortfolioPage />
+          </FormerDashboardTabs>
+        }
+      />
       <Route path="activities" element={<ActivityPage />} />
       <Route
         path="activities/add"

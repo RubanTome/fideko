@@ -35,7 +35,7 @@ export interface StackTab {
    * `/settings/spending/rules`), which a deep link opens under the page.
    */
   rootPath: string;
-  /** Other paths that show the tab's first screen, such as `/` for the dashboard. */
+  /** Other paths that show the tab's first screen, such as `/` for the overview. */
   aliases?: readonly string[];
 }
 

@@ -70,7 +70,7 @@ test.describe("Dashboard spending deep links", () => {
   });
 
   test("4. Where-it-went row links carry the YTD date range", async () => {
-    await gotoAppPath(page, "/dashboard?tab=spending&spendingInterval=YTD");
+    await gotoAppPath(page, "/cashflow?spendingInterval=YTD");
 
     // The withdrawal is uncategorized, so it surfaces as the uncategorized row.
     const row = page.locator('a[href*="status=uncategorized"]').first();
@@ -103,10 +103,7 @@ test.describe("Dashboard spending deep links", () => {
   test("5. Month selection links carry that month's range", async () => {
     const today = new Date();
     const monthKey = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
-    await gotoAppPath(
-      page,
-      `/dashboard?tab=spending&spendingInterval=YTD&spendingMonth=${monthKey}`,
-    );
+    await gotoAppPath(page, `/cashflow?spendingInterval=YTD&spendingMonth=${monthKey}`);
 
     const row = page.locator('a[href*="status=uncategorized"]').first();
     await expect(row).toBeVisible({ timeout: 30000 });

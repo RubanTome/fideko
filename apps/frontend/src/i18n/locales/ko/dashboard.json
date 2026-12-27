@@ -110,5 +110,20 @@
     "unavailable": "선택한 포트폴리오를 더 이상 사용할 수 없습니다. 모든 계좌를 표시합니다.",
     "load_error": "선택한 포트폴리오를 불러올 수 없습니다.",
     "empty": "이 포트폴리오에 표시할 계좌가 없습니다."
+  },
+  "overview": {
+    "over_12_months": "최근 12개월",
+    "this_year": "올해",
+    "monthly_average": "월평균",
+    "expenses": "지출",
+    "savings": "저축",
+    "top_expenses": "주요 지출",
+    "no_expenses": "올해 기록된 지출이 없습니다.",
+    "load_error": "이 수치를 불러올 수 없습니다.",
+    "no_bank_accounts": "아직 은행 계좌가 없습니다.",
+    "no_bank_accounts_description": "현금 계좌나 신용카드를 추가하면 여기에 잔액이 표시됩니다.",
+    "setup_title": "수입과 지출 추적",
+    "setup_description": "지출 추적을 켜면 들어오는 돈, 나가는 돈, 저축액을 볼 수 있습니다.",
+    "setup_action": "추적 켜기"
   }
 }

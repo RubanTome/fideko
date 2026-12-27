@@ -102,14 +102,18 @@
   "connect": "Connect",
   "addons": "Add-on",
   "nav": {
-    "label_dashboard": "Visualizza Dashboard",
     "label_insights": "Visualizza analisi",
     "label_holdings": "Visualizza posizioni",
     "label_activities": "Visualizza movimenti",
     "label_goals": "Obiettivi",
     "label_assistant": "Assistente IA",
-    "section_portfolio": "Portafoglio",
-    "section_planning": "Pianificazione"
+    "section_planning": "Pianificazione",
+    "section_daily": "Quotidiano",
+    "section_wealth": "Patrimonio",
+    "section_investments": "Investimenti",
+    "overview": "Panoramica",
+    "cash_flow": "Entrate e uscite",
+    "bank_accounts": "Conti bancari"
   },
   "layout": {
     "search": "Cerca...",

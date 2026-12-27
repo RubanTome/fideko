@@ -1,7 +1,7 @@
 import type { StackTab } from "./stack-model";
 
 /** Tab that a link straight to a page outside every tab opens in. */
-export const HOME_TAB = "dashboard";
+export const HOME_TAB = "overview";
 
 /**
  * Paths that stay outside every tab: add-on pages, which run in iframes that
@@ -27,6 +27,6 @@ export function stackTabsFor(hrefs: readonly string[]): StackTab[] {
     .map((href) => ({
       id: href.replace(/^\//, ""),
       rootPath: href,
-      ...(href === "/dashboard" && { aliases: ["/"] }),
+      ...(href === "/overview" && { aliases: ["/"] }),
     }));
 }

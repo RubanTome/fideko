@@ -35,8 +35,8 @@ for (const direction of ["ltr", "rtl"]) {
     await page.setViewportSize({ width: 320, height: 740 });
     await gotoAppPath(page, `/holdings?dir=${direction}`);
     const nav = page.getByRole("navigation", { name: "Primary navigation" });
-    await expect(nav.getByRole("link", { name: "Dashboard", exact: true })).toHaveText("");
-    await expect(nav.getByRole("link", { name: "Holdings", exact: true })).toHaveText("");
+    await expect(nav.getByRole("link", { name: "Overview", exact: true })).toHaveText("");
+    await expect(nav.getByRole("link", { name: "Spending", exact: true })).toHaveText("");
     await expect(nav.getByRole("link", { name: "Search", exact: true })).toHaveText("");
     await expect(nav.getByRole("button", { name: "More options", exact: true })).toHaveText("");
     // Section tabs name only the selected one; the others are icons with accessible names.
@@ -74,7 +74,7 @@ test("Android navigation retains destination labels in both orientations", async
       ]) {
         await page.setViewportSize(viewport);
         const nav = page.getByRole("navigation", { name: "Primary navigation" });
-        for (const title of ["Dashboard", "Holdings", "Search"]) {
+        for (const title of ["Overview", "Spending", "Search"]) {
           await expect(nav.getByRole("link", { name: title, exact: true })).toHaveText(title);
         }
         await expect(nav.getByRole("button", { name: "More options", exact: true })).toHaveText(
@@ -94,14 +94,13 @@ test("Spending dashboard opens its transaction form directly", async ({ page }) 
   });
   const previous = await useSpendingAccounts(page, [account.id]);
   try {
-    await gotoAppPath(page, "/?tab=spending");
-    // Spending joins the tabs once settings load; Investments' menu has its own
-    // "Add transaction", which opens the investment form instead.
-    await expect(
-      page.getByRole("button", { name: "Spending", exact: true }).filter({ visible: true }),
-    ).toHaveAttribute("aria-current", "page");
-    // Creation lives in the tab's overflow menu.
-    await page.getByRole("button", { name: "More options", exact: true }).first().click();
+    await gotoAppPath(page, "/cashflow");
+    // Creation lives in the page's overflow menu.
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: "More options", exact: true })
+      .first()
+      .click();
     await page.getByRole("button", { name: "Add transaction", exact: true }).click();
     const form = page.getByRole("dialog", { name: "Add Transaction", exact: true });
     await expect(form).toBeVisible();
