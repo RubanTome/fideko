@@ -4,8 +4,9 @@ import { BreakdownTable } from "./breakdown-table";
 import type { ParsedHistoryPoint, ParsedNetWorth } from "./utils";
 
 vi.mock("./composition-bar", () => ({ CompositionBar: () => null }));
-vi.mock("@/components/financial/compact-amount", () => ({
-  CompactAmount: ({ value }: { value: number }) => <span>amount:{value}</span>,
+vi.mock("@wealthfolio/ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@wealthfolio/ui")>()),
+  PrivacyAmount: ({ value }: { value: number }) => <span>amount:{value}</span>,
 }));
 
 const data: ParsedNetWorth = {

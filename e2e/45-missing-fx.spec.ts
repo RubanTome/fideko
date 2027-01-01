@@ -406,10 +406,7 @@ for (const [direction, width, currency] of [
       await expect(page.getByTestId("portfolio-balance-value").first()).toContainText("15,000");
       await gotoAppPath(page, `/net-worth?dir=${direction}`);
       await expect(
-        page
-          .getByTestId("portfolio-balance-value")
-          .filter({ hasText: width < 768 ? "345K" : "345,000" })
-          .last(),
+        page.getByTestId("portfolio-balance-value").filter({ hasText: "345,000.00" }).last(),
       ).toBeVisible();
       await expect(
         page.getByRole("link", { name: /Missing exchange rate:|Review valuation issues/ }),

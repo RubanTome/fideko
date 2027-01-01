@@ -35,7 +35,7 @@ test("desktop sheets retain their origin and return without adding another histo
 }) => {
   await gotoAppPath(page, "/cashflow");
   await markOrigin(page);
-  await page.getByRole("button", { name: "More options", exact: true }).first().click();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: "Add expense", exact: true }).click();
   await expect(
     page.getByRole("dialog").getByRole("heading", { name: "Add expense" }),
