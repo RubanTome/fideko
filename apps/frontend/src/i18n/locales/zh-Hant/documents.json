@@ -1,0 +1,30 @@
+{
+  "title": "文件",
+  "subtitle": "收據、發票、合約：所有財務文件集中在一處。",
+  "document": "文件",
+  "scan": "掃描收據",
+  "attach": "附加照片或 PDF",
+  "detach": "取消附加 {{name}}",
+  "folder": "資料夾",
+  "all": "全部",
+  "note": "備註",
+  "photoName": "收據",
+  "emptyTitle": "尚無文件",
+  "emptyDescription": "新增照片或 PDF。隨支出掃描的收據也會保存在這裡。",
+  "noMatch": "沒有符合的文件。",
+  "loadFailed": "無法載入您的文件。",
+  "openFailed": "無法開啟此文件。",
+  "addFailed": "無法新增該檔案。支援不超過 10 MB 的照片和 PDF 檔案。",
+  "saveFailed": "無法儲存對文件的變更。",
+  "removeTitle": "刪除 {{name}}？",
+  "removeDescription": "檔案將從應用程式中永久刪除。其所附加的交易會保留。",
+  "kinds": {
+    "receipt": "收據",
+    "invoice": "發票",
+    "contract": "合約",
+    "statement": "銀行對帳單",
+    "tax": "稅務",
+    "insurance": "保險",
+    "other": "其他"
+  }
+}

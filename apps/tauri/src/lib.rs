@@ -441,6 +441,12 @@ pub fn run() {
             commands::portfolio::get_snapshot_by_date,
             commands::portfolio::delete_snapshot,
             // Contribution limit commands
+            commands::documents::list_documents,
+            commands::documents::get_document_content,
+            commands::documents::create_document,
+            commands::documents::update_document,
+            commands::documents::delete_document,
+            commands::documents::set_activity_documents,
             commands::limits::get_contribution_limits,
             commands::limits::create_contribution_limit,
             commands::limits::update_contribution_limit,

@@ -45,6 +45,7 @@ import MarketDataSettingsPage from "./pages/settings/market-data/market-data-set
 import TaxonomiesPage from "./pages/settings/taxonomies/taxonomies-page";
 import ConnectSettingsPage from "./pages/settings/wealthfolio-connect/connect-settings-page";
 import CashFlowPage from "./features/spending/pages/cash-flow-page";
+import DocumentsPage from "./features/documents/pages/documents-page";
 import RecurringPaymentsPage from "./features/spending/pages/recurring-payments-page";
 import YearPage from "./features/spending/pages/year-page";
 import SpendingBudgetPage from "./features/spending/pages/spending-budget-page";
@@ -160,6 +161,7 @@ export const AppScreenRoutes = memo(function AppScreenRoutes({ location }: AppSc
       <Route path="goals/:goalId" element={<GoalDetailPage />} />
       <Route path="spending/insights" element={<SpendingInsightsRedirect />} />
       <Route path={SPENDING_ENTRY_PATH} element={<SpendingActivityPage />} />
+      <Route path="documents" element={<DocumentsPage />} />
       <Route path="spending/recurring" element={<RecurringPaymentsPage />} />
       <Route path="spending/year" element={<YearPage />} />
       <Route path="spending/budget" element={<SpendingBudgetPage />} />

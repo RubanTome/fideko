@@ -149,6 +149,7 @@ pub struct AppState {
         Arc<wealthfolio_spending::categorization_rules::CategorizationRulesService>,
     pub events_service: Arc<wealthfolio_spending::events::EventsService>,
     pub people_service: Arc<wealthfolio_spending::people::PeopleService>,
+    pub document_service: Arc<wealthfolio_core::documents::DocumentService>,
     pub recurring_payments_service: Arc<wealthfolio_spending::recurring::RecurringPaymentsService>,
     pub budget_service: Arc<wealthfolio_spending::budget::BudgetService>,
     pub category_merge_service: Arc<wealthfolio_spending::category_merge::CategoryMergeService>,
@@ -798,6 +799,14 @@ async fn initialize_profile_state(
         pool.clone(),
         writer.clone(),
     ));
+    let document_service = Arc::new(wealthfolio_core::documents::DocumentService::new(
+        Arc::new(
+            wealthfolio_storage_sqlite::documents::DocumentRepository::new(
+                pool.clone(),
+                writer.clone(),
+            ),
+        ),
+    ));
     let limits_service: Arc<dyn ContributionLimitServiceTrait + Send + Sync> =
         Arc::new(ContributionLimitService::new_with_timezone(
             fx_service.clone(),
@@ -1291,6 +1300,7 @@ async fn initialize_profile_state(
         categorization_rules_service,
         events_service,
         people_service,
+        document_service,
         recurring_payments_service,
         budget_service,
         category_merge_service,

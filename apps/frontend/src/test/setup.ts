@@ -19,6 +19,7 @@ import enPerformance from "@/i18n/locales/en/performance.json";
 import enSettings from "@/i18n/locales/en/settings.json";
 import enInsights from "@/i18n/locales/en/insights.json";
 import enAsset from "@/i18n/locales/en/asset.json";
+import enDocuments from "@/i18n/locales/en/documents.json";
 import enSpending from "@/i18n/locales/en/spending.json";
 import enUi from "@/i18n/locales/en/ui.json";
 import enAi from "@/i18n/locales/en/ai.json";
@@ -75,6 +76,7 @@ if (!i18n.isInitialized) {
         insights: enInsights,
         asset: enAsset,
         spending: enSpending,
+        documents: enDocuments,
         ui: enUi,
         ai: enAi,
         allocation: enAllocation,

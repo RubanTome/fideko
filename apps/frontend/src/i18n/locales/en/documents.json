@@ -1,0 +1,30 @@
+{
+  "title": "Documents",
+  "subtitle": "Receipts, invoices, contracts: all your financial papers in one place.",
+  "document": "Document",
+  "scan": "Scan a receipt",
+  "attach": "Attach a photo or PDF",
+  "detach": "Detach {{name}}",
+  "folder": "Folder",
+  "all": "All",
+  "note": "Note",
+  "photoName": "Receipt",
+  "emptyTitle": "No document yet",
+  "emptyDescription": "Add a photo or a PDF. Receipts scanned with an expense are kept here too.",
+  "noMatch": "No document matches.",
+  "loadFailed": "Your documents could not be loaded.",
+  "openFailed": "This document could not be opened.",
+  "addFailed": "The file could not be added. Photos and PDF files up to 10 MB are accepted.",
+  "saveFailed": "The change to the document could not be saved.",
+  "removeTitle": "Delete {{name}}?",
+  "removeDescription": "The file is deleted from the app for good. The entry it is attached to is kept.",
+  "kinds": {
+    "receipt": "Receipts",
+    "invoice": "Invoices",
+    "contract": "Contracts",
+    "statement": "Bank statements",
+    "tax": "Taxes",
+    "insurance": "Insurance",
+    "other": "Other"
+  }
+}

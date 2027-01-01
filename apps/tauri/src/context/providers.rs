@@ -502,6 +502,12 @@ async fn build_context(
         asset_service.as_ref(),
     )
     .await?;
+    let document_service = Arc::new(wealthfolio_core::documents::DocumentService::new(Arc::new(
+        wealthfolio_storage_sqlite::documents::DocumentRepository::new(
+            pool.clone(),
+            writer.clone(),
+        ),
+    )));
     let limits_service = Arc::new(ContributionLimitService::new_with_timezone(
         fx_service.clone(),
         limit_repository.clone(),
@@ -924,6 +930,7 @@ async fn build_context(
             categorization_rules_service,
             events_service,
             people_service,
+            document_service,
             recurring_payments_service,
             budget_service,
             category_merge_service,

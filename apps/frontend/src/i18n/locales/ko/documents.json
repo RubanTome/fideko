@@ -1,0 +1,30 @@
+{
+  "title": "문서",
+  "subtitle": "영수증, 청구서, 계약서 등 모든 금융 서류를 한곳에 보관합니다.",
+  "document": "문서",
+  "scan": "영수증 촬영",
+  "attach": "사진 또는 PDF 첨부",
+  "detach": "{{name}} 첨부 해제",
+  "folder": "폴더",
+  "all": "전체",
+  "note": "메모",
+  "photoName": "영수증",
+  "emptyTitle": "아직 문서가 없습니다",
+  "emptyDescription": "사진이나 PDF를 추가하세요. 지출과 함께 촬영한 영수증도 여기에 보관됩니다.",
+  "noMatch": "일치하는 문서가 없습니다.",
+  "loadFailed": "문서를 불러올 수 없습니다.",
+  "openFailed": "이 문서를 열 수 없습니다.",
+  "addFailed": "파일을 추가할 수 없습니다. 10 MB 이하의 사진과 PDF 파일을 지원합니다.",
+  "saveFailed": "문서 변경 사항을 저장할 수 없습니다.",
+  "removeTitle": "{{name}}을(를) 삭제할까요?",
+  "removeDescription": "파일이 앱에서 영구적으로 삭제됩니다. 첨부된 거래는 유지됩니다.",
+  "kinds": {
+    "receipt": "영수증",
+    "invoice": "청구서",
+    "contract": "계약서",
+    "statement": "은행 명세서",
+    "tax": "세금",
+    "insurance": "보험",
+    "other": "기타"
+  }
+}

@@ -241,6 +241,12 @@ export const COMMANDS: CommandMap = {
   create_person: { method: "POST", path: "/spending/people" },
   update_person: { method: "PUT", path: "/spending/people" },
   remove_person: { method: "DELETE", path: "/spending/people" },
+  list_documents: { method: "GET", path: "/documents" },
+  get_document_content: { method: "GET", path: "/documents" },
+  create_document: { method: "POST", path: "/documents" },
+  update_document: { method: "PUT", path: "/documents" },
+  delete_document: { method: "DELETE", path: "/documents" },
+  set_activity_documents: { method: "PUT", path: "/documents/by-activity" },
   list_recurring_payments: { method: "GET", path: "/spending/recurring" },
   create_recurring_payment: { method: "POST", path: "/spending/recurring" },
   update_recurring_payment: { method: "PUT", path: "/spending/recurring" },
@@ -1530,6 +1536,38 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
     case "remove_person": {
       const { id } = payload as { id: string };
       url += `/${encodeURIComponent(id)}`;
+      break;
+    }
+    case "list_documents":
+      break;
+    case "get_document_content": {
+      const { id } = payload as { id: string };
+      url += `/${encodeURIComponent(id)}/content`;
+      break;
+    }
+    case "create_document": {
+      const { document } = payload as { document: Record<string, unknown> };
+      body = JSON.stringify(document);
+      break;
+    }
+    case "update_document": {
+      const { id, details } = payload as { id: string; details: Record<string, unknown> };
+      url += `/${encodeURIComponent(id)}`;
+      body = JSON.stringify(details);
+      break;
+    }
+    case "delete_document": {
+      const { id } = payload as { id: string };
+      url += `/${encodeURIComponent(id)}`;
+      break;
+    }
+    case "set_activity_documents": {
+      const { activityId, documentIds } = payload as {
+        activityId: string;
+        documentIds: string[];
+      };
+      url += `/${encodeURIComponent(activityId)}`;
+      body = JSON.stringify({ documentIds });
       break;
     }
     case "list_recurring_payments":

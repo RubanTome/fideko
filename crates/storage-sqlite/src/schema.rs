@@ -631,6 +631,28 @@ diesel::table! {
 }
 
 diesel::table! {
+    documents (id) {
+        id -> Text,
+        kind -> Text,
+        name -> Text,
+        content_type -> Text,
+        size -> BigInt,
+        document_date -> Text,
+        note -> Nullable<Text>,
+        activity_id -> Nullable<Text>,
+        created_at -> Text,
+        updated_at -> Text,
+    }
+}
+
+diesel::table! {
+    document_files (document_id) {
+        document_id -> Text,
+        content -> Binary,
+    }
+}
+
+diesel::table! {
     spending_recurring_payments (id) {
         id -> Text,
         name -> Text,
@@ -936,6 +958,8 @@ diesel::joinable!(spending_activity_splits -> taxonomies (taxonomy_id));
 diesel::joinable!(spending_activity_people -> activities (activity_id));
 diesel::joinable!(spending_activity_people -> spending_people (person_id));
 diesel::joinable!(spending_recurring_payments -> accounts (account_id));
+diesel::joinable!(documents -> activities (activity_id));
+diesel::joinable!(document_files -> documents (document_id));
 diesel::joinable!(spending_events -> spending_event_types (event_type_id));
 diesel::joinable!(spending_categorization_rules -> accounts (account_id));
 diesel::joinable!(spending_categorization_rules -> taxonomies (taxonomy_id));
@@ -993,6 +1017,8 @@ diesel::allow_tables_to_appear_in_same_query!(
     spending_activity_people,
     spending_people,
     spending_recurring_payments,
+    documents,
+    document_files,
     spending_activity_splits,
     spending_event_types,
     spending_events,

@@ -82,6 +82,9 @@ import {
   isCashActivityOutflow,
   isSpendingAccountType,
 } from "../lib/constants";
+import { setActivityDocuments } from "@/features/documents/adapters/documents";
+import { EntryDocuments } from "@/features/documents/components/entry-documents";
+import { useDocuments } from "@/features/documents/hooks/use-documents";
 import { usePeople } from "../hooks/use-people";
 import { useEventTypes, useSpendingEvents } from "../hooks/use-spending-events";
 import { ActivityType } from "@/lib/constants";
@@ -218,6 +221,8 @@ interface CashActivityFormProps {
   onLinkTransfer?: (counterpartId?: string, saved?: Activity) => void;
   /** A known creation action opens directly on its details. */
   intent?: "expense" | "income";
+  /** A receipt just scanned, attached to the new entry. */
+  documentId?: string;
 }
 
 export function CashActivityForm({
@@ -227,6 +232,7 @@ export function CashActivityForm({
   onTransferClick,
   onLinkTransfer,
   intent,
+  documentId,
 }: CashActivityFormProps) {
   const { t } = useTranslation();
   const pickerId = useId();
@@ -312,8 +318,17 @@ export function CashActivityForm({
   const [personIds, setPersonIds] = useState<string[]>(activity?.personIds ?? []);
   /** Months between two payments when the new entry repeats; 0 when it does not. */
   const [repeatMonths, setRepeatMonths] = useState(0);
+  // And for the documents, saved with setActivityDocuments. Null until they are changed.
+  const { documents } = useDocuments();
+  const [changedDocumentIds, setChangedDocumentIds] = useState<string[] | null>(null);
+  const savedDocumentIds = activity?.id
+    ? documents.filter((item) => item.activity?.id === activity.id).map((item) => item.id)
+    : [];
+  const documentIds = changedDocumentIds ?? (documentId ? [documentId] : savedDocumentIds);
   const tagsChanged =
-    eventId !== (activity?.eventId ?? null) || !samePeople(personIds, activity?.personIds ?? []);
+    eventId !== (activity?.eventId ?? null) ||
+    !samePeople(personIds, activity?.personIds ?? []) ||
+    changedDocumentIds !== null;
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
   // The amount starts at 0 in the form, but shows as an empty field with a grey "0"
   // hint until something is typed, and again once it is cleared.
@@ -364,6 +379,7 @@ export function CashActivityForm({
       });
       setEventId(activity?.eventId ?? null);
       setPersonIds(activity?.personIds ?? []);
+      setChangedDocumentIds(null);
       setRepeatMonths(0);
       setCurrentStep(activity?.id || isQuickEntry ? 2 : 1);
       // A new session starts on the form, with the amount's placeholder showing.
@@ -543,6 +559,15 @@ export function CashActivityForm({
         await setActivityPeople(saved.id, personIds);
       }
 
+      if (documentId || changedDocumentIds) {
+        // As below: the entry itself is saved, and the files are in the library.
+        try {
+          await setActivityDocuments(saved.id, documentIds);
+        } catch {
+          toast.error(t("documents:saveFailed"));
+        }
+      }
+
       if (canRepeat && repeatMonths > 0) {
         const firstDate = formatDateISO(values.activityDate);
         const [taxonomyId, categoryId] = newCategory ? newCategory.split(":") : [];
@@ -578,6 +603,7 @@ export function CashActivityForm({
       invalidateSpendingCaches(qc);
       qc.invalidateQueries({ queryKey: [QueryKeys.SPENDING_SETTINGS] });
       qc.invalidateQueries({ queryKey: [QueryKeys.SPENDING_RECURRING] });
+      qc.invalidateQueries({ queryKey: [QueryKeys.DOCUMENTS, "list"] });
       qc.invalidateQueries({ queryKey: [QueryKeys.ACTIVITIES] });
       qc.invalidateQueries({ queryKey: [QueryKeys.ACTIVITY_DATA] });
       toast.success(
@@ -1229,6 +1255,19 @@ export function CashActivityForm({
     </FormItem>
   );
 
+  const documentsField = (
+    <FormItem className={cn(isMobile && "px-4 py-3")}>
+      <FormLabel className={cn(isMobile && "text-base font-normal")}>
+        {t("documents:title")}
+      </FormLabel>
+      <EntryDocuments
+        documents={documents.filter((item) => documentIds.includes(item.id))}
+        onAttach={(id) => setChangedDocumentIds([...documentIds, id])}
+        onDetach={(id) => setChangedDocumentIds(documentIds.filter((other) => other !== id))}
+      />
+    </FormItem>
+  );
+
   const notesField = (
     <FormField
       control={form.control}
@@ -1324,6 +1363,7 @@ export function CashActivityForm({
   const desktopFields = (
     <div className="space-y-4">
       {isQuickEntry && amountField}
+      {documentId && documentsField}
       {showChoiceFields && (
         <>
           {accountField}
@@ -1354,6 +1394,7 @@ export function CashActivityForm({
           {eventField}
           {repeatField}
           {notesField}
+          {!documentId && documentsField}
           {/* Collapsed by default, so the everyday case — a charge in
     the account's own currency — never sees it. Open, it
     covers a foreign charge on a domestic card, which the
@@ -1379,6 +1420,8 @@ export function CashActivityForm({
   const mobileFields = (
     <div className="space-y-4 p-4">
       {(isQuickEntry || showDetailsFields) && amountHero}
+      {/* A scanned receipt is at hand while its amount is copied. */}
+      {documentId && showDetailsFields && <FormRowGroup>{documentsField}</FormRowGroup>}
       {showChoiceFields && isMobileCreate && !isQuickEntry ? (
         <>
           <FormRowGroup>{accountField}</FormRowGroup>
@@ -1404,6 +1447,7 @@ export function CashActivityForm({
       {showDetailsFields && (
         <>
           <FormRowGroup>{notesField}</FormRowGroup>
+          {!documentId && <FormRowGroup>{documentsField}</FormRowGroup>}
           <FormRowGroup>
             <button
               type="button"

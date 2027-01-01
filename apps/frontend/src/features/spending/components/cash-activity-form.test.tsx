@@ -75,6 +75,13 @@ vi.mock("../hooks/use-spending-settings", () => {
   const settings = { accountIds: ["card", "euro", "chequing"] };
   return { useSpendingSettings: () => ({ settings }) };
 });
+vi.mock("@/features/documents/hooks/use-documents", () => {
+  const documents: never[] = [];
+  return {
+    useDocuments: () => ({ documents }),
+    useDocumentMutations: () => ({ add: {}, update: {}, remove: {} }),
+  };
+});
 vi.mock("../hooks/use-people", () => {
   const people: never[] = [];
   return { usePeople: () => ({ people }), usePeopleMutations: () => ({ create: {} }) };
