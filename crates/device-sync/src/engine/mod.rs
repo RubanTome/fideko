@@ -102,6 +102,7 @@ fn sync_entity_name(entity: &SyncEntity) -> &'static str {
         SyncEntity::SpendingEventType => "spending_event_type",
         SyncEntity::SpendingPerson => "spending_person",
         SyncEntity::SpendingActivityPerson => "spending_activity_person",
+        SyncEntity::SpendingRecurringPayment => "spending_recurring_payment",
         SyncEntity::BudgetGroup => "budget_group",
         SyncEntity::BudgetGroupAssignment => "budget_group_assignment",
         SyncEntity::BudgetTarget => "budget_target",

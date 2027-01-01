@@ -149,6 +149,7 @@ pub struct AppState {
         Arc<wealthfolio_spending::categorization_rules::CategorizationRulesService>,
     pub events_service: Arc<wealthfolio_spending::events::EventsService>,
     pub people_service: Arc<wealthfolio_spending::people::PeopleService>,
+    pub recurring_payments_service: Arc<wealthfolio_spending::recurring::RecurringPaymentsService>,
     pub budget_service: Arc<wealthfolio_spending::budget::BudgetService>,
     pub category_merge_service: Arc<wealthfolio_spending::category_merge::CategoryMergeService>,
     pub spending_analytics_service: Arc<wealthfolio_spending::analytics::AnalyticsService>,
@@ -884,6 +885,28 @@ async fn initialize_profile_state(
         ),
     );
 
+    let recurring_payments_service = Arc::new(
+        wealthfolio_spending::recurring::RecurringPaymentsService::new(
+            Arc::new(
+                wealthfolio_storage_sqlite::spending::recurring::RecurringPaymentsRepository::new(
+                    pool.clone(),
+                    writer.clone(),
+                ),
+            ),
+            Arc::new(
+                wealthfolio_spending::recurring::ActivityPaymentRecorder::new(
+                    activity_service.clone(),
+                    account_repo.clone(),
+                    cash_activity_service.clone(),
+                    people_repo.clone(),
+                ),
+            ),
+            account_repo.clone(),
+            spending_settings_service.clone(),
+            fx_service.clone(),
+        ),
+    );
+
     // Spending: categorization_rules
     let categorization_rules_repo: Arc<
         dyn wealthfolio_spending::categorization_rules::CategorizationRulesRepositoryTrait,
@@ -1268,6 +1291,7 @@ async fn initialize_profile_state(
         categorization_rules_service,
         events_service,
         people_service,
+        recurring_payments_service,
         budget_service,
         category_merge_service,
         spending_analytics_service,

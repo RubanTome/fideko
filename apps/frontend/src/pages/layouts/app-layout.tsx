@@ -6,6 +6,7 @@ import { MobileLoadingIndicator } from "@/components/mobile-loading-indicator";
 import { UpdateDialog } from "@/components/update-dialog";
 import { PortfolioSyncProvider } from "@/context/portfolio-sync-context";
 import { useActiveAppSyncTrigger } from "@/features/devices-sync/hooks/use-active-app-sync-trigger";
+import { useRecordDuePayments } from "@/features/spending/hooks/use-recurring-payments";
 import { usePostLoginConnectSync } from "@/features/wealthfolio-connect/hooks";
 import { useIsMobileViewport, usePlatform } from "@/hooks/use-platform";
 import { useSettingsContext } from "@/lib/settings-provider";
@@ -90,6 +91,8 @@ const AppLayoutContent = () => {
   const areGlobalEventsReady = useGlobalEventListener();
   useActiveAppSyncTrigger({ enabled: isTauri, requireWindowFocusForInterval: !isMobile });
   usePostLoginConnectSync({ enabled: areGlobalEventsReady && isAppShellReady });
+
+  useRecordDuePayments();
 
   if (!settings?.onboardingCompleted && location.pathname !== "/onboarding") {
     return <Navigate to="/onboarding" />;

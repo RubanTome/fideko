@@ -731,7 +731,33 @@
       "cat_fees_bank": "Taxas bancárias",
       "cat_fees_atm": "Taxas de caixas eletrônicos",
       "cat_fees_interest": "Taxas de juros",
-      "cat_fees_late": "Taxas atrasadas"
+      "cat_fees_late": "Taxas atrasadas",
+      "cat_taxes": "Impostos",
+      "cat_family": "Filhos e família",
+      "cat_taxes_regional": "Impostos regionais e locais",
+      "cat_taxes_federal": "Imposto federal",
+      "cat_taxes_preparation": "Declaração de impostos",
+      "cat_family_allowance": "Mesada",
+      "cat_family_childcare": "Cuidados infantis",
+      "cat_housing_condo": "Condomínio",
+      "cat_housing_waste": "Recolha de lixo",
+      "cat_bills_tv_license": "Taxa de rádio e TV",
+      "cat_transport_registration": "Registo e matrícula",
+      "cat_transport_tolls": "Portagens e vinhetas",
+      "cat_transport_tires": "Pneus",
+      "cat_entertainment_lottery": "Lotaria",
+      "cat_education_tuition": "Propinas e cursos",
+      "cat_education_supplies": "Livros e material",
+      "cat_education_driving": "Aulas de condução",
+      "cat_travel_transport": "Transporte em viagem",
+      "cat_travel_lodging": "Alojamento",
+      "cat_travel_food": "Refeições em viagem",
+      "cat_travel_activities": "Atividades e lembranças",
+      "cat_gifts_presents": "Presentes",
+      "cat_gifts_donations": "Donativos",
+      "cat_fees_exchange": "Taxas de câmbio",
+      "cat_fees_fines": "Multas",
+      "cat_fees_documents": "Documentos oficiais"
     },
     "savings_categories": {
       "cat_savings_emergency": "Fundo de emergência",
@@ -759,7 +785,8 @@
       "cat_income_capital_gains": "Ganhos de capital",
       "cat_income_gifts": "Presentes recebidos",
       "cat_income_refunds": "Reembolsos",
-      "cat_income_reimbursements": "Reembolsos"
+      "cat_income_reimbursements": "Reembolsos",
+      "cat_income_family_benefit": "Abono de família"
     }
   },
   "unknown": "Desconhecido"

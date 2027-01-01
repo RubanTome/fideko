@@ -44,6 +44,9 @@ vi.mock("@/use-global-event-listener", () => ({ default: () => true }));
 vi.mock("@/features/devices-sync/hooks/use-active-app-sync-trigger", () => ({
   useActiveAppSyncTrigger: () => undefined,
 }));
+vi.mock("@/features/spending/hooks/use-recurring-payments", () => ({
+  useRecordDuePayments: () => undefined,
+}));
 vi.mock("@/features/wealthfolio-connect/hooks", () => ({
   usePostLoginConnectSync: () => undefined,
 }));

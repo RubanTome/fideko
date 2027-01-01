@@ -21,6 +21,7 @@
 //! - `categorization_rules` — pattern-based auto-categorization (Gmail-filters style).
 //! - `events` — first-class event entity (trips, holidays) with event_types.
 //! - `people` — who an expense or income is for (labels, several per activity).
+//! - `recurring` — subscriptions, bills and salaries declared once.
 //! - `budget` — monthly budget config and per-category allocations.
 //! - `analytics` — aggregations for the Spending overview / reports pages.
 //! - `insight` — reconciled period payload powering the Spending Insight dashboard.
@@ -43,6 +44,7 @@ pub mod exports;
 mod fx;
 pub mod insight;
 pub mod people;
+pub mod recurring;
 pub mod settings;
 
 pub use error::SpendingError;

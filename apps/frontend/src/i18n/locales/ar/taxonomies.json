@@ -731,7 +731,33 @@
       "cat_fees_bank": "رسوم البنك",
       "cat_fees_atm": "رسوم الصراف الآلي",
       "cat_fees_interest": "رسوم الفائدة",
-      "cat_fees_late": "الرسوم المتأخرة"
+      "cat_fees_late": "الرسوم المتأخرة",
+      "cat_taxes": "الضرائب",
+      "cat_family": "الأطفال والعائلة",
+      "cat_taxes_regional": "الضرائب الإقليمية والمحلية",
+      "cat_taxes_federal": "الضرائب الفيدرالية",
+      "cat_taxes_preparation": "إعداد الإقرار الضريبي",
+      "cat_family_allowance": "مصروف الجيب",
+      "cat_family_childcare": "رعاية الأطفال",
+      "cat_housing_condo": "رسوم الملكية المشتركة",
+      "cat_housing_waste": "جمع النفايات",
+      "cat_bills_tv_license": "رسوم الإذاعة والتلفزيون",
+      "cat_transport_registration": "تسجيل المركبة واللوحات",
+      "cat_transport_tolls": "رسوم الطرق",
+      "cat_transport_tires": "الإطارات",
+      "cat_entertainment_lottery": "اليانصيب",
+      "cat_education_tuition": "الرسوم الدراسية والدورات",
+      "cat_education_supplies": "الكتب والمستلزمات",
+      "cat_education_driving": "دروس القيادة",
+      "cat_travel_transport": "مواصلات السفر",
+      "cat_travel_lodging": "الإقامة",
+      "cat_travel_food": "الطعام أثناء السفر",
+      "cat_travel_activities": "الأنشطة والتذكارات",
+      "cat_gifts_presents": "الهدايا",
+      "cat_gifts_donations": "التبرعات",
+      "cat_fees_exchange": "رسوم صرف العملات",
+      "cat_fees_fines": "الغرامات",
+      "cat_fees_documents": "الوثائق الرسمية"
     },
     "savings_categories": {
       "cat_savings_emergency": "صندوق الطوارئ",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "الهدايا المستلمة",
       "cat_income_refunds": "المبالغ المستردة",
       "cat_income_reimbursements": "السداد",
-      "cat_income_tax_refund": "استرداد الضريبة"
+      "cat_income_tax_refund": "استرداد الضريبة",
+      "cat_income_family_benefit": "الإعانات العائلية"
     }
   },
   "unknown": "غير معروف"

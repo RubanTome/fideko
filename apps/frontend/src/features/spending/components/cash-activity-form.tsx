@@ -19,7 +19,7 @@ import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
 import { TypeChoice } from "@/components/type-choice";
 import { useTaxonomy } from "@/hooks/use-taxonomies";
 import { QueryKeys } from "@/lib/query-keys";
-import { cn } from "@/lib/utils";
+import { cn, formatDateISO } from "@/lib/utils";
 import { invalidateSpendingCaches } from "../lib/invalidation";
 import type {
   Account,
@@ -84,6 +84,7 @@ import {
 } from "../lib/constants";
 import { usePeople } from "../hooks/use-people";
 import { useEventTypes, useSpendingEvents } from "../hooks/use-spending-events";
+import { ActivityType } from "@/lib/constants";
 import { useSettings } from "@/hooks/use-settings";
 import { AdvancedOptionsSection } from "@/pages/activity/components/forms/fields/advanced-options-section";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
@@ -92,6 +93,9 @@ import { QuickCategorizePopover } from "./quick-categorize-popover";
 import { PeoplePicker } from "./people-picker";
 import { QuickEventPopover } from "./quick-event-popover";
 import type { ActivitySplit, CashFlowBucket } from "../types/cash-activity";
+import { addMonthsISO } from "../lib/recurring";
+import { createRecurringPayment, recordDueRecurringPayments } from "../adapters/recurring";
+import { IntervalSelect } from "./interval-select";
 import { peopleOf, samePeople } from "../lib/people";
 import {
   cashActivityFlowMetadata,
@@ -299,6 +303,8 @@ export function CashActivityForm({
   // Likewise for the people, saved with setActivityPeople.
   const { people } = usePeople();
   const [personIds, setPersonIds] = useState<string[]>(activity?.personIds ?? []);
+  /** Months between two payments when the new entry repeats; 0 when it does not. */
+  const [repeatMonths, setRepeatMonths] = useState(0);
   const tagsChanged =
     eventId !== (activity?.eventId ?? null) || !samePeople(personIds, activity?.personIds ?? []);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
@@ -351,6 +357,7 @@ export function CashActivityForm({
       });
       setEventId(activity?.eventId ?? null);
       setPersonIds(activity?.personIds ?? []);
+      setRepeatMonths(0);
       setCurrentStep(activity?.id || isQuickEntry ? 2 : 1);
       // A new session starts on the form, with the amount's placeholder showing.
       setMoreOptionsOpen(false);
@@ -400,6 +407,13 @@ export function CashActivityForm({
     selectedAccount?.accountType,
     activity?.subtype,
   );
+  // A repeated payment is kept in the account's currency, so a foreign charge cannot be one.
+  const watchCurrency = form.watch("currency");
+  const canRepeat =
+    !activity &&
+    (watchType === ActivityType.WITHDRAWAL ||
+      (watchType === ActivityType.DEPOSIT && isIncomeType)) &&
+    (!watchCurrency || watchCurrency === selectedAccount?.currency);
   const cashFlowBucket = activity?.cashFlowBucket;
   const isNeutralBucket = cashFlowBucket === "neutral";
   const categoryScope =
@@ -516,10 +530,40 @@ export function CashActivityForm({
         await setActivityPeople(saved.id, personIds);
       }
 
+      if (canRepeat && repeatMonths > 0) {
+        const firstDate = formatDateISO(values.activityDate);
+        const [taxonomyId, categoryId] = newCategory ? newCategory.split(":") : [];
+        const category = categoryId ? allCategoriesById.get(categoryId) : undefined;
+        // The entry itself is saved: failing here would have it entered twice on a retry.
+        try {
+          await createRecurringPayment({
+            name:
+              values.notes?.trim() ||
+              (category && getCategoryLabel(t, category.taxonomyId, category.id, category.name)) ||
+              t(isIncomeType ? "common:income" : "spending:recurring.expense"),
+            accountId: values.accountId,
+            isIncome: isIncomeType,
+            amount: values.amount,
+            taxonomyId,
+            categoryId,
+            personIds,
+            intervalMonths: repeatMonths,
+            anchorDate: firstDate,
+            nextDueDate: addMonthsISO(firstDate, repeatMonths),
+            autoRecord: true,
+          });
+          // An entry dated some months back has payments due since.
+          await recordDueRecurringPayments();
+        } catch {
+          toast.error(t("spending:recurring.saveFailed"));
+        }
+      }
+
       return saved;
     },
     onSuccess: () => {
       invalidateSpendingCaches(qc);
+      qc.invalidateQueries({ queryKey: [QueryKeys.SPENDING_RECURRING] });
       qc.invalidateQueries({ queryKey: [QueryKeys.ACTIVITIES] });
       qc.invalidateQueries({ queryKey: [QueryKeys.ACTIVITY_DATA] });
       toast.success(
@@ -1160,6 +1204,17 @@ export function CashActivityForm({
     </FormItem>
   );
 
+  const repeatField = canRepeat && (
+    <FormItem className={cn(isMobile && "flex items-center justify-between gap-4 px-4 py-2")}>
+      <FormLabel className={cn(isMobile && "text-base font-normal")}>
+        {t("spending:recurring.repeat")}
+      </FormLabel>
+      <div className={cn(isMobile && "w-44")}>
+        <IntervalSelect withNever value={repeatMonths} onChange={setRepeatMonths} />
+      </div>
+    </FormItem>
+  );
+
   const notesField = (
     <FormField
       control={form.control}
@@ -1283,6 +1338,7 @@ export function CashActivityForm({
           {categoryField}
           {peopleField}
           {eventField}
+          {repeatField}
           {notesField}
           {/* Collapsed by default, so the everyday case — a charge in
     the account's own currency — never sees it. Open, it
@@ -1323,6 +1379,7 @@ export function CashActivityForm({
           {showDetailsFields && categoryField}
           {showDetailsFields && peopleField}
           {showDetailsFields && eventField}
+          {showDetailsFields && repeatField}
         </FormRowGroup>
       )}
       {showChoiceFields && !isQuickEntry && !isMobileCreate && typeChangeNotice}

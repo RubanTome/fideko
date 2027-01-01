@@ -731,7 +731,33 @@
       "cat_fees_bank": "Comisiones bancarias",
       "cat_fees_atm": "Tarifas de cajero automático",
       "cat_fees_interest": "Cargos por intereses",
-      "cat_fees_late": "Cargos por pagos atrasados"
+      "cat_fees_late": "Cargos por pagos atrasados",
+      "cat_taxes": "Impuestos",
+      "cat_family": "Hijos y familia",
+      "cat_taxes_regional": "Impuestos regionales y locales",
+      "cat_taxes_federal": "Impuestos federales",
+      "cat_taxes_preparation": "Declaración de impuestos",
+      "cat_family_allowance": "Paga de los hijos",
+      "cat_family_childcare": "Cuidado de los niños",
+      "cat_housing_condo": "Gastos de comunidad",
+      "cat_housing_waste": "Recogida de basuras",
+      "cat_bills_tv_license": "Canon de radio y televisión",
+      "cat_transport_registration": "Matriculación y placas",
+      "cat_transport_tolls": "Peajes y viñetas",
+      "cat_transport_tires": "Neumáticos",
+      "cat_entertainment_lottery": "Lotería",
+      "cat_education_tuition": "Matrícula y cursos",
+      "cat_education_supplies": "Libros y material",
+      "cat_education_driving": "Clases de conducir",
+      "cat_travel_transport": "Transporte de viaje",
+      "cat_travel_lodging": "Alojamiento",
+      "cat_travel_food": "Comidas de viaje",
+      "cat_travel_activities": "Actividades y recuerdos",
+      "cat_gifts_presents": "Regalos",
+      "cat_gifts_donations": "Donaciones",
+      "cat_fees_exchange": "Comisiones de cambio",
+      "cat_fees_fines": "Multas",
+      "cat_fees_documents": "Documentos oficiales"
     },
     "savings_categories": {
       "cat_savings_emergency": "Fondo de emergencia",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "Regalos recibidos",
       "cat_income_refunds": "Reembolsos",
       "cat_income_reimbursements": "Reembolsos",
-      "cat_income_tax_refund": "Reembolso de impuestos"
+      "cat_income_tax_refund": "Reembolso de impuestos",
+      "cat_income_family_benefit": "Prestaciones familiares"
     }
   },
   "unknown": "Desconocido"

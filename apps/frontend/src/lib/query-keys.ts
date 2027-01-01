@@ -16,6 +16,7 @@ export const QueryKeys = {
   SPENDING_EVENTS: "spending_events",
   SPENDING_EVENT_TYPES: "spending_event_types",
   SPENDING_PEOPLE: "spending_people",
+  SPENDING_RECURRING: "spending_recurring",
   SPENDING_BUDGET: "spending_budget",
   SPENDING_REPORT: "spending_report",
   SPENDING_INSIGHT: "spending_insight",

@@ -731,7 +731,33 @@
       "cat_fees_bank": "Commissioni bancarie",
       "cat_fees_atm": "Commissioni bancomat",
       "cat_fees_interest": "Interessi",
-      "cat_fees_late": "Commissioni per ritardo"
+      "cat_fees_late": "Commissioni per ritardo",
+      "cat_taxes": "Imposte",
+      "cat_family": "Figli e famiglia",
+      "cat_taxes_regional": "Imposte regionali e comunali",
+      "cat_taxes_federal": "Imposta federale",
+      "cat_taxes_preparation": "Dichiarazione dei redditi",
+      "cat_family_allowance": "Paghetta",
+      "cat_family_childcare": "Cura dei bambini",
+      "cat_housing_condo": "Spese condominiali",
+      "cat_housing_waste": "Raccolta rifiuti",
+      "cat_bills_tv_license": "Canone radio-TV",
+      "cat_transport_registration": "Immatricolazione e targhe",
+      "cat_transport_tolls": "Pedaggi e vignette",
+      "cat_transport_tires": "Pneumatici",
+      "cat_entertainment_lottery": "Lotteria",
+      "cat_education_tuition": "Rette e corsi",
+      "cat_education_supplies": "Libri e materiale",
+      "cat_education_driving": "Lezioni di guida",
+      "cat_travel_transport": "Trasporti in viaggio",
+      "cat_travel_lodging": "Alloggio",
+      "cat_travel_food": "Pasti in viaggio",
+      "cat_travel_activities": "Attività e souvenir",
+      "cat_gifts_presents": "Regali",
+      "cat_gifts_donations": "Donazioni",
+      "cat_fees_exchange": "Commissioni di cambio",
+      "cat_fees_fines": "Multe",
+      "cat_fees_documents": "Documenti ufficiali"
     },
     "savings_categories": {
       "cat_savings_emergency": "Fondo di emergenza",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "Regali ricevuti",
       "cat_income_refunds": "Rimborsi",
       "cat_income_reimbursements": "Rimborsi",
-      "cat_income_tax_refund": "Rimborso fiscale"
+      "cat_income_tax_refund": "Rimborso fiscale",
+      "cat_income_family_benefit": "Assegni familiari"
     }
   },
   "unknown": "Sconosciuto"

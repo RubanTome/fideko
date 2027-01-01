@@ -29,6 +29,9 @@ use wealthfolio_spending::categorization_rules::{
 use wealthfolio_spending::events::{Event, EventType, NewEvent, NewEventType, UpdateEvent};
 use wealthfolio_spending::insight::{SpendingInsight, SpendingInsightRequest};
 use wealthfolio_spending::people::{NewPerson, Person, UpdatePerson};
+use wealthfolio_spending::recurring::{
+    PlannedPayment, RecordedPayments, RecurringPayment, RecurringPaymentInput,
+};
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
@@ -272,6 +275,123 @@ async fn remove_person(
 ) -> ApiResult<()> {
     state.people_service.remove(&id).await?;
     Ok(())
+}
+
+async fn list_recurring_payments(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+) -> ApiResult<Json<Vec<RecurringPayment>>> {
+    if !spending_enabled(&state).await? {
+        return Ok(Json(Vec::new()));
+    }
+    Ok(Json(state.recurring_payments_service.list().await?))
+}
+
+async fn create_recurring_payment(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Json(input): Json<RecurringPaymentInput>,
+) -> ApiResult<Json<RecurringPayment>> {
+    let timezone = state.timezone()?;
+    Ok(Json(
+        state
+            .recurring_payments_service
+            .create(input, &timezone)
+            .await?,
+    ))
+}
+
+async fn update_recurring_payment(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(id): Path<String>,
+    Json(input): Json<RecurringPaymentInput>,
+) -> ApiResult<Json<RecurringPayment>> {
+    let timezone = state.timezone()?;
+    Ok(Json(
+        state
+            .recurring_payments_service
+            .update(&id, input, &timezone)
+            .await?,
+    ))
+}
+
+async fn delete_recurring_payment(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(id): Path<String>,
+) -> ApiResult<()> {
+    state.recurring_payments_service.delete(&id).await?;
+    Ok(())
+}
+
+async fn record_due_recurring_payments(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+) -> ApiResult<Json<RecordedPayments>> {
+    let timezone = state.timezone()?;
+    Ok(Json(
+        state
+            .recurring_payments_service
+            .record_due(&timezone)
+            .await?,
+    ))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ConfirmPaymentBody {
+    due_date: chrono::NaiveDate,
+    amount: rust_decimal::Decimal,
+}
+
+async fn confirm_recurring_payment(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(id): Path<String>,
+    Json(body): Json<ConfirmPaymentBody>,
+) -> ApiResult<Json<RecurringPayment>> {
+    let timezone = state.timezone()?;
+    Ok(Json(
+        state
+            .recurring_payments_service
+            .confirm(&id, body.due_date, body.amount, &timezone)
+            .await?,
+    ))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SkipPaymentBody {
+    due_date: chrono::NaiveDate,
+}
+
+async fn skip_recurring_payment(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(id): Path<String>,
+    Json(body): Json<SkipPaymentBody>,
+) -> ApiResult<Json<RecurringPayment>> {
+    Ok(Json(
+        state
+            .recurring_payments_service
+            .skip(&id, body.due_date)
+            .await?,
+    ))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PlannedPaymentsBody {
+    start_date: chrono::NaiveDate,
+    end_date: chrono::NaiveDate,
+}
+
+async fn get_planned_payments(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Json(body): Json<PlannedPaymentsBody>,
+) -> ApiResult<Json<Vec<PlannedPayment>>> {
+    let timezone = state.timezone()?;
+    let base_currency = state.base_currency()?;
+    Ok(Json(
+        state
+            .recurring_payments_service
+            .planned(body.start_date, body.end_date, &base_currency, &timezone)
+            .await?,
+    ))
 }
 
 async fn get_activity_assignments(
@@ -882,6 +1002,27 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route(
             "/spending/people/{id}",
             put(update_person).delete(remove_person),
+        )
+        .route(
+            "/spending/recurring",
+            get(list_recurring_payments).post(create_recurring_payment),
+        )
+        .route(
+            "/spending/recurring/record-due",
+            post(record_due_recurring_payments),
+        )
+        .route("/spending/recurring/planned", post(get_planned_payments))
+        .route(
+            "/spending/recurring/{id}",
+            put(update_recurring_payment).delete(delete_recurring_payment),
+        )
+        .route(
+            "/spending/recurring/{id}/confirm",
+            post(confirm_recurring_payment),
+        )
+        .route(
+            "/spending/recurring/{id}/skip",
+            post(skip_recurring_payment),
         )
         .route(
             "/spending/activities/{activity_id}/assignments",

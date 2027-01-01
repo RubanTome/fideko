@@ -25,6 +25,9 @@ use wealthfolio_spending::categorization_rules::{
 use wealthfolio_spending::events::{Event, EventType, NewEvent, NewEventType, UpdateEvent};
 use wealthfolio_spending::insight::{SpendingInsight, SpendingInsightRequest};
 use wealthfolio_spending::people::{NewPerson, Person, UpdatePerson};
+use wealthfolio_spending::recurring::{
+    PlannedPayment, RecordedPayments, RecurringPayment, RecurringPaymentInput,
+};
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
@@ -275,6 +278,118 @@ pub async fn remove_person(id: String, state: ProfileAccess) -> Result<(), Strin
         .remove(&id)
         .await
         .map_err(|e| format!("Failed to remove person: {}", e))
+}
+
+#[tauri::command]
+pub async fn list_recurring_payments(
+    state: ProfileAccess,
+) -> Result<Vec<RecurringPayment>, String> {
+    let context = state.context()?;
+    if !spending_enabled(&context).await? {
+        return Ok(Vec::new());
+    }
+    context
+        .recurring_payments_service()
+        .list()
+        .await
+        .map_err(|e| format!("Failed to list recurring payments: {}", e))
+}
+
+#[tauri::command]
+pub async fn create_recurring_payment(
+    input: RecurringPaymentInput,
+    state: ProfileAccess,
+) -> Result<RecurringPayment, String> {
+    let context = state.context()?;
+    context
+        .recurring_payments_service()
+        .create(input, &context.get_timezone())
+        .await
+        .map_err(|e| format!("Failed to create recurring payment: {}", e))
+}
+
+#[tauri::command]
+pub async fn update_recurring_payment(
+    id: String,
+    input: RecurringPaymentInput,
+    state: ProfileAccess,
+) -> Result<RecurringPayment, String> {
+    let context = state.context()?;
+    context
+        .recurring_payments_service()
+        .update(&id, input, &context.get_timezone())
+        .await
+        .map_err(|e| format!("Failed to update recurring payment: {}", e))
+}
+
+#[tauri::command]
+pub async fn delete_recurring_payment(id: String, state: ProfileAccess) -> Result<(), String> {
+    let context = state.context()?;
+    context
+        .recurring_payments_service()
+        .delete(&id)
+        .await
+        .map_err(|e| format!("Failed to delete recurring payment: {}", e))
+}
+
+#[tauri::command]
+pub async fn record_due_recurring_payments(
+    state: ProfileAccess,
+) -> Result<RecordedPayments, String> {
+    let context = state.context()?;
+    context
+        .recurring_payments_service()
+        .record_due(&context.get_timezone())
+        .await
+        .map_err(|e| format!("Failed to record due payments: {}", e))
+}
+
+#[tauri::command]
+pub async fn confirm_recurring_payment(
+    id: String,
+    due_date: chrono::NaiveDate,
+    amount: rust_decimal::Decimal,
+    state: ProfileAccess,
+) -> Result<RecurringPayment, String> {
+    let context = state.context()?;
+    context
+        .recurring_payments_service()
+        .confirm(&id, due_date, amount, &context.get_timezone())
+        .await
+        .map_err(|e| format!("Failed to confirm recurring payment: {}", e))
+}
+
+#[tauri::command]
+pub async fn skip_recurring_payment(
+    id: String,
+    due_date: chrono::NaiveDate,
+    state: ProfileAccess,
+) -> Result<RecurringPayment, String> {
+    let context = state.context()?;
+    context
+        .recurring_payments_service()
+        .skip(&id, due_date)
+        .await
+        .map_err(|e| format!("Failed to skip recurring payment: {}", e))
+}
+
+#[tauri::command]
+pub async fn get_planned_payments(
+    start_date: chrono::NaiveDate,
+    end_date: chrono::NaiveDate,
+    state: ProfileAccess,
+) -> Result<Vec<PlannedPayment>, String> {
+    let context = state.context()?;
+    context
+        .recurring_payments_service()
+        .planned(
+            start_date,
+            end_date,
+            &context.get_base_currency(),
+            &context.get_timezone(),
+        )
+        .await
+        .map_err(|e| format!("Failed to plan recurring payments: {}", e))
 }
 
 #[tauri::command]

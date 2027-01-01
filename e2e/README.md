@@ -265,6 +265,7 @@ other workers run at the same time on their own databases.
 | `52-phone-activity-entry.spec.ts`      | Phone: each activity type saved through the step form and read back from the API                                            |
 | `53-phone-validation.spec.ts`          | Phone: activity form errors stay on screen; amounts typed with a decimal comma save their value                             |
 | `54-overview.spec.ts`                  | Overview: income, expenses, savings and bank balances; old dashboard tab links open the new pages                           |
+| `55-recurring-payments.spec.ts`        | Regular payments: recorded on their date, confirmed, repeated from a new expense, planned in the year table                 |
 
 ---
 

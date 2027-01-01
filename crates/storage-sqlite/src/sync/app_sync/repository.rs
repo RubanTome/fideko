@@ -1159,6 +1159,7 @@ fn entity_storage_mapping(entity: &SyncEntity) -> Option<(&'static str, &'static
         SyncEntity::SpendingEventType => Some(("spending_event_types", "id")),
         SyncEntity::SpendingPerson => Some(("spending_people", "id")),
         SyncEntity::SpendingActivityPerson => Some(("spending_activity_people", "id")),
+        SyncEntity::SpendingRecurringPayment => Some(("spending_recurring_payments", "id")),
         SyncEntity::BudgetGroup => Some(("budget_groups", "id")),
         SyncEntity::BudgetGroupAssignment => Some(("budget_group_assignments", "id")),
         SyncEntity::BudgetTarget => Some(("budget_targets", "id")),

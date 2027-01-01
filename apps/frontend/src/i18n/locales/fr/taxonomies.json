@@ -731,7 +731,33 @@
       "cat_fees_bank": "Frais bancaires",
       "cat_fees_atm": "Frais de guichet automatique",
       "cat_fees_interest": "Frais d'intérêt",
-      "cat_fees_late": "Frais de retard"
+      "cat_fees_late": "Frais de retard",
+      "cat_taxes": "Impôts",
+      "cat_family": "Enfants et famille",
+      "cat_taxes_regional": "Impôts cantonaux et communaux",
+      "cat_taxes_federal": "Impôt fédéral",
+      "cat_taxes_preparation": "Déclaration d’impôts",
+      "cat_family_allowance": "Argent de poche",
+      "cat_family_childcare": "Garde d’enfants",
+      "cat_housing_condo": "Charges de copropriété",
+      "cat_housing_waste": "Ramassage des déchets",
+      "cat_bills_tv_license": "Redevance radio-TV",
+      "cat_transport_registration": "Immatriculation et plaques",
+      "cat_transport_tolls": "Péages et vignettes",
+      "cat_transport_tires": "Pneus",
+      "cat_entertainment_lottery": "Loterie",
+      "cat_education_tuition": "Écolage et cours",
+      "cat_education_supplies": "Livres et fournitures",
+      "cat_education_driving": "Permis de conduire",
+      "cat_travel_transport": "Transport en voyage",
+      "cat_travel_lodging": "Hébergement",
+      "cat_travel_food": "Repas en voyage",
+      "cat_travel_activities": "Activités et souvenirs",
+      "cat_gifts_presents": "Cadeaux",
+      "cat_gifts_donations": "Dons",
+      "cat_fees_exchange": "Frais de change",
+      "cat_fees_fines": "Amendes",
+      "cat_fees_documents": "Documents officiels"
     },
     "savings_categories": {
       "cat_savings_emergency": "Fonds d'urgence",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "Cadeaux reçus",
       "cat_income_refunds": "Remboursements",
       "cat_income_reimbursements": "Remboursements",
-      "cat_income_tax_refund": "Remboursement d'impôt"
+      "cat_income_tax_refund": "Remboursement d'impôt",
+      "cat_income_family_benefit": "Allocations familiales"
     }
   },
   "unknown": "Inconnu"

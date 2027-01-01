@@ -109,7 +109,7 @@ const DEFAULT_GROUPS: [DefaultGroup; 6] = [
     },
 ];
 
-const DEFAULT_ASSIGNMENTS: [DefaultAssignment; 15] = [
+const DEFAULT_ASSIGNMENTS: [DefaultAssignment; 17] = [
     DefaultAssignment {
         id: "d36f8d92-36f8-4e07-b4b4-9e979ce8a9f4",
         category_id: "cat_housing",
@@ -143,6 +143,16 @@ const DEFAULT_ASSIGNMENTS: [DefaultAssignment; 15] = [
     DefaultAssignment {
         id: "5ba8b7fa-bd44-456a-9165-dfdf554bfe10",
         category_id: "cat_education",
+        group_key: "needs",
+    },
+    DefaultAssignment {
+        id: "b0c5a3de-5f0e-4f0c-9a8e-6a1f0d7c2e11",
+        category_id: "cat_taxes",
+        group_key: "needs",
+    },
+    DefaultAssignment {
+        id: "e1d7f6b2-3c49-4b7a-8f25-91c4a7de5b32",
+        category_id: "cat_family",
         group_key: "needs",
     },
     DefaultAssignment {

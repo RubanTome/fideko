@@ -731,7 +731,33 @@
       "cat_fees_bank": "은행 수수료",
       "cat_fees_atm": "ATM 수수료",
       "cat_fees_interest": "이자비용",
-      "cat_fees_late": "연체료"
+      "cat_fees_late": "연체료",
+      "cat_taxes": "세금",
+      "cat_family": "자녀 및 가족",
+      "cat_taxes_regional": "지방세",
+      "cat_taxes_federal": "국세",
+      "cat_taxes_preparation": "세금 신고",
+      "cat_family_allowance": "용돈",
+      "cat_family_childcare": "보육",
+      "cat_housing_condo": "관리비",
+      "cat_housing_waste": "쓰레기 수거",
+      "cat_bills_tv_license": "TV·라디오 수신료",
+      "cat_transport_registration": "차량 등록 및 번호판",
+      "cat_transport_tolls": "통행료",
+      "cat_transport_tires": "타이어",
+      "cat_entertainment_lottery": "복권",
+      "cat_education_tuition": "학비 및 강좌",
+      "cat_education_supplies": "도서 및 학용품",
+      "cat_education_driving": "운전 교습",
+      "cat_travel_transport": "여행 교통비",
+      "cat_travel_lodging": "숙박",
+      "cat_travel_food": "여행 중 식사",
+      "cat_travel_activities": "활동 및 기념품",
+      "cat_gifts_presents": "선물",
+      "cat_gifts_donations": "기부",
+      "cat_fees_exchange": "환전 수수료",
+      "cat_fees_fines": "벌금",
+      "cat_fees_documents": "공문서"
     },
     "savings_categories": {
       "cat_savings_emergency": "비상금",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "받은 선물",
       "cat_income_refunds": "환불",
       "cat_income_reimbursements": "환급",
-      "cat_income_tax_refund": "세금 환급"
+      "cat_income_tax_refund": "세금 환급",
+      "cat_income_family_benefit": "가족 수당"
     }
   },
   "unknown": "알 수 없음"
