@@ -1,6 +1,6 @@
 use crate::profiles::ProfileAccess;
 
-use log::{debug, error};
+use log::{debug, error, warn};
 
 use wealthfolio_core::accounts::{Account, AccountUpdate, NewAccount};
 
@@ -34,14 +34,23 @@ pub async fn create_account(account: NewAccount, state: ProfileAccess) -> Result
     let context = state.context()?;
     debug!("Adding new account...");
     // Domain events handle recalculation automatically
-    context
+    let created = context
         .account_service()
         .create_account(account)
         .await
         .map_err(|e| {
             error!("Failed to add new account: {}", e);
             format!("Failed to add new account: {}", e)
-        })
+        })?;
+    // The account exists either way; it can still be tracked from the settings.
+    if let Err(e) = context
+        .spending_settings_service()
+        .auto_include_account(&created.id, &created.account_type)
+        .await
+    {
+        warn!("New account not added to spending: {e}");
+    }
+    Ok(created)
 }
 
 #[tauri::command]

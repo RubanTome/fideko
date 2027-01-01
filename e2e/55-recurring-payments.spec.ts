@@ -109,3 +109,18 @@ test("a new expense can repeat", async ({ page }) => {
     await restoreSpendingSettings(page, previousSpending);
   }
 });
+
+test("a new bank account is offered for expenses at once", async ({ page }) => {
+  await completeOnboardingIfNeeded(page);
+  const previousSpending = await useSpendingAccounts(page, []);
+  const name = uniqueName("New bank");
+  try {
+    await createAccount(page, { name, accountType: "CASH", currency: "CAD" });
+    await gotoAppPath(page, "/spending/transactions/new?type=WITHDRAWAL");
+    await expect(page.getByRole("dialog").getByRole("combobox", { name: "Account" })).toContainText(
+      name,
+    );
+  } finally {
+    await restoreSpendingSettings(page, previousSpending);
+  }
+});

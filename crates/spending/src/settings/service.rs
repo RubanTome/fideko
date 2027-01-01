@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use tokio::sync::Mutex;
+use wealthfolio_core::accounts::{account_supports_purpose, AccountPurpose};
 
 use super::model::{SpendingSettings, SpendingSettingsUpdate};
 use super::traits::SpendingSettingsRepositoryTrait;
@@ -90,9 +91,12 @@ impl SpendingSettingsService {
         Ok((before, after))
     }
 
-    /// Auto-include a new CASH account in the spending-tracked set when spending
-    /// is enabled. No-op when disabled.
-    pub async fn auto_include_account(&self, account_id: &str) -> Result<()> {
+    /// Auto-include a new cash or credit card account in the spending-tracked set when
+    /// spending is enabled, so entries can be added to it at once. No-op when disabled.
+    pub async fn auto_include_account(&self, account_id: &str, account_type: &str) -> Result<()> {
+        if !account_supports_purpose(account_type, AccountPurpose::Spending) {
+            return Ok(());
+        }
         let _guard = self.op_lock.lock().await;
         let mut current = self.read_settings().await?;
         if !current.enabled {
@@ -106,5 +110,65 @@ impl SpendingSettingsService {
                 .await?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    use async_trait::async_trait;
+
+    use super::*;
+
+    #[derive(Default)]
+    struct MemoryRepo(Mutex<HashMap<String, String>>);
+
+    #[async_trait]
+    impl SpendingSettingsRepositoryTrait for MemoryRepo {
+        async fn get_setting(&self, key: &str) -> Result<Option<String>> {
+            Ok(self.0.lock().await.get(key).cloned())
+        }
+        async fn set_setting(&self, key: &str, value: &str) -> Result<()> {
+            self.0.lock().await.insert(key.into(), value.into());
+            Ok(())
+        }
+        async fn set_settings(&self, values: Vec<(String, String)>) -> Result<()> {
+            self.0.lock().await.extend(values);
+            Ok(())
+        }
+    }
+
+    async fn tracked_after_new_accounts(enabled: bool) -> Vec<String> {
+        let service = SpendingSettingsService::new(Arc::new(MemoryRepo::default()));
+        service
+            .update(SpendingSettingsUpdate {
+                enabled: Some(enabled),
+                account_ids: Some(vec!["old".into()]),
+                excluded_category_ids: None,
+            })
+            .await
+            .unwrap();
+        for (id, account_type) in [
+            ("bank", "CASH"),
+            ("card", "CREDIT_CARD"),
+            ("broker", "SECURITIES"),
+            ("bank", "CASH"),
+        ] {
+            service
+                .auto_include_account(id, account_type)
+                .await
+                .unwrap();
+        }
+        service.get().await.unwrap().account_ids
+    }
+
+    #[tokio::test]
+    async fn new_bank_accounts_and_cards_are_tracked_once_spending_is_on() {
+        assert_eq!(
+            tracked_after_new_accounts(true).await,
+            ["old", "bank", "card"]
+        );
+        assert_eq!(tracked_after_new_accounts(false).await, ["old"]);
     }
 }
