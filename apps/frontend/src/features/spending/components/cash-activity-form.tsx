@@ -71,6 +71,7 @@ import {
 import {
   assignActivityCategory,
   setActivityEvent,
+  setActivityPeople,
   unassignActivityCategory,
 } from "../adapters/cash-activities";
 import {
@@ -81,14 +82,17 @@ import {
   isCashActivityOutflow,
   isSpendingAccountType,
 } from "../lib/constants";
+import { usePeople } from "../hooks/use-people";
 import { useEventTypes, useSpendingEvents } from "../hooks/use-spending-events";
 import { useSettings } from "@/hooks/use-settings";
 import { AdvancedOptionsSection } from "@/pages/activity/components/forms/fields/advanced-options-section";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
 import { CategoryIconTile } from "./category-chips";
 import { QuickCategorizePopover } from "./quick-categorize-popover";
+import { PeoplePicker } from "./people-picker";
 import { QuickEventPopover } from "./quick-event-popover";
 import type { ActivitySplit, CashFlowBucket } from "../types/cash-activity";
+import { peopleOf, samePeople } from "../lib/people";
 import {
   cashActivityFlowMetadata,
   describeTypeChange,
@@ -292,6 +296,11 @@ export function CashActivityForm({
   // Event id stored separately (not part of the form schema since it's persisted
   // via setActivityEvent rather than the activity create/update payload).
   const [eventId, setEventId] = useState<string | null>(activity?.eventId ?? null);
+  // Likewise for the people, saved with setActivityPeople.
+  const { people } = usePeople();
+  const [personIds, setPersonIds] = useState<string[]>(activity?.personIds ?? []);
+  const tagsChanged =
+    eventId !== (activity?.eventId ?? null) || !samePeople(personIds, activity?.personIds ?? []);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
   // The amount starts at 0 in the form, but shows as an empty field with a grey "0"
   // hint until something is typed, and again once it is cleared.
@@ -341,6 +350,7 @@ export function CashActivityForm({
             : "",
       });
       setEventId(activity?.eventId ?? null);
+      setPersonIds(activity?.personIds ?? []);
       setCurrentStep(activity?.id || isQuickEntry ? 2 : 1);
       // A new session starts on the form, with the amount's placeholder showing.
       setMoreOptionsOpen(false);
@@ -502,6 +512,9 @@ export function CashActivityForm({
       if (eventId !== oldEventId) {
         await setActivityEvent(saved.id, eventId);
       }
+      if (!samePeople(personIds, activity?.personIds ?? [])) {
+        await setActivityPeople(saved.id, personIds);
+      }
 
       return saved;
     },
@@ -548,10 +561,10 @@ export function CashActivityForm({
   const { dirtyFields } = form.formState;
   const handleSheetOpenChange = (next: boolean) => {
     // Typed input is kept unless the user says to drop it. Picking the type of a new
-    // entry is not input; changing an existing one's type, or its event, is.
+    // entry is not input; changing an existing one's type, its event or its people is.
     const hasUnsavedInput =
       Object.keys(dirtyFields).some((field) => isEditing || field !== "activityType") ||
-      eventId !== (activity?.eventId ?? null);
+      tagsChanged;
     if (!next && hasUnsavedInput) {
       setConfirmDiscard(true);
       return;
@@ -819,8 +832,7 @@ export function CashActivityForm({
       return;
     }
     const hasOtherInput =
-      Object.keys(dirtyFields).some((field) => field !== "activityType") ||
-      eventId !== (activity?.eventId ?? null);
+      Object.keys(dirtyFields).some((field) => field !== "activityType") || tagsChanged;
     if (hasOtherInput) {
       setPendingLink({ counterpartId });
       return;
@@ -1106,6 +1118,48 @@ export function CashActivityForm({
     </FormItem>
   );
 
+  const selectedPeople = peopleOf(people, personIds);
+  const peopleNames = selectedPeople.map((person) => person.name).join(", ");
+  // Money moved between accounts is for no one; people it already has stay editable.
+  const isTransfer = watchType === "TRANSFER_IN" || watchType === "TRANSFER_OUT";
+  const peopleField = (!isTransfer || personIds.length > 0) && (
+    <FormItem className={cn(isMobile && "gap-0")}>
+      <FormLabel className={cn(isMobile && "sr-only")}>{t("spending:people.label")}</FormLabel>
+      <PeoplePicker
+        selectedIds={personIds}
+        onChange={setPersonIds}
+        trigger={
+          <Button
+            type="button"
+            variant="field"
+            className={isMobile ? formRowClassName : pickerTriggerClassName}
+            aria-label={
+              peopleNames
+                ? t("spending:people.change", { names: peopleNames })
+                : t("spending:people.label")
+            }
+          >
+            {isMobile && <FormRowLabel>{t("spending:people.label")}</FormRowLabel>}
+            <span
+              className={cn(
+                "min-w-0 truncate",
+                (isMobile || !peopleNames) && "text-muted-foreground",
+                isMobile && "ms-auto",
+              )}
+            >
+              {peopleNames ||
+                (isMobile ? t("spending:cashForm.none") : t("spending:people.optional"))}
+            </span>
+            {pickerChevron}
+          </Button>
+        }
+      />
+      {!isMobile && selectedPeople.length > 1 && (
+        <p className="text-muted-foreground text-xs">{t("spending:people.sharedEqually")}</p>
+      )}
+    </FormItem>
+  );
+
   const notesField = (
     <FormField
       control={form.control}
@@ -1227,6 +1281,7 @@ export function CashActivityForm({
           {dateField}
           {!isQuickEntry && amountField}
           {categoryField}
+          {peopleField}
           {eventField}
           {notesField}
           {/* Collapsed by default, so the everyday case — a charge in
@@ -1266,6 +1321,7 @@ export function CashActivityForm({
           {showChoiceFields && !isQuickEntry && !isMobileCreate && typeSelectField}
           {showDetailsFields && dateField}
           {showDetailsFields && categoryField}
+          {showDetailsFields && peopleField}
           {showDetailsFields && eventField}
         </FormRowGroup>
       )}

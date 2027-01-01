@@ -1126,5 +1126,23 @@
     "saveCategoryFirst": "先にカテゴリを保存してから、タイプまたは口座を変更してください。",
     "typeNotForAccount": "このタイプはこの口座では使用できません。",
     "amountRequired": "金額は必須です。"
+  },
+  "people": {
+    "label": "誰のため",
+    "optional": "人を選択（任意）",
+    "search": "人を検索または追加",
+    "empty": "名前を入力して追加します。",
+    "addNamed": "{{name}}を追加",
+    "change": "{{names}}のため。変更",
+    "sharedEqually": "金額は均等に分けられます。",
+    "filter": "人",
+    "byPerson": "人別",
+    "byPersonView": "支出または収入",
+    "noOne": "特定の人なし",
+    "nothingInPeriod": "この期間にはありません。",
+    "loadError": "人を読み込めませんでした。",
+    "addFailed": "人を追加できませんでした。",
+    "saveFailed": "人を保存できませんでした。",
+    "removeFailed": "人を削除できませんでした。"
   }
 }

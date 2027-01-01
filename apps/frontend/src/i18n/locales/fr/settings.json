@@ -1284,6 +1284,22 @@
       "clear_filters": "Effacer les filtres",
       "recategorize_confirm_title": "Recatégoriser toutes les activités ?",
       "recategorize_confirm_desc": "Cela réexécutera toutes les règles sur chaque activité de vos comptes de dépenses et pourrait écraser les attributions auto-catégorisées existantes. Les catégorisations manuelles sont préservées."
+    },
+    "people": {
+      "title": "Personnes",
+      "text": "Indiquez pour qui est une dépense ou un revenu. Un montant pour plusieurs personnes est partagé à parts égales.",
+      "add": "Ajouter une personne",
+      "rename": "Renommer la personne",
+      "rename_named": "Renommer {{name}}",
+      "archived": "Archivée",
+      "restore": "Rétablir",
+      "restore_named": "Rétablir {{name}}",
+      "empty_title": "Personne pour l’instant",
+      "empty_description": "Ajoutez les personnes du foyer pour suivre ce que coûte chacune.",
+      "error_description": "Réessayez avant de modifier les personnes.",
+      "name_taken": "Une personne porte déjà ce nom.",
+      "remove_title": "Retirer {{name}} ?",
+      "remove_description": "Les anciennes entrées gardent le nom, mais il n’est plus proposé pour les nouvelles. Si aucune entrée ne l’utilise, il est supprimé."
     }
   },
   "fx_title": "Taux de change",

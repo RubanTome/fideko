@@ -63,12 +63,7 @@ for (const scenario of [
       creditDescription: t("spending:cashForm.descCredit"),
     };
     await page.setViewportSize({ width: scenario.width, height: 844 });
-    await gotoAppPath(page, `/?tab=spending&dir=${scenario.direction}`);
-    // Spending joins the tabs once settings load; Investments' menu has its own
-    // "Add transaction", which opens the investment form instead.
-    await expect(
-      page.getByRole("button", { name: copy.spending, exact: true }).filter({ visible: true }),
-    ).toHaveAttribute("aria-current", "page");
+    await gotoAppPath(page, `/cashflow?dir=${scenario.direction}`);
     await page.getByRole("button", { name: copy.moreOptions, exact: true }).first().click();
     await page.getByRole("button", { name: copy.addTransaction, exact: true }).click();
     const dialog = page.getByRole("dialog");

@@ -54,6 +54,7 @@ export interface CashActivitySearchRequest {
   categoryIds?: string[];
   subcategoryIds?: string[];
   eventIds?: string[];
+  personIds?: string[];
   status?: CashActivityStatusFilter;
   startDate?: string;
   endDate?: string;
@@ -81,6 +82,8 @@ export interface CashActivity extends Activity {
   splits: ActivitySplit[];
   /** Spending event tag from the `activity_events` join. `undefined` when untagged. */
   eventId?: string | null;
+  /** People this entry is for; its amount counts equally for each. */
+  personIds?: string[];
   /** Transfer pair validity for effective TRANSFER_IN / TRANSFER_OUT rows. */
   transferLinkStatus?: TransferLinkStatus | null;
   /**

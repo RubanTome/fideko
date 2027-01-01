@@ -68,6 +68,9 @@ pub struct CashActivitySearchRequest {
     pub subcategory_ids: Option<Vec<String>>,
     /// Filter to activities tagged with these events (uses Activity.event_id).
     pub event_ids: Option<Vec<String>>,
+    /// Filter to activities for any of these people.
+    #[serde(default)]
+    pub person_ids: Option<Vec<String>>,
     /// Status: All / NeedsReview / Uncategorized / Categorized.
     #[serde(default)]
     pub status: CashActivityStatusFilter,
@@ -155,6 +158,9 @@ pub struct CashActivity {
     #[serde(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub event_id: Option<String>,
+    /// People this activity is for; its amount is shared equally between them.
+    #[serde(default)]
+    pub person_ids: Vec<String>,
     /// Transfer link state for TRANSFER_IN / TRANSFER_OUT rows. Distinguishes
     /// valid pairs from orphaned or malformed source groups.
     #[serde(default)]

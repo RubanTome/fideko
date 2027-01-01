@@ -207,6 +207,10 @@ vi.mock("../hooks/use-cash-activities", () => ({
   useClearActivitySplits: () => mocks.mutation,
   useSetActivityEvent: () => mocks.mutation,
 }));
+vi.mock("../hooks/use-people", () => {
+  const people: never[] = [];
+  return { usePeople: () => ({ people }), usePeopleMutations: () => ({ create: {} }) };
+});
 vi.mock("../hooks/use-spending-events", () => ({
   useSpendingEvents: () => ({ data: [] }),
   useEventTypes: () => ({ data: [] }),

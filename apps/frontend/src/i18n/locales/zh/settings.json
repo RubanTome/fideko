@@ -1226,6 +1226,22 @@
       "clear_filters": "清除筛选",
       "recategorize_confirm_title": "重新分类所有活动？",
       "recategorize_confirm_desc": "这将对您支出账户中的每项活动重新运行所有规则，可能会覆盖现有的自动分类分配。手动分类会被保留。"
+    },
+    "people": {
+      "title": "人员",
+      "text": "标明一笔支出或收入是为谁。多人的金额会平均分摊。",
+      "add": "添加人员",
+      "rename": "重命名人员",
+      "rename_named": "重命名{{name}}",
+      "archived": "已归档",
+      "restore": "恢复",
+      "restore_named": "恢复{{name}}",
+      "empty_title": "还没有人员",
+      "empty_description": "添加家庭成员，了解每个人的花费。",
+      "error_description": "请重试后再更改人员。",
+      "name_taken": "已有同名人员。",
+      "remove_title": "移除{{name}}？",
+      "remove_description": "以往的记录会保留该姓名，但新记录不再提供。如果没有记录使用，则会将其删除。"
     }
   },
   "addons_updates_critical_one": "（{{count}} 项关键）",

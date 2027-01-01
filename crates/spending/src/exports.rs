@@ -20,6 +20,7 @@ use crate::budget::model::{BudgetRolloverTargetType, BudgetTargetType};
 use crate::budget::{BudgetRepositoryTrait, BudgetServiceTrait};
 use crate::categorization_rules::CategorizationRulesServiceTrait;
 use crate::events::EventsServiceTrait;
+use crate::people::PeopleRepositoryTrait;
 use crate::CalculationQuality;
 
 /// Ids per repository call, under SQLite's parameter cap.
@@ -61,6 +62,7 @@ pub struct SpendingDataExportSource {
     budget_service: Arc<dyn BudgetServiceTrait>,
     analytics: Arc<dyn AnalyticsServiceTrait>,
     rules: Arc<dyn CategorizationRulesServiceTrait>,
+    people: Arc<dyn PeopleRepositoryTrait>,
 }
 
 impl SpendingDataExportSource {
@@ -76,6 +78,7 @@ impl SpendingDataExportSource {
         budget_service: Arc<dyn BudgetServiceTrait>,
         analytics: Arc<dyn AnalyticsServiceTrait>,
         rules: Arc<dyn CategorizationRulesServiceTrait>,
+        people: Arc<dyn PeopleRepositoryTrait>,
     ) -> Self {
         Self {
             taxonomies,
@@ -88,6 +91,7 @@ impl SpendingDataExportSource {
             budget_service,
             analytics,
             rules,
+            people,
         }
     }
 
@@ -198,6 +202,14 @@ impl SpendingExportSource for SpendingDataExportSource {
     ) -> wealthfolio_core::Result<HashMap<String, ActivitySpendingColumns>> {
         let paths = self.category_paths()?;
         let event_names = self.event_names().await?;
+        let people_names: HashMap<String, String> = self
+            .people
+            .list()
+            .await
+            .map_err(core_error)?
+            .into_iter()
+            .map(|person| (person.id, person.name))
+            .collect();
         let mut columns: HashMap<String, ActivitySpendingColumns> = HashMap::new();
         for chunk in activity_ids.chunks(ID_CHUNK) {
             let mut assignments = self
@@ -255,6 +267,19 @@ impl SpendingExportSource for SpendingDataExportSource {
             for (activity_id, event_id) in tags {
                 columns.entry(activity_id).or_default().event =
                     Some(event_names.get(&event_id).cloned().unwrap_or(event_id));
+            }
+
+            let people = self
+                .people
+                .list_for_activities(chunk)
+                .await
+                .map_err(core_error)?;
+            for (activity_id, person_ids) in people {
+                let names: Vec<&str> = person_ids
+                    .iter()
+                    .filter_map(|id| people_names.get(id).map(String::as_str))
+                    .collect();
+                columns.entry(activity_id).or_default().people = Some(names.join("; "));
             }
         }
         Ok(columns)

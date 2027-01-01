@@ -5,6 +5,7 @@ export function buildCashflowUrl(opts: {
   categoryId?: string | null;
   subcategoryId?: string | null;
   status?: string;
+  personId?: string | null;
   startDate?: string;
   endDate?: string;
 }): string {
@@ -13,6 +14,7 @@ export function buildCashflowUrl(opts: {
   if (opts.categoryId) params.set("category", opts.categoryId);
   if (opts.subcategoryId) params.set("subcategory", opts.subcategoryId);
   if (opts.status) params.set("status", opts.status);
+  if (opts.personId) params.set("people", opts.personId);
   if (opts.startDate) params.set("from", opts.startDate);
   if (opts.endDate) params.set("to", opts.endDate);
   return `/activities?${params.toString()}`;

@@ -1197,5 +1197,23 @@
     "saveCategoryFirst": "Salve primeiro a categoria e depois altere o tipo ou a conta.",
     "typeNotForAccount": "Este tipo não está disponível para esta conta.",
     "amountRequired": "O valor é obrigatório."
+  },
+  "people": {
+    "label": "Para quem",
+    "optional": "Escolher pessoas (opcional)",
+    "search": "Procurar ou adicionar uma pessoa",
+    "empty": "Escreva um nome para adicionar alguém.",
+    "addNamed": "Adicionar {{name}}",
+    "change": "Para {{names}}. Alterar",
+    "sharedEqually": "O valor é dividido em partes iguais.",
+    "filter": "Pessoa",
+    "byPerson": "Por pessoa",
+    "byPersonView": "Despesas ou rendimentos",
+    "noOne": "Ninguém em particular",
+    "nothingInPeriod": "Nada neste período.",
+    "loadError": "Não foi possível carregar as pessoas.",
+    "addFailed": "Não foi possível adicionar a pessoa.",
+    "saveFailed": "Não foi possível guardar a pessoa.",
+    "removeFailed": "Não foi possível remover a pessoa."
   }
 }

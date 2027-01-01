@@ -708,6 +708,7 @@ fn fixture_cash_activity(
         assignments,
         splits: Vec::new(),
         event_id: None,
+        person_ids: vec![],
         transfer_link_status: None,
         // Matches the -12.50 posted withdrawal above. Unused by the parity
         // assertions, but the fixture should not claim a movement the activity

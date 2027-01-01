@@ -1138,5 +1138,23 @@
     "saveCategoryFirst": "Save the category first, then change the type or account.",
     "typeNotForAccount": "This type isn't available for this account.",
     "amountRequired": "Amount is required."
+  },
+  "people": {
+    "label": "For whom",
+    "optional": "Choose people (optional)",
+    "search": "Search or add a person",
+    "empty": "Type a name to add someone.",
+    "addNamed": "Add {{name}}",
+    "change": "For {{names}}. Change",
+    "sharedEqually": "The amount is shared equally between them.",
+    "filter": "Person",
+    "byPerson": "By person",
+    "byPersonView": "Spending or income",
+    "noOne": "No one in particular",
+    "nothingInPeriod": "Nothing in this period.",
+    "loadError": "People could not be loaded.",
+    "addFailed": "The person could not be added.",
+    "saveFailed": "The person could not be saved.",
+    "removeFailed": "The person could not be removed."
   }
 }

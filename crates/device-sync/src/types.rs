@@ -555,6 +555,8 @@ pub fn sync_entity_from_remote(entity: &str) -> Option<SyncEntity> {
         "spending_preset_rule_deletion" => Some(SyncEntity::SpendingPresetRuleDeletion),
         "spending_event" => Some(SyncEntity::SpendingEvent),
         "spending_event_type" => Some(SyncEntity::SpendingEventType),
+        "spending_person" => Some(SyncEntity::SpendingPerson),
+        "spending_activity_person" => Some(SyncEntity::SpendingActivityPerson),
         "budget_group" => Some(SyncEntity::BudgetGroup),
         "budget_group_assignment" => Some(SyncEntity::BudgetGroupAssignment),
         "budget_target" => Some(SyncEntity::BudgetTarget),

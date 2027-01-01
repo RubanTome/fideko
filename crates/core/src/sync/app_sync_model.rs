@@ -54,6 +54,10 @@ pub const APP_SYNC_TABLES: &[&str] = &[
     "spending_events",
     // Spending activity↔event tag. Depends on: activities, spending_events
     "spending_activity_events",
+    // People an activity is for, no FK deps.
+    "spending_people",
+    // Spending activity↔person tags. Depends on: activities, spending_people
+    "spending_activity_people",
     // Depends on: budget_groups, taxonomy_categories
     "budget_group_assignments",
     "budget_targets",
@@ -88,7 +92,8 @@ pub const APP_SYNC_TABLES: &[&str] = &[
 /// permanent category-merge redirects; older restore filters would discard them.
 /// Version 7 requires atomic merge receipts with budget origins, preserving
 /// independently merged amounts when overlapping operations are replayed.
-pub const SNAPSHOT_SCHEMA_VERSION: i32 = 7;
+/// Version 8 includes the people of spending activities.
+pub const SNAPSHOT_SCHEMA_VERSION: i32 = 8;
 
 /// A remote snapshot is reusable only when it covers the required event cursor
 /// and contains at least the schema required by the local client.
@@ -146,6 +151,8 @@ pub enum SyncEntity {
     SpendingPresetRuleDeletion,
     SpendingEvent,
     SpendingEventType,
+    SpendingPerson,
+    SpendingActivityPerson,
     BudgetGroup,
     BudgetGroupAssignment,
     BudgetTarget,
@@ -194,6 +201,7 @@ impl SyncEntity {
             | SyncEntity::AppPreference
             | SyncEntity::ActivityTaxonomyAssignment
             | SyncEntity::SpendingActivityEvent
+            | SyncEntity::SpendingActivityPerson
             | SyncEntity::SpendingCategorizationRule
             | SyncEntity::SpendingPresetRuleDeletion
             | SyncEntity::BudgetGroupAssignment
@@ -224,6 +232,7 @@ impl SyncEntity {
             | SyncEntity::SpendingActivitySplit
             | SyncEntity::SpendingEvent
             | SyncEntity::SpendingEventType
+            | SyncEntity::SpendingPerson
             | SyncEntity::BudgetGroup => false,
         }
     }
@@ -490,6 +499,8 @@ mod tests {
             SyncEntity::SpendingPresetRuleDeletion,
             SyncEntity::SpendingEvent,
             SyncEntity::SpendingEventType,
+            SyncEntity::SpendingPerson,
+            SyncEntity::SpendingActivityPerson,
             SyncEntity::BudgetGroup,
             SyncEntity::BudgetGroupAssignment,
             SyncEntity::BudgetTarget,
@@ -536,6 +547,8 @@ mod tests {
             "\"spending_preset_rule_deletion\"",
             "\"spending_event\"",
             "\"spending_event_type\"",
+            "\"spending_person\"",
+            "\"spending_activity_person\"",
             "\"budget_group\"",
             "\"budget_group_assignment\"",
             "\"budget_target\"",

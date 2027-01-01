@@ -28,6 +28,7 @@ use wealthfolio_spending::categorization_rules::{
 };
 use wealthfolio_spending::events::{Event, EventType, NewEvent, NewEventType, UpdateEvent};
 use wealthfolio_spending::insight::{SpendingInsight, SpendingInsightRequest};
+use wealthfolio_spending::people::{NewPerson, Person, UpdatePerson};
 use wealthfolio_spending::settings::{SpendingSettings, SpendingSettingsUpdate};
 
 const MAX_BULK_CATEGORY_ASSIGNMENTS: usize = 1_000;
@@ -221,6 +222,56 @@ async fn set_activity_event(
         .set_event(&activity_id, body.event_id)
         .await?;
     Ok(Json(activity))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SetPeopleBody {
+    person_ids: Vec<String>,
+}
+
+async fn set_activity_people(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(activity_id): Path<String>,
+    Json(body): Json<SetPeopleBody>,
+) -> ApiResult<()> {
+    state
+        .cash_activity_service
+        .set_people(&activity_id, body.person_ids)
+        .await?;
+    Ok(())
+}
+
+async fn list_people(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+) -> ApiResult<Json<Vec<Person>>> {
+    if !spending_enabled(&state).await? {
+        return Ok(Json(Vec::new()));
+    }
+    Ok(Json(state.people_service.list().await?))
+}
+
+async fn create_person(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Json(payload): Json<NewPerson>,
+) -> ApiResult<Json<Person>> {
+    Ok(Json(state.people_service.create(payload).await?))
+}
+
+async fn update_person(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(id): Path<String>,
+    Json(patch): Json<UpdatePerson>,
+) -> ApiResult<Json<Person>> {
+    Ok(Json(state.people_service.update(&id, patch).await?))
+}
+
+async fn remove_person(
+    axum::Extension(state): axum::Extension<Arc<AppState>>,
+    Path(id): Path<String>,
+) -> ApiResult<()> {
+    state.people_service.remove(&id).await?;
+    Ok(())
 }
 
 async fn get_activity_assignments(
@@ -822,6 +873,15 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route(
             "/spending/cash-activities/{activity_id}/event",
             put(set_activity_event),
+        )
+        .route(
+            "/spending/cash-activities/{activity_id}/people",
+            put(set_activity_people),
+        )
+        .route("/spending/people", get(list_people).post(create_person))
+        .route(
+            "/spending/people/{id}",
+            put(update_person).delete(remove_person),
         )
         .route(
             "/spending/activities/{activity_id}/assignments",

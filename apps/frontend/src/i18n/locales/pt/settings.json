@@ -1281,6 +1281,22 @@
       "clear_filters": "Limpar filtros",
       "recategorize_confirm_title": "Recategorizar todas as atividades?",
       "recategorize_confirm_desc": "Isso executará novamente todas as regras sobre cada atividade das suas contas de gasto e pode sobrescrever as atribuições autocategorizadas existentes. As categorizações manuais são mantidas."
+    },
+    "people": {
+      "title": "Pessoas",
+      "text": "Indique para quem é uma despesa ou um rendimento. Um valor para várias pessoas é dividido em partes iguais.",
+      "add": "Adicionar uma pessoa",
+      "rename": "Mudar o nome",
+      "rename_named": "Mudar o nome de {{name}}",
+      "archived": "Arquivada",
+      "restore": "Restaurar",
+      "restore_named": "Restaurar {{name}}",
+      "empty_title": "Ainda ninguém",
+      "empty_description": "Adicione as pessoas do seu agregado para acompanhar quanto custa cada uma.",
+      "error_description": "Tente novamente antes de alterar as pessoas.",
+      "name_taken": "Já existe uma pessoa com este nome.",
+      "remove_title": "Remover {{name}}?",
+      "remove_description": "As entradas antigas mantêm o nome, mas ele deixa de ser proposto para as novas. Se nenhuma entrada o usar, é eliminado."
     }
   },
   "addons_updates_critical_one": "({{count}} crítica)",

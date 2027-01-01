@@ -229,6 +229,15 @@ async fn build_context(
             writer.clone(),
         ),
     );
+    let people_repo: Arc<dyn wealthfolio_spending::people::PeopleRepositoryTrait> = Arc::new(
+        wealthfolio_storage_sqlite::spending::people::PeopleRepository::new(
+            pool.clone(),
+            writer.clone(),
+        ),
+    );
+    let people_service = Arc::new(wealthfolio_spending::people::PeopleService::new(
+        people_repo.clone(),
+    ));
     let activity_splits_repo: Arc<
         dyn wealthfolio_spending::activity_splits::ActivitySplitRepositoryTrait,
     > = Arc::new(
@@ -353,6 +362,7 @@ async fn build_context(
             events_service.clone(),
             fx_service.clone(),
             taxonomy_service.clone(),
+            people_repo.clone(),
         ),
     );
 
@@ -421,6 +431,7 @@ async fn build_context(
             events_service.clone(),
             fx_service.clone(),
             activity_events_repo.clone(),
+            people_repo.clone(),
         ));
 
     // Spending: reconciled period insight (powers the Spending Insight dashboard).
@@ -822,6 +833,7 @@ async fn build_context(
                     budget_service.clone(),
                     spending_analytics_service.clone(),
                     categorization_rules_service.clone(),
+                    people_repo.clone(),
                 ),
             ),
             base_currency: base_currency.clone(),
@@ -889,6 +901,7 @@ async fn build_context(
             cash_activity_service,
             categorization_rules_service,
             events_service,
+            people_service,
             budget_service,
             category_merge_service,
             spending_analytics_service,

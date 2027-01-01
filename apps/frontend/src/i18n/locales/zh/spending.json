@@ -1126,5 +1126,23 @@
     "saveCategoryFirst": "请先保存类别，再修改类型或账户。",
     "typeNotForAccount": "此账户不支持该类型。",
     "amountRequired": "金额为必填项。"
+  },
+  "people": {
+    "label": "为谁",
+    "optional": "选择人员（可选）",
+    "search": "搜索或添加人员",
+    "empty": "输入姓名即可添加。",
+    "addNamed": "添加{{name}}",
+    "change": "为{{names}}。更改",
+    "sharedEqually": "金额由他们平均分摊。",
+    "filter": "人员",
+    "byPerson": "按人员",
+    "byPersonView": "支出或收入",
+    "noOne": "未指定人员",
+    "nothingInPeriod": "此期间没有记录。",
+    "loadError": "无法加载人员。",
+    "addFailed": "无法添加人员。",
+    "saveFailed": "无法保存人员。",
+    "removeFailed": "无法移除人员。"
   }
 }

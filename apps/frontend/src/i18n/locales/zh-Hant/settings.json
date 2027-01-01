@@ -1243,6 +1243,22 @@
       "clear_filters": "清除篩選",
       "recategorize_confirm_title": "要重新分類所有交易紀錄嗎？",
       "recategorize_confirm_desc": "這會對支出帳戶中的每筆交易紀錄重新執行所有規則，可能覆寫現有的自動分類。手動分類會保留。"
+    },
+    "people": {
+      "title": "人員",
+      "text": "標明一筆支出或收入是為誰。多人的金額會平均分攤。",
+      "add": "新增人員",
+      "rename": "重新命名人員",
+      "rename_named": "重新命名{{name}}",
+      "archived": "已封存",
+      "restore": "還原",
+      "restore_named": "還原{{name}}",
+      "empty_title": "還沒有人員",
+      "empty_description": "新增家庭成員，了解每個人的花費。",
+      "error_description": "請重試後再變更人員。",
+      "name_taken": "已有同名人員。",
+      "remove_title": "移除{{name}}？",
+      "remove_description": "過去的紀錄會保留該姓名，但新紀錄不再提供。如果沒有紀錄使用，則會將其刪除。"
     }
   },
   "addons_updates_critical_one": "（{{count}} 項重大更新）",

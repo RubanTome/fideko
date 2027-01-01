@@ -148,6 +148,14 @@ pub fn default_adapter_descriptors() -> Vec<EntityAdapterDescriptor> {
             table_name: "spending_event_types",
         },
         EntityAdapterDescriptor {
+            entity: SyncEntity::SpendingPerson,
+            table_name: "spending_people",
+        },
+        EntityAdapterDescriptor {
+            entity: SyncEntity::SpendingActivityPerson,
+            table_name: "spending_activity_people",
+        },
+        EntityAdapterDescriptor {
             entity: SyncEntity::BudgetGroup,
             table_name: "budget_groups",
         },

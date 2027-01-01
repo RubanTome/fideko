@@ -19,6 +19,15 @@ export interface CategoryBreakdownRow {
   count: number;
 }
 
+/** What one person accounts for in a category; an entry for several is shared equally. */
+export interface PersonBreakdownRow {
+  /** `null` when the entry is for no one in particular. */
+  personId: string | null;
+  taxonomyId: string;
+  categoryId: string;
+  amount: number;
+}
+
 export interface DayBucket {
   date: string;
   income: number;
@@ -42,6 +51,8 @@ export interface MonthlyReport {
   spendingBreakdown: CategoryBreakdownRow[];
   incomeBreakdown: CategoryBreakdownRow[];
   savingsBreakdown: CategoryBreakdownRow[];
+  /** Spending and income per person. */
+  peopleBreakdown?: PersonBreakdownRow[];
   byDay: DayBucket[];
   byDayByCategory: DayCategoryBucket[];
 }

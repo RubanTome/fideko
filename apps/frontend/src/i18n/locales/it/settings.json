@@ -1281,6 +1281,22 @@
       "clear_filters": "Cancella filtri",
       "recategorize_confirm_title": "Ricategorizzare tutti i movimenti?",
       "recategorize_confirm_desc": "Questo rieseguirà tutte le regole su ogni movimento dei tuoi conti di spesa e potrebbe sovrascrivere le assegnazioni auto-categorizzate esistenti. Le categorizzazioni manuali vengono conservate."
+    },
+    "people": {
+      "title": "Persone",
+      "text": "Indica per chi è una spesa o un’entrata. Un importo per più persone è diviso in parti uguali.",
+      "add": "Aggiungi una persona",
+      "rename": "Rinomina persona",
+      "rename_named": "Rinomina {{name}}",
+      "archived": "Archiviata",
+      "restore": "Ripristina",
+      "restore_named": "Ripristina {{name}}",
+      "empty_title": "Ancora nessuno",
+      "empty_description": "Aggiungi le persone della tua famiglia per seguire quanto costa ciascuna.",
+      "error_description": "Riprova prima di modificare le persone.",
+      "name_taken": "Esiste già una persona con questo nome.",
+      "remove_title": "Rimuovere {{name}}?",
+      "remove_description": "Le voci passate mantengono il nome, che non viene più proposto per quelle nuove. Se nessuna voce lo usa, viene eliminato."
     }
   },
   "addons_updates_critical_one": "({{count}} critico)",

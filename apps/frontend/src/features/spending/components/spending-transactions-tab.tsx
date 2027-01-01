@@ -110,7 +110,9 @@ import {
   useSetActivityEvent,
   useUnassignActivityCategory,
 } from "../hooks/use-cash-activities";
+import { usePeople } from "../hooks/use-people";
 import { useEventTypes, useSpendingEvents } from "../hooks/use-spending-events";
+import { peopleOf } from "../lib/people";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
 import { invalidateSpendingCaches } from "../lib/invalidation";
 import type {
@@ -213,6 +215,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
     const urlAccount = searchParams.get("account");
     const urlAccounts = searchParams.get("accounts") ?? urlAccount;
     const urlEvents = searchParams.get("events");
+    const urlPeople = searchParams.get("people");
     const urlSearchQuery = searchParams.get("q");
     const urlAmountMin = searchParams.get("amountMin");
     const urlAmountMax = searchParams.get("amountMax");
@@ -264,6 +267,9 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
     const [selectedEvents, setSelectedEvents] = useState<Set<string>>(() =>
       parseSetParam(urlEvents),
     );
+    const [selectedPeople, setSelectedPeople] = useState<Set<string>>(() =>
+      parseSetParam(urlPeople),
+    );
     const [amountRange, setAmountRange] = useState<AmountRange>(() =>
       parseAmountRange(urlAmountMin, urlAmountMax),
     );
@@ -301,6 +307,10 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
         const next = parseSetParam(urlEvents);
         return setsEqual(prev, next) ? prev : next;
       });
+      setSelectedPeople((prev) => {
+        const next = parseSetParam(urlPeople);
+        return setsEqual(prev, next) ? prev : next;
+      });
       setAmountRange((prev) => {
         const next = parseAmountRange(urlAmountMin, urlAmountMax);
         return sameAmountRange(prev, next) ? prev : next;
@@ -316,6 +326,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       urlCategoryId,
       urlEndDate,
       urlEvents,
+      urlPeople,
       urlSearchQuery,
       urlStartDate,
       urlStatus,
@@ -348,6 +359,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       setSet("category", selectedCategories);
       setSet("subcategory", selectedSubcategories);
       setSet("events", selectedEvents);
+      setSet("people", selectedPeople);
       setOrDelete("q", searchInputRef.current || null);
       setOrDelete("amountMin", amountRange.min != null ? String(amountRange.min) : null);
       setOrDelete("amountMax", amountRange.max != null ? String(amountRange.max) : null);
@@ -365,6 +377,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       selectedCategories,
       selectedSubcategories,
       selectedEvents,
+      selectedPeople,
       debouncedSearch,
       amountRange,
       dateRange,
@@ -424,6 +437,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       setTransferFormActivity(undefined);
     }, []);
     const { data: events = [] } = useSpendingEvents();
+    const { people } = usePeople();
     const { data: eventTypes = [] } = useEventTypes();
     const spending = useTaxonomy(SPENDING_TAXONOMY);
     const income = useTaxonomy(INCOME_TAXONOMY);
@@ -474,6 +488,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
         categoryIds: expandedCategoryIds,
         subcategoryIds: stableArr(selectedSubcategories),
         eventIds: stableArr(selectedEvents),
+        personIds: stableArr(selectedPeople),
         status: statusFilter,
         startDate: dateRange?.from ? dateRange.from.toISOString() : undefined,
         endDate: dateRange?.to
@@ -497,6 +512,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       expandedCategoryIds,
       selectedSubcategories,
       selectedEvents,
+      selectedPeople,
       statusFilter,
       dateRange,
       amountRange,
@@ -599,6 +615,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       selectedCategories.size > 0 ||
       selectedSubcategories.size > 0 ||
       selectedEvents.size > 0 ||
+      selectedPeople.size > 0 ||
       amountRange.min != null ||
       amountRange.max != null ||
       !!dateRange?.from ||
@@ -618,6 +635,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       setSelectedCategories(new Set());
       setSelectedSubcategories(new Set());
       setSelectedEvents(new Set());
+      setSelectedPeople(new Set());
       setAmountRange({ min: null, max: null });
       setDateRange(undefined);
     }, []);
@@ -980,6 +998,10 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
       () => events.map((e) => ({ value: e.id, label: e.name })),
       [events],
     );
+    const personOptions = useMemo<FilterOption[]>(
+      () => people.map((person) => ({ value: person.id, label: person.name })),
+      [people],
+    );
 
     const handleCategoriesChange = useCallback(
       (next: Set<string>) => {
@@ -1080,6 +1102,9 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
         account: accountById.get(r.activity.accountId),
         event: ev ?? null,
         eventTypeColor: ev ? (eventTypeById.get(ev.eventTypeId)?.color ?? null) : null,
+        peopleNames: peopleOf(people, r.activity.personIds)
+          .map((person) => person.name)
+          .join(", "),
         appTimezone,
         isSelected: selectedRowIds.has(r.activity.id),
         onToggleSelect: handleToggleRow,
@@ -1225,6 +1250,8 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
           onSubcategoriesChange={setSelectedSubcategories}
           selectedEvents={selectedEvents}
           onEventsChange={setSelectedEvents}
+          selectedPeople={selectedPeople}
+          onPeopleChange={setSelectedPeople}
           amountRange={amountRange}
           onAmountRangeChange={setAmountRange}
           accountOptions={accountOptions}
@@ -1233,6 +1260,7 @@ export const SpendingTransactionsTab = forwardRef<SpendingTransactionsTabHandle>
           subcategoryOptions={subcategoryOptions}
           eventOptions={eventOptions}
           hasEvents={events.length > 0}
+          personOptions={personOptions}
           filtersActive={filtersActive}
           onClearAll={clearAllFilters}
           visibleCount={rows.length}

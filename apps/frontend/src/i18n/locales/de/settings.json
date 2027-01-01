@@ -1231,6 +1231,22 @@
       "clear_filters": "Filter zurücksetzen",
       "recategorize_confirm_title": "Alle Aktivitäten neu kategorisieren?",
       "recategorize_confirm_desc": "Dadurch werden alle Regeln erneut auf jede Aktivität in Ihren Ausgabenkonten angewendet und bestehende automatisch kategorisierte Zuordnungen können überschrieben werden. Manuelle Kategorisierungen bleiben erhalten."
+    },
+    "people": {
+      "title": "Personen",
+      "text": "Geben Sie an, für wen eine Ausgabe oder Einnahme ist. Ein Betrag für mehrere Personen wird gleichmäßig aufgeteilt.",
+      "add": "Person hinzufügen",
+      "rename": "Person umbenennen",
+      "rename_named": "{{name}} umbenennen",
+      "archived": "Archiviert",
+      "restore": "Wiederherstellen",
+      "restore_named": "{{name}} wiederherstellen",
+      "empty_title": "Noch niemand",
+      "empty_description": "Fügen Sie die Personen Ihres Haushalts hinzu, um zu sehen, was jede kostet.",
+      "error_description": "Versuchen Sie es erneut, bevor Sie Personen ändern.",
+      "name_taken": "Es gibt bereits eine Person mit diesem Namen.",
+      "remove_title": "{{name}} entfernen?",
+      "remove_description": "Frühere Einträge behalten den Namen, für neue wird er nicht mehr angeboten. Wird er von keinem Eintrag verwendet, wird er gelöscht."
     }
   },
   "privacy": "Datenschutz",

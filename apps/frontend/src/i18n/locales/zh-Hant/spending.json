@@ -1138,5 +1138,23 @@
     "saveCategoryFirst": "請先儲存類別，再修改類型或帳戶。",
     "typeNotForAccount": "此帳戶不支援該類型。",
     "amountRequired": "金額為必填欄位。"
+  },
+  "people": {
+    "label": "為誰",
+    "optional": "選擇人員（選填）",
+    "search": "搜尋或新增人員",
+    "empty": "輸入姓名即可新增。",
+    "addNamed": "新增{{name}}",
+    "change": "為{{names}}。變更",
+    "sharedEqually": "金額由他們平均分攤。",
+    "filter": "人員",
+    "byPerson": "依人員",
+    "byPersonView": "支出或收入",
+    "noOne": "未指定人員",
+    "nothingInPeriod": "此期間沒有紀錄。",
+    "loadError": "無法載入人員。",
+    "addFailed": "無法新增人員。",
+    "saveFailed": "無法儲存人員。",
+    "removeFailed": "無法移除人員。"
   }
 }
