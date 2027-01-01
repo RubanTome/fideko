@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { updateActivity } from "@/adapters";
+import { setActivityDocuments } from "@/features/documents/adapters/documents";
 import type { Activity } from "@/lib/types";
 import { render, screen, waitFor } from "@/test/render";
 
@@ -32,6 +33,15 @@ vi.mock("../adapters/cash-activities", () => ({
   setActivityEvent: vi.fn(),
   setActivityPeople: vi.fn(() => Promise.resolve()),
   unassignActivityCategory: vi.fn(),
+}));
+vi.mock("@/features/documents/adapters/documents", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  listDocuments: () =>
+    Promise.resolve([
+      { id: "ticket", kind: "receipt", name: "Ticket", activity: { id: "lunch", currency: "CHF" } },
+      { id: "lease", kind: "contract", name: "Lease", activity: null },
+    ]),
+  setActivityDocuments: vi.fn(() => Promise.resolve()),
 }));
 vi.mock("../adapters/people", () => ({
   listPeople: vi.fn(() => Promise.resolve([...store.people])),
@@ -129,5 +139,30 @@ describe("CashActivityForm people", () => {
     await user.click(screen.getByRole("button", { name: "Update" }));
     await waitFor(() => expect(updateActivity).toHaveBeenCalled());
     expect(setActivityPeople).not.toHaveBeenCalled();
+  });
+});
+
+describe("CashActivityForm documents", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("shows the documents of the entry and saves one being detached", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    expect(await screen.findByRole("button", { name: "Ticket" })).toBeInTheDocument();
+    expect(screen.queryByText("Lease")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Detach Ticket" }));
+    await user.click(screen.getByRole("button", { name: "Update" }));
+    await waitFor(() => expect(setActivityDocuments).toHaveBeenCalledWith("lunch", []));
+  });
+
+  it("leaves the documents alone when they were not changed", async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await screen.findByRole("button", { name: "Ticket" });
+    await user.click(screen.getByRole("button", { name: "Update" }));
+    await waitFor(() => expect(updateActivity).toHaveBeenCalled());
+    expect(setActivityDocuments).not.toHaveBeenCalled();
   });
 });

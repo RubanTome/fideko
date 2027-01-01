@@ -79,6 +79,7 @@ export default function SpendingActivityPage() {
       onOpenChange={(open) => {
         if (!open) close();
       }}
+      documentId={params.get("document") ?? undefined}
       intent={type === "WITHDRAWAL" ? "expense" : type === "DEPOSIT" ? "income" : undefined}
     />
   );

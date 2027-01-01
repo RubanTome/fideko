@@ -54,6 +54,11 @@
       "profile": "heavy",
       "commands": [
         "backup_database",
+        "list_documents",
+        "create_document",
+        "get_document_content",
+        "update_document",
+        "delete_document",
         "get_holdings",
         "get_holdings_list",
         "get_holding",
@@ -202,6 +207,8 @@
         "test_ibkr_flex_connection"
       ],
       "paths": [
+        "/documents",
+        "/documents/*/content",
         "/ibkr-flex/test",
         "/holdings",
         "/holdings/*",

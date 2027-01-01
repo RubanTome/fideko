@@ -1,0 +1,30 @@
+{
+  "title": "Documenti",
+  "subtitle": "Scontrini, fatture, contratti: tutti i documenti finanziari in un unico posto.",
+  "document": "Documento",
+  "scan": "Scansiona uno scontrino",
+  "attach": "Allega una foto o un PDF",
+  "detach": "Scollega {{name}}",
+  "folder": "Cartella",
+  "all": "Tutti",
+  "note": "Nota",
+  "photoName": "Scontrino",
+  "emptyTitle": "Nessun documento",
+  "emptyDescription": "Aggiungi una foto o un PDF. Anche gli scontrini scansionati con una spesa sono conservati qui.",
+  "noMatch": "Nessun documento corrisponde.",
+  "loadFailed": "Impossibile caricare i documenti.",
+  "openFailed": "Impossibile aprire questo documento.",
+  "addFailed": "Impossibile aggiungere il file. Sono accettate foto e file PDF fino a 10 MB.",
+  "saveFailed": "Impossibile salvare la modifica del documento.",
+  "removeTitle": "Eliminare {{name}}?",
+  "removeDescription": "Il file viene eliminato definitivamente dall’app. Il movimento a cui è allegato viene conservato.",
+  "kinds": {
+    "receipt": "Scontrini",
+    "invoice": "Fatture",
+    "contract": "Contratti",
+    "statement": "Estratti conto",
+    "tax": "Tasse",
+    "insurance": "Assicurazioni",
+    "other": "Altro"
+  }
+}

@@ -6,6 +6,7 @@ use wealthfolio_core::{
     self, accounts, activities,
     addons::AddonService,
     assets::{self, AlternativeAssetServiceTrait, AssetLogoServiceTrait},
+    documents,
     events::DomainEventSink,
     fx, goals, health, limits,
     lots::LotRepositoryTrait,
@@ -100,6 +101,7 @@ pub struct ServiceContext {
     pub categorization_rules_service: Arc<CategorizationRulesService>,
     pub events_service: Arc<EventsService>,
     pub people_service: Arc<PeopleService>,
+    pub document_service: Arc<documents::DocumentService>,
     pub recurring_payments_service: Arc<RecurringPaymentsService>,
     pub budget_service: Arc<BudgetService>,
     pub category_merge_service: Arc<wealthfolio_spending::category_merge::CategoryMergeService>,
@@ -159,6 +161,10 @@ impl ServiceContext {
 
     pub fn people_service(&self) -> Arc<PeopleService> {
         Arc::clone(&self.people_service)
+    }
+
+    pub fn document_service(&self) -> Arc<documents::DocumentService> {
+        Arc::clone(&self.document_service)
     }
 
     pub fn recurring_payments_service(&self) -> Arc<RecurringPaymentsService> {

@@ -1,0 +1,30 @@
+{
+  "title": "Dokumente",
+  "subtitle": "Belege, Rechnungen, Verträge: alle Finanzunterlagen an einem Ort.",
+  "document": "Dokument",
+  "scan": "Beleg scannen",
+  "attach": "Foto oder PDF anhängen",
+  "detach": "{{name}} entfernen",
+  "folder": "Ordner",
+  "all": "Alle",
+  "note": "Notiz",
+  "photoName": "Beleg",
+  "emptyTitle": "Noch kein Dokument",
+  "emptyDescription": "Fügen Sie ein Foto oder ein PDF hinzu. Mit einer Ausgabe gescannte Belege liegen ebenfalls hier.",
+  "noMatch": "Kein Dokument gefunden.",
+  "loadFailed": "Ihre Dokumente konnten nicht geladen werden.",
+  "openFailed": "Dieses Dokument konnte nicht geöffnet werden.",
+  "addFailed": "Die Datei konnte nicht hinzugefügt werden. Fotos und PDF-Dateien bis 10 MB sind möglich.",
+  "saveFailed": "Die Änderung am Dokument konnte nicht gespeichert werden.",
+  "removeTitle": "{{name}} löschen?",
+  "removeDescription": "Die Datei wird endgültig aus der App gelöscht. Die zugehörige Buchung bleibt erhalten.",
+  "kinds": {
+    "receipt": "Belege",
+    "invoice": "Rechnungen",
+    "contract": "Verträge",
+    "statement": "Kontoauszüge",
+    "tax": "Steuern",
+    "insurance": "Versicherungen",
+    "other": "Sonstiges"
+  }
+}

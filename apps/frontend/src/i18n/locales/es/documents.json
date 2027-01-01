@@ -1,0 +1,30 @@
+{
+  "title": "Documentos",
+  "subtitle": "Tickets, facturas, contratos: todos tus papeles financieros en un solo lugar.",
+  "document": "Documento",
+  "scan": "Escanear un ticket",
+  "attach": "Adjuntar una foto o un PDF",
+  "detach": "Quitar {{name}}",
+  "folder": "Carpeta",
+  "all": "Todos",
+  "note": "Nota",
+  "photoName": "Ticket",
+  "emptyTitle": "Aún no hay documentos",
+  "emptyDescription": "Añade una foto o un PDF. Los tickets escaneados con un gasto también se guardan aquí.",
+  "noMatch": "Ningún documento coincide.",
+  "loadFailed": "No se pudieron cargar tus documentos.",
+  "openFailed": "No se pudo abrir este documento.",
+  "addFailed": "No se pudo añadir el archivo. Se aceptan fotos y archivos PDF de hasta 10 MB.",
+  "saveFailed": "No se pudo guardar el cambio del documento.",
+  "removeTitle": "¿Eliminar {{name}}?",
+  "removeDescription": "El archivo se elimina de la aplicación para siempre. Se conserva el movimiento al que está adjunto.",
+  "kinds": {
+    "receipt": "Tickets",
+    "invoice": "Facturas",
+    "contract": "Contratos",
+    "statement": "Extractos bancarios",
+    "tax": "Impuestos",
+    "insurance": "Seguros",
+    "other": "Otros"
+  }
+}

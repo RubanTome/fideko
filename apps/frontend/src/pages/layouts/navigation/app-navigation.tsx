@@ -70,6 +70,13 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         keywords: ["year", "annual", "months", "table"],
       },
       {
+        icon: <Icons.Folder className="size-6" />,
+        title: t("documents:title"),
+        href: "/documents",
+        section: "daily",
+        keywords: ["documents", "receipts", "invoices", "contracts", "files"],
+      },
+      {
         icon: <Icons.Wallet className="size-6" />,
         title: t("dashboard:tabs.net_worth"),
         href: "/net-worth",

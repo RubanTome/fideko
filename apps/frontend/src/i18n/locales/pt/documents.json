@@ -1,0 +1,30 @@
+{
+  "title": "Documentos",
+  "subtitle": "Recibos, faturas, contratos: todos os seus papéis financeiros num só lugar.",
+  "document": "Documento",
+  "scan": "Digitalizar um recibo",
+  "attach": "Anexar uma foto ou um PDF",
+  "detach": "Desanexar {{name}}",
+  "folder": "Pasta",
+  "all": "Todos",
+  "note": "Nota",
+  "photoName": "Recibo",
+  "emptyTitle": "Ainda não há documentos",
+  "emptyDescription": "Adicione uma foto ou um PDF. Os recibos digitalizados com uma despesa também ficam aqui.",
+  "noMatch": "Nenhum documento corresponde.",
+  "loadFailed": "Não foi possível carregar os seus documentos.",
+  "openFailed": "Não foi possível abrir este documento.",
+  "addFailed": "Não foi possível adicionar o ficheiro. São aceites fotos e ficheiros PDF até 10 MB.",
+  "saveFailed": "Não foi possível guardar a alteração do documento.",
+  "removeTitle": "Eliminar {{name}}?",
+  "removeDescription": "O ficheiro é eliminado definitivamente da aplicação. O movimento a que está anexado é mantido.",
+  "kinds": {
+    "receipt": "Recibos",
+    "invoice": "Faturas",
+    "contract": "Contratos",
+    "statement": "Extratos bancários",
+    "tax": "Impostos",
+    "insurance": "Seguros",
+    "other": "Outros"
+  }
+}

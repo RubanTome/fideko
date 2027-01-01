@@ -1,0 +1,30 @@
+{
+  "title": "文档",
+  "subtitle": "收据、发票、合同：所有财务文件集中在一处。",
+  "document": "文档",
+  "scan": "扫描收据",
+  "attach": "附加照片或 PDF",
+  "detach": "取消附加 {{name}}",
+  "folder": "文件夹",
+  "all": "全部",
+  "note": "备注",
+  "photoName": "收据",
+  "emptyTitle": "还没有文档",
+  "emptyDescription": "添加照片或 PDF。随支出扫描的收据也会保存在这里。",
+  "noMatch": "没有匹配的文档。",
+  "loadFailed": "无法加载您的文档。",
+  "openFailed": "无法打开此文档。",
+  "addFailed": "无法添加该文件。支持不超过 10 MB 的照片和 PDF 文件。",
+  "saveFailed": "无法保存对文档的更改。",
+  "removeTitle": "删除 {{name}}？",
+  "removeDescription": "文件将从应用中永久删除。它所附加的交易会保留。",
+  "kinds": {
+    "receipt": "收据",
+    "invoice": "发票",
+    "contract": "合同",
+    "statement": "银行对账单",
+    "tax": "税务",
+    "insurance": "保险",
+    "other": "其他"
+  }
+}

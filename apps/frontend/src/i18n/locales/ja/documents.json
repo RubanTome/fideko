@@ -1,0 +1,30 @@
+{
+  "title": "書類",
+  "subtitle": "レシート、請求書、契約書など、お金に関する書類を一か所にまとめます。",
+  "document": "書類",
+  "scan": "レシートを撮影",
+  "attach": "写真またはPDFを添付",
+  "detach": "{{name}}の添付を解除",
+  "folder": "フォルダー",
+  "all": "すべて",
+  "note": "メモ",
+  "photoName": "レシート",
+  "emptyTitle": "書類はまだありません",
+  "emptyDescription": "写真またはPDFを追加してください。支出と一緒に撮影したレシートもここに保存されます。",
+  "noMatch": "一致する書類はありません。",
+  "loadFailed": "書類を読み込めませんでした。",
+  "openFailed": "この書類を開けませんでした。",
+  "addFailed": "ファイルを追加できませんでした。10 MBまでの写真とPDFに対応しています。",
+  "saveFailed": "書類の変更を保存できませんでした。",
+  "removeTitle": "{{name}}を削除しますか？",
+  "removeDescription": "ファイルはアプリから完全に削除されます。添付先の取引は残ります。",
+  "kinds": {
+    "receipt": "レシート",
+    "invoice": "請求書",
+    "contract": "契約書",
+    "statement": "銀行明細",
+    "tax": "税金",
+    "insurance": "保険",
+    "other": "その他"
+  }
+}
