@@ -64,7 +64,12 @@ for (const scenario of [
     };
     await page.setViewportSize({ width: scenario.width, height: 844 });
     await gotoAppPath(page, `/cashflow?dir=${scenario.direction}`);
-    await page.getByRole("button", { name: copy.moreOptions, exact: true }).first().click();
+    // In the page: the phone's navigation bar has a "More options" of its own.
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: copy.moreOptions, exact: true })
+      .first()
+      .click();
     await page.getByRole("button", { name: copy.addTransaction, exact: true }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();

@@ -17,7 +17,7 @@ for (const dir of ["ltr", "rtl"]) {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 1100 });
-    await gotoAppPath(page, `/?tab=net-worth&dir=${dir}`);
+    await gotoAppPath(page, `/net-worth?dir=${dir}`);
     await page.getByRole("button", { name: "More options", exact: true }).first().click();
     await page.getByRole("button", { name: "Add Asset", exact: true }).click();
     const dialog = page.getByRole("dialog");
