@@ -358,18 +358,20 @@ export function InsightsDashboard({
       )}
       <Sheet open={pickerOpen} onOpenChange={setPickerOpen}>
         <SheetContent
-          side={isMobile ? "bottom" : "inline-end"}
+          side={isMobile ? "bottom" : "center"}
           className={
             isMobile
               ? "mx-1 overflow-y-auto rounded-t-4xl pb-6 [--overlay-max-height:85dvh]"
-              : "overflow-y-auto"
+              : "flex flex-col overflow-hidden sm:max-w-md"
           }
         >
           <SheetHeader>
             <SheetTitle>{t("insights:customize.widgets")}</SheetTitle>
             <SheetDescription>{t("insights:customize.description")}</SheetDescription>
           </SheetHeader>
-          <div className="mt-6 space-y-3">
+          <div
+            className={`mt-6 space-y-3 ${isMobile ? "" : "-mx-6 min-h-0 flex-1 overflow-y-auto px-6"}`}
+          >
             {orderedIds.map((id, index) => (
               <div key={id} className="flex items-center gap-2">
                 <Switch

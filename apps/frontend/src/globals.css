@@ -928,7 +928,7 @@ body.qr-scan-active > .qr-overlay {
     }
   }
 
-  /* Centred dialogs and side sheets size themselves with max-w-* utilities.
+  /* Centred dialogs and sheets size themselves with max-w-* utilities.
      Those are layered, so the unlayered max-width rules above would replace
      them and stretch the surface to the full window width; revert-layer
      restores the utility value. Below sm, alert dialogs span the screen
@@ -936,6 +936,7 @@ body.qr-scan-active > .qr-overlay {
   @media (width >= 640px) {
     [data-slot="dialog-content"],
     [role="alertdialog"],
+    [data-slot="sheet-content"][data-side="center"],
     [data-slot="sheet-content"][data-side="left"],
     [data-slot="sheet-content"][data-side="right"],
     [data-slot="sheet-content"][data-side="inline-start"],

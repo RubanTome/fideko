@@ -498,7 +498,7 @@ export function IssueDetailSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side={isMobile ? "bottom" : "inline-end"}
+        side={isMobile ? "bottom" : "center"}
         className={cn(
           "flex flex-col",
           isMobile
@@ -527,7 +527,7 @@ export function IssueDetailSheet({
         </SheetHeader>
 
         {/* The content fits the sheet, so long evidence rows wrap instead of widening it. */}
-        <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-content]]:w-full [&_[data-slot=scroll-area-content]]:min-w-0!">
+        <ScrollArea className="flex min-h-0 flex-1 flex-col [&_[data-slot=scroll-area-content]]:w-full [&_[data-slot=scroll-area-content]]:min-w-0!">
           <div className={cn("space-y-6", !isMobile && "pe-4")}>
             {!hasDiagnostics && issue.affectedItems && issue.affectedItems.length > 0 && (
               <div className="space-y-3">

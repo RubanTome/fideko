@@ -55,10 +55,14 @@ const sheetVariants = cva(
   {
     variants: {
       side: {
+        // A card in the middle, as tall as its content. Auto margins center it, so
+        // no translate fights the variants above.
+        center:
+          "inset-0 m-auto h-fit w-full max-h-[min(100%-2rem,var(--overlay-max-height,100%))] rounded-(--dialog-radius) border transition-[opacity,scale] data-closed:duration-100 data-open:duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 sm:max-w-lg",
         top: "inset-x-0 top-0 border-b data-starting-style:-translate-y-full data-ending-style:-translate-y-full",
         bottom: "inset-x-0 bottom-0 border-t data-starting-style:translate-y-full data-ending-style:translate-y-full",
         // left and right are physical, as in shadcn; inline-start and inline-end
-        // follow the reading direction and are what the app uses.
+        // follow the reading direction.
         left: "inset-y-0 left-0 h-full w-3/4 border-r data-starting-style:-translate-x-full data-ending-style:-translate-x-full sm:max-w-sm",
         right:
           "inset-y-0 right-0 h-full w-3/4 border-l data-starting-style:translate-x-full data-ending-style:translate-x-full sm:max-w-sm",
@@ -69,7 +73,7 @@ const sheetVariants = cva(
       },
     },
     defaultVariants: {
-      side: "inline-end",
+      side: "center",
     },
   },
 );
@@ -101,7 +105,7 @@ function fillSafeAreaStyle(style: React.CSSProperties | undefined): React.CSSPro
 }
 
 function SheetContent({
-  side = "inline-end",
+  side: requestedSide = "center",
   className,
   children,
   showCloseButton = true,
@@ -113,6 +117,8 @@ function SheetContent({
   const { t } = useTranslation();
   // On phones, pickers inside open as screens of this sheet (dialogs are sheets there).
   const isMobile = useIsMobile();
+  // A phone has no room around a card: it keeps the full-height panel.
+  const side = requestedSide === "center" && isMobile ? "inline-end" : requestedSide;
   return (
     <SheetPortal>
       <SheetOverlay />

@@ -749,10 +749,12 @@ function AllocationDetailsSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side={isMobile ? "bottom" : "inline-end"}
+        side={isMobile ? "bottom" : "center"}
         className={cn(
-          "flex h-full flex-col p-0",
-          isMobile ? "mx-1 rounded-t-4xl [--overlay-max-height:90dvh]" : "w-full sm:max-w-3xl",
+          "flex flex-col p-0",
+          isMobile
+            ? "mx-1 h-full rounded-t-4xl [--overlay-max-height:90dvh]"
+            : "w-full sm:max-w-3xl",
         )}
       >
         <SheetHeader className="border-border border-b px-6 py-5">

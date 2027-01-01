@@ -1375,7 +1375,7 @@ export function CashActivityForm({
     <>
       <Sheet open={open} onOpenChange={handleSheetOpenChange}>
         <SheetContent
-          side={isMobile ? "bottom" : "inline-end"}
+          side={isMobile ? "bottom" : "center"}
           // Opening focuses the sheet's first control, which would take focus from
           // the amount; the effect above covers moving on from the type step.
           initialFocus={focusAmountOnShow ? amountInputRef : undefined}

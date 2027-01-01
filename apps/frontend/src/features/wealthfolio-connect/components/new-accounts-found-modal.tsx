@@ -131,10 +131,12 @@ export function NewAccountsFoundModal({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side={isMobile ? "bottom" : "inline-end"}
+        side={isMobile ? "bottom" : "center"}
         className={cn(
-          "flex h-full flex-col p-0",
-          isMobile ? "mx-1 rounded-t-4xl [--overlay-max-height:90dvh]" : "w-full sm:max-w-xl",
+          "flex flex-col p-0",
+          isMobile
+            ? "mx-1 h-full rounded-t-4xl [--overlay-max-height:90dvh]"
+            : "w-full sm:max-w-xl",
         )}
       >
         <SheetHeader className="border-b px-6 py-4">
@@ -145,8 +147,8 @@ export function NewAccountsFoundModal({
           <SheetDescription>{t("connect:newAccounts.description")}</SheetDescription>
         </SheetHeader>
 
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <ScrollArea className="h-full">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <ScrollArea className="flex min-h-0 flex-1 flex-col">
             <div className="space-y-6 p-6">
               <Alert variant="warning" className="px-3 py-2.5">
                 <Icons.AlertTriangle className="h-4 w-4" />
