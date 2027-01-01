@@ -147,12 +147,12 @@ export function SavingGoals() {
         const currentDisplay = isBalanceHidden
           ? "••••"
           : hasCurrentValue
-            ? amountFormatting.formatCompactAmount(currentValue, currency)
+            ? amountFormatting.formatAmount(currentValue, currency)
             : "N/A";
         const targetDisplay = isBalanceHidden
           ? "••••"
           : target > 0
-            ? amountFormatting.formatCompactAmount(target, currency)
+            ? amountFormatting.formatAmount(target, currency)
             : "—";
 
         // An Item link: its padding and rounded corners carry the hover, and the negative

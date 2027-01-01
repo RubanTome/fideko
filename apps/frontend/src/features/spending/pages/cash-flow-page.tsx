@@ -3,6 +3,7 @@ import { DashboardActions } from "@/pages/dashboard/dashboard-actions";
 import { Spinner } from "@wealthfolio/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AddEntryMenu } from "../components/add-entry-menu";
 import { SpendingSetupPrompt } from "../components/spending-setup-prompt";
 import SpendingTabContent from "../components/spending-tab-content";
 import { useSpendingSettings } from "../hooks/use-spending-settings";
@@ -18,12 +19,14 @@ export default function CashFlowPage() {
       title={t("dashboard:tabs.spending")}
       actions={
         isEnabled && (
-          <DashboardActions
-            view="spending"
-            spendingEnabled
-            compareEnabled={compareEnabled}
-            onCompareToggle={() => setCompareEnabled((enabled) => !enabled)}
-          />
+          <>
+            <AddEntryMenu />
+            <DashboardActions
+              view="spending"
+              compareEnabled={compareEnabled}
+              onCompareToggle={() => setCompareEnabled((enabled) => !enabled)}
+            />
+          </>
         )
       }
     >

@@ -83,7 +83,7 @@ it("preserves the Investments menu", () => {
   expect(mocks.rebuild).toHaveBeenCalledOnce();
 });
 
-it.each(["investments", "net-worth", "spending"] as const)(
+it.each(["investments", "net-worth"] as const)(
   "opens expense and income from the %s overflow menu",
   (view) => {
     render(<DashboardActions view={view} spendingEnabled />);
@@ -108,14 +108,10 @@ it("hides expense and income when Spending is disabled", () => {
   expect(screen.queryByRole("button", { name: "Add income" })).not.toBeInTheDocument();
 });
 
-it("keeps the full Spending picker and paired Transfer form available", () => {
+it("leaves adding entries to the Add button on the spending page", () => {
   render(<DashboardActions view="spending" spendingEnabled />);
-  fireEvent.click(screen.getByRole("button", { name: "Transfer" }));
-  expect(mocks.navigate).toHaveBeenLastCalledWith(
-    "/spending/transactions/new?type=TRANSFER",
-    expect.any(Object),
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Add transaction" }));
-  expect(mocks.navigate).toHaveBeenLastCalledWith("/spending/transactions/new", expect.any(Object));
+  expect(screen.queryByRole("button", { name: "Add expense" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Add income" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Update prices/i })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /Refresh full history/i })).not.toBeInTheDocument();
 });

@@ -100,7 +100,8 @@ export function DashboardActions({
               ]
             : []),
           ...primaryActions,
-          ...(spendingEnabled
+          // The spending page has its own "Add" button for these.
+          ...(spendingEnabled && view !== "spending"
             ? [
                 {
                   icon: Icons.ArrowUpRight,
@@ -119,25 +120,6 @@ export function DashboardActions({
                       `${SPENDING_ENTRY_PATH}?type=DEPOSIT`,
                       spendingEntryNavigationOptions(location),
                     ),
-                },
-              ]
-            : []),
-          ...(view === "spending"
-            ? [
-                {
-                  icon: Icons.ArrowLeftRight,
-                  label: t("spending:cashForm.transfer"),
-                  onClick: () =>
-                    navigate(
-                      `${SPENDING_ENTRY_PATH}?type=TRANSFER`,
-                      spendingEntryNavigationOptions(location),
-                    ),
-                },
-                {
-                  icon: Icons.Plus,
-                  label: t("spending:txTab.addTransaction"),
-                  onClick: () =>
-                    navigate(SPENDING_ENTRY_PATH, spendingEntryNavigationOptions(location)),
                 },
               ]
             : []),
