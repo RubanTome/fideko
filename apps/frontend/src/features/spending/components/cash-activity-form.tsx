@@ -93,6 +93,7 @@ import { QuickCategorizePopover } from "./quick-categorize-popover";
 import { PeoplePicker } from "./people-picker";
 import { QuickEventPopover } from "./quick-event-popover";
 import type { ActivitySplit, CashFlowBucket } from "../types/cash-activity";
+import { trackAccount } from "../adapters/settings";
 import { addMonthsISO } from "../lib/recurring";
 import { createRecurringPayment, recordDueRecurringPayments } from "../adapters/recurring";
 import { IntervalSelect } from "./interval-select";
@@ -247,16 +248,22 @@ export function CashActivityForm({
   const { data: appSettings } = useSettings();
   const baseCurrency = appSettings?.baseCurrency;
   const trackedAccountIds = settings?.accountIds;
+  // Every bank account and card is offered: an entry on one that spending does not
+  // track yet starts tracking it. Waits for the settings, which say what is tracked.
   const spendingAccounts = useMemo(() => {
-    const tracked = new Set(trackedAccountIds ?? []);
+    if (!trackedAccountIds) return [];
     return (accounts ?? []).filter(
       (a: Account) =>
         isSpendingAccountType(a.accountType) &&
-        (tracked.has(a.id) || a.id === activity?.accountId) &&
         (a.isActive || a.id === activity?.accountId) &&
         (!isQuickEntry || intent !== "income" || !isCreditCardAccountType(a.accountType)),
     );
   }, [accounts, activity?.accountId, trackedAccountIds, isQuickEntry, intent]);
+
+  const defaultAccounts = useMemo(() => {
+    const tracked = spendingAccounts.filter((a) => trackedAccountIds?.includes(a.id));
+    return tracked.length > 0 ? tracked : spendingAccounts;
+  }, [spendingAccounts, trackedAccountIds]);
 
   const accountItems = useMemo(
     () =>
@@ -341,7 +348,7 @@ export function CashActivityForm({
       form.reset({
         accountId:
           activity?.accountId ??
-          (isQuickEntry && spendingAccounts.length !== 1 ? "" : (spendingAccounts[0]?.id ?? "")),
+          (isQuickEntry && defaultAccounts.length !== 1 ? "" : (defaultAccounts[0]?.id ?? "")),
         activityType: savedType ?? initialType,
         activityDate: activity?.activityDate ? new Date(activity.activityDate) : new Date(),
         amount: activity?.amount != null ? Math.abs(parseFloat(activity.amount)) : 0,
@@ -365,7 +372,7 @@ export function CashActivityForm({
       setAmountTyped(false);
       setAmountTapped(false);
     }
-  }, [open, activity, savedType, spendingAccounts, form, initialType, isQuickEntry]);
+  }, [open, activity, savedType, defaultAccounts, form, initialType, isQuickEntry]);
 
   const watchType = form.watch("activityType");
   const watchAccountId = form.watch("accountId");
@@ -440,6 +447,12 @@ export function CashActivityForm({
   const saveMutation = useMutation({
     mutationFn: async (values: FormValues) => {
       const dateStr = values.activityDate.toISOString();
+      if (
+        values.accountId !== activity?.accountId &&
+        !trackedAccountIds?.includes(values.accountId)
+      ) {
+        await trackAccount(values.accountId);
+      }
       const account = spendingAccounts.find((a) => a.id === values.accountId);
       // The account's currency is only the default. Taking it unconditionally
       // rewrote an existing activity's currency on every save, turning a 9.59
@@ -563,6 +576,7 @@ export function CashActivityForm({
     },
     onSuccess: () => {
       invalidateSpendingCaches(qc);
+      qc.invalidateQueries({ queryKey: [QueryKeys.SPENDING_SETTINGS] });
       qc.invalidateQueries({ queryKey: [QueryKeys.SPENDING_RECURRING] });
       qc.invalidateQueries({ queryKey: [QueryKeys.ACTIVITIES] });
       qc.invalidateQueries({ queryKey: [QueryKeys.ACTIVITY_DATA] });

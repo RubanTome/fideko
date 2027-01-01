@@ -16,6 +16,7 @@ import {
   skipRecurringPayment,
   updateRecurringPayment,
 } from "../adapters/recurring";
+import { trackAccount } from "../adapters/settings";
 import { invalidateSpendingCaches } from "../lib/invalidation";
 import { formatZonedDateKey } from "../lib/timezone";
 import type { PlannedPayment, RecurringPayment, RecurringPaymentInput } from "../types/recurring";
@@ -55,6 +56,7 @@ export function usePlannedPayments(startDate: string, endDate: string) {
 /** Recording a payment adds an entry, so balances and reports change too. */
 function refreshAfterRecording(qc: QueryClient) {
   invalidateSpendingCaches(qc);
+  qc.invalidateQueries({ queryKey: [QueryKeys.SPENDING_SETTINGS] });
   qc.invalidateQueries({ queryKey: [QueryKeys.SPENDING_RECURRING] });
   qc.invalidateQueries({ queryKey: [QueryKeys.ACTIVITIES] });
   qc.invalidateQueries({ queryKey: [QueryKeys.ACTIVITY_DATA] });
@@ -66,6 +68,7 @@ export function useRecurringPaymentMutations() {
 
   const save = useMutation({
     mutationFn: async ({ id, input }: { id?: string; input: RecurringPaymentInput }) => {
+      await trackAccount(input.accountId);
       if (id) await updateRecurringPayment(id, input);
       else await createRecurringPayment(input);
       // One that is already due appears in the entries at once.

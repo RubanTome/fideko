@@ -1,6 +1,8 @@
 import {
+  api,
   createAccount,
   restoreSpendingSettings,
+  type SpendingSettings,
   uniqueName,
   updateSettings,
   useSpendingAccounts,
@@ -105,6 +107,31 @@ test("a new expense can repeat", async ({ page }) => {
     await main.getByRole("button", { name: `Remove ${name}` }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
     await expect(main.getByText(name)).toBeHidden();
+  } finally {
+    await restoreSpendingSettings(page, previousSpending);
+  }
+});
+
+test("an account left out of spending can be picked, and then counts", async ({ page }) => {
+  await completeOnboardingIfNeeded(page);
+  const tracked = await createAccount(page, {
+    name: uniqueName("Tracked"),
+    accountType: "CASH",
+    currency: "CAD",
+  });
+  const name = uniqueName("Left out");
+  const leftOut = await createAccount(page, { name, accountType: "CASH", currency: "CAD" });
+  const previousSpending = await useSpendingAccounts(page, [tracked.id]);
+  try {
+    await gotoAppPath(page, "/spending/transactions/new?type=WITHDRAWAL");
+    const card = page.getByRole("dialog");
+    await card.getByRole("combobox", { name: "Account" }).click();
+    await page.getByRole("option", { name: new RegExp(name) }).click();
+    await card.getByRole("textbox", { name: /Amount/ }).fill("7");
+    await card.getByRole("button", { name: "Create", exact: true }).click();
+    await expect(card).toBeHidden();
+    const settings = await api<SpendingSettings>(page, "GET", "/spending/settings");
+    expect(settings.accountIds).toEqual([tracked.id, leftOut.id]);
   } finally {
     await restoreSpendingSettings(page, previousSpending);
   }

@@ -75,13 +75,14 @@ export function RecurringPaymentSheet({ payment, onClose }: RecurringPaymentShee
   const offeredAccounts = (accounts ?? []).filter(
     (account) =>
       isSpendingAccountType(account.accountType) &&
-      (settings?.accountIds ?? []).includes(account.id) &&
       (account.isActive || account.id === payment?.accountId) &&
       (!isIncome || !isCreditCardAccountType(account.accountType)),
   );
+  const trackedAccounts = offeredAccounts.filter((item) => settings?.accountIds.includes(item.id));
+  const defaultAccounts = trackedAccounts.length > 0 ? trackedAccounts : offeredAccounts;
   const account =
     offeredAccounts.find((candidate) => candidate.id === pickedAccountId) ??
-    (offeredAccounts.length === 1 ? offeredAccounts[0] : undefined);
+    (defaultAccounts.length === 1 ? defaultAccounts[0] : undefined);
 
   const { data: taxonomy } = useTaxonomy(category?.taxonomyId ?? null);
   const categoryRecord = taxonomy?.categories.find((item) => item.id === category?.categoryId);

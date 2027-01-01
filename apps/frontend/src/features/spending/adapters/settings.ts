@@ -29,3 +29,10 @@ export interface SpendingContext {
 /** Effective eligible enrollment, rather than raw saved account IDs. */
 export const getSpendingContext = (): Promise<SpendingContext> =>
   invoke<SpendingContext>("get_spending_context");
+
+/** Counts an account in spending from now on, if it was not already. */
+export const trackAccount = async (accountId: string): Promise<void> => {
+  const { accountIds } = await getSpendingSettings();
+  if (accountIds.includes(accountId)) return;
+  await updateSpendingSettings({ accountIds: [...accountIds, accountId] });
+};
