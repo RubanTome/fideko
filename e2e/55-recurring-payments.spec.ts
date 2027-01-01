@@ -51,12 +51,12 @@ test("regular payments are recorded, confirmed and planned over the year", async
     const thisMonth = new Date().getUTCMonth();
     const spending = main.getByRole("row", { name: /^Spending/ });
     // The first two cells are the name and the year's total.
-    await expect(spending.getByRole("cell").nth(1 + thisMonth)).toContainText("1,304.50");
+    await expect(spending.getByRole("cell").nth(1 + thisMonth)).toHaveText(/^1,30[45]$/);
     await main.getByRole("button", { name: "Housing" }).click();
     await expect(main.getByRole("row", { name: /^Condominium Fees/ })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath("year.png"), fullPage: true });
     await main.getByRole("button", { name: "Next year" }).click();
-    await expect(spending.getByRole("cell").nth(1)).toContainText("1,290.00");
+    await expect(spending.getByRole("cell").nth(1)).toContainText("1,290");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: test.info().outputPath("year-phone.png") });
@@ -89,17 +89,14 @@ test("a new expense can repeat", async ({ page }) => {
   const previousSpending = await useSpendingAccounts(page, [account.id]);
   const name = uniqueName("Internet");
   try {
-    await gotoAppPath(page, "/spending/transactions/new?intent=expense");
+    await gotoAppPath(page, "/spending/transactions/new?type=WITHDRAWAL");
     const card = page.getByRole("dialog");
     await card.getByRole("textbox", { name: /Amount/ }).fill("59");
     await card.getByRole("combobox", { name: "How often" }).click();
     await page.getByRole("option", { name: "Every month" }).click();
     await card.getByLabel(/Notes/).fill(name);
     await page.screenshot({ path: test.info().outputPath("expense.png") });
-    await card
-      .getByRole("button", { name: /Add expense|Save|Add/ })
-      .last()
-      .click();
+    await card.getByRole("button", { name: "Create", exact: true }).click();
     await expect(card).toBeHidden();
 
     await gotoAppPath(page, "/spending/recurring");

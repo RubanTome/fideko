@@ -1159,6 +1159,7 @@
   },
   "recurring": {
     "title": "Subscriptions & bills",
+    "menu": "Subscriptions",
     "subtitle": "Payments that come back: rent, insurance, subscriptions, salary.",
     "add": "Add a regular payment",
     "edit": "Edit the regular payment",

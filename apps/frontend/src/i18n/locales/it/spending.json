@@ -1218,6 +1218,7 @@
   },
   "recurring": {
     "title": "Abbonamenti e bollette",
+    "menu": "Abbonamenti",
     "subtitle": "Pagamenti che ritornano: affitto, assicurazioni, abbonamenti, stipendio.",
     "add": "Aggiungi un pagamento ricorrente",
     "edit": "Modifica il pagamento ricorrente",

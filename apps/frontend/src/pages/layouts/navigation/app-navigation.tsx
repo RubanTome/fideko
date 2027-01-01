@@ -57,7 +57,7 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
       },
       {
         icon: <Icons.Calendar className="size-6" />,
-        title: t("spending:recurring.title"),
+        title: t("spending:recurring.menu"),
         href: "/spending/recurring",
         section: "daily",
         keywords: ["subscriptions", "bills", "recurring", "salary", "rent"],

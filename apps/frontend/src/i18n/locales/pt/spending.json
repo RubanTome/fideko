@@ -1218,6 +1218,7 @@
   },
   "recurring": {
     "title": "Assinaturas e contas",
+    "menu": "Assinaturas",
     "subtitle": "Pagamentos que voltam: renda, seguros, assinaturas, salário.",
     "add": "Adicionar um pagamento regular",
     "edit": "Editar o pagamento regular",

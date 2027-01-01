@@ -9,8 +9,9 @@ import {
   Page,
   PageContent,
   PageHeader,
-  PrivacyAmount,
   Skeleton,
+  useAmountFormatting,
+  useBalancePrivacy,
   useDateFormatting,
 } from "@wealthfolio/ui";
 
@@ -192,7 +193,7 @@ export default function YearPage() {
                       {t("spending:filters.category")}
                     </th>
                     <th scope="col" className={cn(amountCell, "font-medium")}>
-                      {t("common:total")}
+                      {t("common:total")} ({currency})
                     </th>
                     {MONTHS.map((month) => (
                       <th
@@ -220,7 +221,7 @@ export default function YearPage() {
                         name={section.title}
                         cells={section.total}
                         currency={currency}
-                        className="bg-muted/40 font-semibold"
+                        isTotal
                       />
                       {section.rows.map((row) => (
                         <CategoryRows
@@ -236,7 +237,7 @@ export default function YearPage() {
                     name={t("spending:year.left")}
                     cells={table.left}
                     currency={currency}
-                    className="bg-muted/40 font-semibold"
+                    isTotal
                   />
                 </tbody>
               </table>
@@ -251,8 +252,8 @@ export default function YearPage() {
   );
 }
 
-const nameCell = "bg-card sticky start-0 z-10 max-w-52 min-w-36 px-3 py-2";
-const amountCell = "px-3 py-2 text-end whitespace-nowrap";
+const nameCell = "bg-card sticky start-0 z-10 max-w-36 px-3 py-2 sm:max-w-52";
+const amountCell = "px-2 py-2 text-end whitespace-nowrap";
 
 function CategoryRows({
   row,
@@ -269,7 +270,7 @@ function CategoryRows({
     const category = categories.get(categoryId);
     return category
       ? getCategoryLabel(t, category.taxonomyId, category.id, category.name)
-      : t("spending:transactions.uncategorized");
+      : t("spending:dashboard.uncategorized");
   };
   const name = nameOf(row.categoryId);
 
@@ -280,7 +281,7 @@ function CategoryRows({
         currency={currency}
         name={
           row.children.length === 0 ? (
-            <span className="ps-5">{name}</span>
+            <span className="block ps-5">{name}</span>
           ) : (
             <button
               type="button"
@@ -306,7 +307,7 @@ function CategoryRows({
             key={child.categoryId}
             cells={child}
             currency={currency}
-            name={<span className="ps-9">{nameOf(child.categoryId)}</span>}
+            name={<span className="block ps-9">{nameOf(child.categoryId)}</span>}
             className="text-muted-foreground"
           />
         ))}
@@ -314,24 +315,43 @@ function CategoryRows({
   );
 }
 
+/** Whole units, without the currency of the header, so that twelve months fit on a screen. */
+function Amount({ value, currency }: { value: number; currency: string }) {
+  const { isBalanceHidden } = useBalancePrivacy();
+  const { formatDecimalAmount } = useAmountFormatting();
+  if (isBalanceHidden) return "••••";
+  return formatDecimalAmount(value, currency, { maximumFractionDigits: 0 });
+}
+
 function AmountRow({
   name,
   cells,
   currency,
+  isTotal = false,
   className,
 }: {
   name: React.ReactNode;
   cells: YearCells;
   currency: string;
+  isTotal?: boolean;
   className?: string;
 }) {
   return (
-    <tr className={cn("border-border border-b last:border-b-0", className)}>
-      <th scope="row" className={cn(nameCell, "text-start font-[inherit]")}>
+    <tr
+      className={cn(
+        "border-border border-b last:border-b-0",
+        isTotal && "bg-muted font-semibold",
+        className,
+      )}
+    >
+      <th
+        scope="row"
+        className={cn(nameCell, "text-start", isTotal ? "bg-muted font-semibold" : "font-normal")}
+      >
         {name}
       </th>
-      <td className={cn(amountCell, "font-medium")}>
-        <PrivacyAmount value={yearTotal(cells)} currency={currency} />
+      <td className={cn(amountCell, !isTotal && "font-medium")}>
+        <Amount value={yearTotal(cells)} currency={currency} />
       </td>
       {MONTHS.map((month) => {
         const planned = cells.planned[month];
@@ -341,7 +361,7 @@ function AmountRow({
             {amount === 0 ? (
               <span className="text-muted-foreground">–</span>
             ) : (
-              <PrivacyAmount value={amount} currency={currency} />
+              <Amount value={amount} currency={currency} />
             )}
           </td>
         );

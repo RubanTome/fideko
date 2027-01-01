@@ -1159,6 +1159,7 @@
   },
   "recurring": {
     "title": "Abos und Rechnungen",
+    "menu": "Abos",
     "subtitle": "Zahlungen, die wiederkehren: Miete, Versicherungen, Abos, Gehalt.",
     "add": "Regelmäßige Zahlung hinzufügen",
     "edit": "Regelmäßige Zahlung bearbeiten",

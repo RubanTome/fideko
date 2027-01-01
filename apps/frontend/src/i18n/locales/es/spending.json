@@ -1218,6 +1218,7 @@
   },
   "recurring": {
     "title": "Suscripciones y facturas",
+    "menu": "Suscripciones",
     "subtitle": "Pagos que se repiten: alquiler, seguros, suscripciones, salario.",
     "add": "Añadir un pago periódico",
     "edit": "Editar el pago periódico",

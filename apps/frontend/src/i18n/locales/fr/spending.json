@@ -1218,6 +1218,7 @@
   },
   "recurring": {
     "title": "Abonnements et factures",
+    "menu": "Abonnements",
     "subtitle": "Les paiements qui reviennent : loyer, assurances, abonnements, salaire.",
     "add": "Ajouter un paiement régulier",
     "edit": "Modifier le paiement régulier",
