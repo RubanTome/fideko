@@ -8,7 +8,6 @@ import { useSpendingReport } from "@/features/spending/hooks/use-spending-report
 import { useSpendingSettings } from "@/features/spending/hooks/use-spending-settings";
 import { formatZonedDateKey } from "@/features/spending/lib/timezone";
 import { useNetWorth, useNetWorthHistory } from "@/hooks/use-alternative-assets";
-import { useIsMobileViewport } from "@/hooks/use-platform";
 import { useSettingsContext } from "@/lib/settings-provider";
 import { formatDateISO, parseLocalDate } from "@/lib/utils";
 import { isValuationComplete } from "@/lib/valuation";
@@ -35,7 +34,6 @@ const MAX_BANK_ACCOUNTS = 5;
 export default function OverviewPage() {
   const { t } = useTranslation();
   const { settings } = useSettingsContext();
-  const isMobile = useIsMobileViewport();
   const timezone = settings?.timezone;
   const today = formatZonedDateKey(new Date(), timezone);
   const yearAgo = formatDateISO(subYears(parseLocalDate(today), 1));
@@ -78,8 +76,6 @@ export default function OverviewPage() {
               targetValue={Number(netWorth?.netWorth ?? 0)}
               currency={currency}
               displayCurrency
-              displayDecimal={false}
-              compact={isMobile}
             />
             <PrivacyToggle variant="ghost" />
             <HealthStatusIndicator />

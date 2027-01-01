@@ -6,8 +6,9 @@ import { CategoryDetailSheet } from "./category-detail-sheet";
 import { liabilityDetailPath, type ParsedHistoryPoint, type SelectedCategory } from "./utils";
 
 vi.mock("./category-trend-chart", () => ({ CategoryTrendChart: () => null }));
-vi.mock("@/components/financial/compact-amount", () => ({
-  CompactAmount: ({ value }: { value: number }) => <span>{value}</span>,
+vi.mock("@wealthfolio/ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@wealthfolio/ui")>()),
+  PrivacyAmount: ({ value }: { value: number }) => <span>{value}</span>,
 }));
 
 const viewDetails = copy.networth.category_sheet.view_details;

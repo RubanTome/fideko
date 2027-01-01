@@ -95,12 +95,7 @@ test("Spending dashboard opens its transaction form directly", async ({ page }) 
   const previous = await useSpendingAccounts(page, [account.id]);
   try {
     await gotoAppPath(page, "/cashflow");
-    // Creation lives in the page's overflow menu.
-    await page
-      .getByRole("main")
-      .getByRole("button", { name: "More options", exact: true })
-      .first()
-      .click();
+    await page.getByRole("main").getByRole("button", { name: "Add", exact: true }).click();
     await page.getByRole("button", { name: "Add transaction", exact: true }).click();
     const form = page.getByRole("dialog", { name: "Add Transaction", exact: true });
     await expect(form).toBeVisible();

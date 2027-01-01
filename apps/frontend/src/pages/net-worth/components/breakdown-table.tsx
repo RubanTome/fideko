@@ -1,7 +1,6 @@
 import { DashboardCard } from "@/components/dashboard-card";
-import { CompactAmount } from "@/components/financial/compact-amount";
 import { CARD_LABEL, CATEGORY_CSS_COLORS } from "@/components/financial/styles";
-import { useNumberFormatting } from "@wealthfolio/ui";
+import { PrivacyAmount, useNumberFormatting } from "@wealthfolio/ui";
 import {
   Collapsible,
   CollapsibleContent,
@@ -43,7 +42,7 @@ function ChangeCell({ change, currency }: { change: Change | null; currency: str
     <div className="flex min-w-0 flex-col items-end gap-x-2 gap-y-0.5 text-end @min-[48rem]/breakdown:flex-row @min-[48rem]/breakdown:flex-wrap @min-[48rem]/breakdown:items-baseline @min-[48rem]/breakdown:justify-end">
       <span className={`${AMOUNT_CELL} ${color} inline-flex items-baseline justify-end`}>
         {sign}
-        <CompactAmount className="min-w-0" value={Math.abs(change.amount)} currency={currency} />
+        <PrivacyAmount className="min-w-0" value={Math.abs(change.amount)} currency={currency} />
       </span>
       <span className={`text-muted-foreground/60 ${AMOUNT_CELL}`}>
         {formatChangePercent(change, t("insights:networth.breakdown_table.new"), formatting)}
@@ -108,7 +107,7 @@ function BreakdownRow({
       </span>
       <span className={`text-foreground ${AMOUNT_CELL} inline-flex items-baseline justify-end`}>
         {negative && value !== 0 ? "-" : ""}
-        <CompactAmount className="min-w-0" value={value} currency={currency} />
+        <PrivacyAmount className="min-w-0" value={value} currency={currency} />
       </span>
       <ChangeCell change={change} currency={currency} />
     </div>
@@ -161,7 +160,7 @@ export function BreakdownTable({
                 {t("insights:networth.breakdown_table.assets")}
               </span>
               <span className="text-success min-w-0 text-sm font-semibold [overflow-wrap:anywhere] tabular-nums">
-                <CompactAmount value={data.assets.total} currency={currency} />
+                <PrivacyAmount value={data.assets.total} currency={currency} />
               </span>
             </CollapsibleTrigger>
             <CollapsibleContent className={SHARED_GRID}>
@@ -242,7 +241,7 @@ export function BreakdownTable({
                 </span>
                 <span className="text-destructive inline-flex min-w-0 items-baseline justify-end text-sm font-semibold [overflow-wrap:anywhere] tabular-nums">
                   -
-                  <CompactAmount
+                  <PrivacyAmount
                     className="min-w-0"
                     value={data.liabilities.total}
                     currency={currency}
@@ -315,7 +314,7 @@ export function BreakdownTable({
             </span>
             <span className="hidden @min-[40rem]/breakdown:block" />
             <span className={`${AMOUNT_CELL} font-semibold`}>
-              <CompactAmount value={data.netWorth} currency={currency} />
+              <PrivacyAmount value={data.netWorth} currency={currency} />
             </span>
             <ChangeCell change={netWorthChange} currency={currency} />
           </div>

@@ -112,7 +112,7 @@ describe("SavingGoals localization", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/\$980K/)).toBeInTheDocument();
+    expect(screen.getByText(/\$980,000\.00/)).toBeInTheDocument();
     expect(screen.queryByText(/US\$/)).not.toBeInTheDocument();
   });
 });

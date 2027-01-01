@@ -8,8 +8,9 @@ import type { ParsedNetWorth } from "./utils";
 vi.mock("@/components/dashboard-card", () => ({
   DashboardCard: ({ children }: { children: ReactNode }) => <section>{children}</section>,
 }));
-vi.mock("@/components/financial/compact-amount", () => ({
-  CompactAmount: ({ value }: { value: number }) => <span>{value}</span>,
+vi.mock("@wealthfolio/ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@wealthfolio/ui")>()),
+  PrivacyAmount: ({ value }: { value: number }) => <span>{value}</span>,
 }));
 
 const data: ParsedNetWorth = {

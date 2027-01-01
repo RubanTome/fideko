@@ -1,7 +1,6 @@
 import { DashboardCard } from "@/components/dashboard-card";
-import { CompactAmount } from "@/components/financial/compact-amount";
 import { CARD_LABEL } from "@/components/financial/styles";
-import { useDateFormatting, useNumberFormatting } from "@wealthfolio/ui";
+import { PrivacyAmount, useDateFormatting, useNumberFormatting } from "@wealthfolio/ui";
 import { useTranslation } from "react-i18next";
 import { toneClass, toneFill, type Velocity } from "./utils";
 
@@ -27,7 +26,7 @@ function DriverRow({
         <span className="text-foreground/80 text-xs">{label}</span>
         <span className="text-sm font-medium tabular-nums">
           {signOf(perMonth)}
-          <CompactAmount value={Math.abs(perMonth)} currency={currency} displayCurrency={false} />
+          <PrivacyAmount value={Math.abs(perMonth)} currency={currency} />
         </span>
       </div>
       <div className="bg-muted/50 h-1 overflow-hidden rounded-full">
@@ -115,7 +114,7 @@ export function VelocityCard({
       <div className="flex items-baseline gap-1">
         <span className={`text-2xl font-semibold tabular-nums ${toneClass(perMonth)}`}>
           {signOf(perMonth)}
-          <CompactAmount value={Math.abs(perMonth)} currency={currency} />
+          <PrivacyAmount value={Math.abs(perMonth)} currency={currency} />
         </span>
         <span className="text-muted-foreground text-sm">
           {t("insights:networth.velocity.per_month")}
@@ -123,7 +122,7 @@ export function VelocityCard({
       </div>
       <p className="text-muted-foreground mt-1 text-xs tabular-nums">
         {signOf(netChange)}
-        <CompactAmount value={Math.abs(netChange)} currency={currency} />{" "}
+        <PrivacyAmount value={Math.abs(netChange)} currency={currency} />{" "}
         {t("insights:networth.velocity.since", {
           date: formatCalendarDate(startDate, { dateStyle: "medium" }),
         })}

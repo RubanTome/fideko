@@ -1,0 +1,25 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import { AddEntryMenu } from "./add-entry-menu";
+
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks", () => ({ useHapticFeedback: () => ({ triggerHaptic: vi.fn() }) }));
+vi.mock("react-router-dom", () => ({
+  useNavigate: () => navigate,
+  useLocation: () => ({ pathname: "/cashflow", search: "", key: "origin" }),
+}));
+
+it.each([
+  ["Add expense", "?type=WITHDRAWAL"],
+  ["Add income", "?type=DEPOSIT"],
+  ["Transfer", "?type=TRANSFER"],
+  ["Add transaction", ""],
+])("opens the form of %s over the spending page", async (label, query) => {
+  render(<AddEntryMenu />);
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  fireEvent.click(await screen.findByRole("button", { name: label }));
+  expect(navigate).toHaveBeenLastCalledWith(`/spending/transactions/new${query}`, {
+    replace: false,
+    state: { backgroundLocation: expect.objectContaining({ pathname: "/cashflow" }) },
+  });
+});

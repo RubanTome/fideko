@@ -1,7 +1,6 @@
 import { CategoryAvatar } from "@/components/financial/category-avatar";
-import { CompactAmount } from "@/components/financial/compact-amount";
 import { CARD_LABEL } from "@/components/financial/styles";
-import { buttonVariants, useNumberFormatting } from "@wealthfolio/ui";
+import { PrivacyAmount, buttonVariants, useNumberFormatting } from "@wealthfolio/ui";
 import { Icons } from "@wealthfolio/ui/components/ui/icons";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@wealthfolio/ui/components/ui/sheet";
 import { useTranslation } from "react-i18next";
@@ -69,7 +68,7 @@ export function CategoryDetailSheet({
               <div>
                 <div className="text-2xl font-semibold tabular-nums">
                   {selected.isLiability && selected.value !== 0 ? "-" : ""}
-                  <CompactAmount value={selected.value} currency={currency} />
+                  <PrivacyAmount value={selected.value} currency={currency} />
                 </div>
                 <div
                   className={`mt-0.5 flex items-baseline gap-1.5 text-sm tabular-nums ${toneClass(change?.amount ?? 0)}`}
@@ -78,7 +77,7 @@ export function CategoryDetailSheet({
                     <>
                       <span>
                         {sign}
-                        <CompactAmount value={Math.abs(change.amount)} currency={currency} />
+                        <PrivacyAmount value={Math.abs(change.amount)} currency={currency} />
                       </span>
                       <span>
                         {change.percent !== null && sign}
@@ -151,7 +150,7 @@ export function CategoryDetailSheet({
                               </span>
                             )}
                             <span className="text-foreground/90 text-sm tabular-nums">
-                              <CompactAmount value={child.value} currency={currency} />
+                              <PrivacyAmount value={child.value} currency={currency} />
                             </span>
                             {detailPath && (
                               <Icons.ChevronRight

@@ -44,10 +44,7 @@ for (const direction of ["ltr", "rtl"] as const) {
     const { bank, card } = seeded!;
     await page.setViewportSize({ width: 320, height: 844 });
     await gotoAppPath(page, `/cashflow?dir=${direction}`);
-    const add = page
-      .getByRole("main")
-      .getByRole("button", { name: "More options", exact: true })
-      .first();
+    const add = page.getByRole("main").getByRole("button", { name: "Add", exact: true });
     await expect(add).toBeInViewport();
     const bounds = await tapArea(add);
     expect(bounds.width).toBeGreaterThanOrEqual(44);
@@ -149,7 +146,7 @@ test("the compact dashboard title shares a row with square actions", async ({ pa
   }
 });
 
-test("all dashboards use the overflow menu for creation without a separate plus button", async ({
+test("investments and net worth use the overflow menu for creation without a separate plus button", async ({
   page,
 }) => {
   await gotoAppPath(page, "/dashboard");

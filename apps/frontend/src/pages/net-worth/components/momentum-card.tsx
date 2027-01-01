@@ -1,6 +1,10 @@
 import { DashboardCard } from "@/components/dashboard-card";
-import { CompactAmount } from "@/components/financial/compact-amount";
-import { useAmountFormatting, useDateFormatting, type FormattingApi } from "@wealthfolio/ui";
+import {
+  PrivacyAmount,
+  useAmountFormatting,
+  useDateFormatting,
+  type FormattingApi,
+} from "@wealthfolio/ui";
 import { useTranslation } from "react-i18next";
 import { toneClass, toneFill, type Momentum } from "./utils";
 
@@ -49,7 +53,7 @@ export function MomentumCard({ momentum, currency, periodLabel }: MomentumCardPr
     >
       <div className={`text-2xl font-semibold tabular-nums ${toneClass(currentChange)}`}>
         {changeSign}
-        <CompactAmount value={Math.abs(currentChange)} currency={currency} />
+        <PrivacyAmount value={Math.abs(currentChange)} currency={currency} />
       </div>
       {beatBy != null && (
         <p className="text-muted-foreground mt-0.5 text-xs">
@@ -57,7 +61,7 @@ export function MomentumCard({ momentum, currency, periodLabel }: MomentumCardPr
             ? t("insights:networth.momentum.beat_prior")
             : t("insights:networth.momentum.behind_prior")}
           <span className={`font-semibold ${toneClass(beatBy)}`}>
-            <CompactAmount value={Math.abs(beatBy)} currency={currency} />
+            <PrivacyAmount value={Math.abs(beatBy)} currency={currency} />
           </span>
         </p>
       )}
@@ -74,7 +78,7 @@ export function MomentumCard({ momentum, currency, periodLabel }: MomentumCardPr
             )}
             <div className="flex h-full items-stretch gap-1">
               {bars.map((bar) => {
-                const title = `${monthLabel(bar.month, dateFormatting)}: ${bar.value >= 0 ? "+" : ""}${amountFormatting.formatDecimalAmount(bar.value, currency, { maximumFractionDigits: 0 })}`;
+                const title = `${monthLabel(bar.month, dateFormatting)}: ${bar.value >= 0 ? "+" : ""}${amountFormatting.formatDecimalAmount(bar.value, currency)}`;
                 return (
                   <div key={bar.month} className="flex flex-1 flex-col" title={title}>
                     {/* above-zero zone */}
