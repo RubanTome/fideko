@@ -766,10 +766,10 @@ function AttributionDetailMetric({
       )}
 
       <SheetContent
-        side={isMobile ? "bottom" : "inline-end"}
+        side={isMobile ? "bottom" : "center"}
         className={cn(
           "flex flex-col p-0",
-          isMobile ? "mx-1 h-[85vh] rounded-t-4xl" : "h-full w-full sm:max-w-md",
+          isMobile ? "mx-1 h-[85vh] rounded-t-4xl" : "w-full sm:max-w-md",
         )}
         showCloseButton={false}
       >

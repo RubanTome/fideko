@@ -19,6 +19,7 @@ use wealthfolio_spending::categorization_rules::CategorizationRulesService;
 use wealthfolio_spending::events::EventsService;
 use wealthfolio_spending::insight::InsightService;
 use wealthfolio_spending::people::PeopleService;
+use wealthfolio_spending::recurring::RecurringPaymentsService;
 use wealthfolio_spending::settings::SpendingSettingsService;
 use wealthfolio_storage_sqlite::{
     agent::{McpAuditRepository, PatRepository},
@@ -99,6 +100,7 @@ pub struct ServiceContext {
     pub categorization_rules_service: Arc<CategorizationRulesService>,
     pub events_service: Arc<EventsService>,
     pub people_service: Arc<PeopleService>,
+    pub recurring_payments_service: Arc<RecurringPaymentsService>,
     pub budget_service: Arc<BudgetService>,
     pub category_merge_service: Arc<wealthfolio_spending::category_merge::CategoryMergeService>,
     pub spending_analytics_service: Arc<AnalyticsService>,
@@ -157,6 +159,10 @@ impl ServiceContext {
 
     pub fn people_service(&self) -> Arc<PeopleService> {
         Arc::clone(&self.people_service)
+    }
+
+    pub fn recurring_payments_service(&self) -> Arc<RecurringPaymentsService> {
+        Arc::clone(&self.recurring_payments_service)
     }
 
     pub fn category_merge_service(

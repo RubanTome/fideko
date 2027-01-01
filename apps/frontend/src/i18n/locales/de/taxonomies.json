@@ -731,7 +731,33 @@
       "cat_fees_bank": "Bankgebühren",
       "cat_fees_atm": "Gebühren für Geldautomaten",
       "cat_fees_interest": "Zinsaufwendungen",
-      "cat_fees_late": "Verspätungsgebühren"
+      "cat_fees_late": "Verspätungsgebühren",
+      "cat_taxes": "Steuern",
+      "cat_family": "Kinder und Familie",
+      "cat_taxes_regional": "Regionale und kommunale Steuern",
+      "cat_taxes_federal": "Bundessteuern",
+      "cat_taxes_preparation": "Steuererklärung",
+      "cat_family_allowance": "Taschengeld",
+      "cat_family_childcare": "Kinderbetreuung",
+      "cat_housing_condo": "Hausgeld",
+      "cat_housing_waste": "Müllabfuhr",
+      "cat_bills_tv_license": "Rundfunkgebühr",
+      "cat_transport_registration": "Zulassung und Kennzeichen",
+      "cat_transport_tolls": "Maut und Vignetten",
+      "cat_transport_tires": "Reifen",
+      "cat_entertainment_lottery": "Lotterie",
+      "cat_education_tuition": "Schulgeld und Kurse",
+      "cat_education_supplies": "Bücher und Material",
+      "cat_education_driving": "Fahrstunden",
+      "cat_travel_transport": "Reisetransport",
+      "cat_travel_lodging": "Unterkunft",
+      "cat_travel_food": "Essen auf Reisen",
+      "cat_travel_activities": "Aktivitäten und Souvenirs",
+      "cat_gifts_presents": "Geschenke",
+      "cat_gifts_donations": "Spenden",
+      "cat_fees_exchange": "Wechselgebühren",
+      "cat_fees_fines": "Bußgelder",
+      "cat_fees_documents": "Amtliche Dokumente"
     },
     "savings_categories": {
       "cat_savings_emergency": "Notgroschen",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "Erhaltene Geschenke",
       "cat_income_refunds": "Rückerstattungen",
       "cat_income_reimbursements": "Rückerstattungen",
-      "cat_income_tax_refund": "Steuerrückerstattung"
+      "cat_income_tax_refund": "Steuerrückerstattung",
+      "cat_income_family_benefit": "Kindergeld"
     }
   },
   "unknown": "Unbekannt"

@@ -64,7 +64,7 @@ export function CategoryDetailSheet({
               </SheetTitle>
             </SheetHeader>
 
-            <div className="flex-1 space-y-6 overflow-y-auto py-4">
+            <div className="flex-1 space-y-6 overflow-x-hidden overflow-y-auto py-4">
               {/* Current value + change over range */}
               <div>
                 <div className="text-2xl font-semibold tabular-nums">

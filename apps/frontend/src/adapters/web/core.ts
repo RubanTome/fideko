@@ -241,6 +241,14 @@ export const COMMANDS: CommandMap = {
   create_person: { method: "POST", path: "/spending/people" },
   update_person: { method: "PUT", path: "/spending/people" },
   remove_person: { method: "DELETE", path: "/spending/people" },
+  list_recurring_payments: { method: "GET", path: "/spending/recurring" },
+  create_recurring_payment: { method: "POST", path: "/spending/recurring" },
+  update_recurring_payment: { method: "PUT", path: "/spending/recurring" },
+  delete_recurring_payment: { method: "DELETE", path: "/spending/recurring" },
+  record_due_recurring_payments: { method: "POST", path: "/spending/recurring/record-due" },
+  confirm_recurring_payment: { method: "POST", path: "/spending/recurring" },
+  skip_recurring_payment: { method: "POST", path: "/spending/recurring" },
+  get_planned_payments: { method: "POST", path: "/spending/recurring/planned" },
   get_activity_assignments: { method: "GET", path: "/spending/activities" },
   assign_activity_category: { method: "PUT", path: "/spending/activities" },
   unassign_activity_category: { method: "DELETE", path: "/spending/activities" },
@@ -1522,6 +1530,52 @@ export const invoke = async <T>(command: string, payload?: Record<string, unknow
     case "remove_person": {
       const { id } = payload as { id: string };
       url += `/${encodeURIComponent(id)}`;
+      break;
+    }
+    case "list_recurring_payments":
+    case "record_due_recurring_payments":
+      break;
+    case "create_recurring_payment": {
+      const { input } = payload as { input: Record<string, unknown> };
+      body = JSON.stringify(input);
+      break;
+    }
+    case "update_recurring_payment": {
+      const { id, input } = payload as {
+        id: string;
+        input: Record<string, unknown>;
+      };
+      url += `/${encodeURIComponent(id)}`;
+      body = JSON.stringify(input);
+      break;
+    }
+    case "delete_recurring_payment": {
+      const { id } = payload as { id: string };
+      url += `/${encodeURIComponent(id)}`;
+      break;
+    }
+    case "confirm_recurring_payment": {
+      const { id, dueDate, amount } = payload as {
+        id: string;
+        dueDate: string;
+        amount: string;
+      };
+      url += `/${encodeURIComponent(id)}/confirm`;
+      body = JSON.stringify({ dueDate, amount });
+      break;
+    }
+    case "skip_recurring_payment": {
+      const { id, dueDate } = payload as { id: string; dueDate: string };
+      url += `/${encodeURIComponent(id)}/skip`;
+      body = JSON.stringify({ dueDate });
+      break;
+    }
+    case "get_planned_payments": {
+      const { startDate, endDate } = payload as {
+        startDate: string;
+        endDate: string;
+      };
+      body = JSON.stringify({ startDate, endDate });
       break;
     }
     case "get_activity_assignments": {

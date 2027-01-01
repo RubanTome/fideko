@@ -1249,10 +1249,12 @@ const AccountPage = () => {
       {account && canEditHoldingsDirectly && (
         <Sheet open={isEditingHoldings} onOpenChange={setIsEditingHoldings}>
           <SheetContent
-            side={isMobile ? "bottom" : "inline-end"}
+            side={isMobile ? "bottom" : "center"}
             className={cn(
-              "flex h-full flex-col p-0",
-              isMobile ? "mx-1 rounded-t-4xl [--overlay-max-height:90dvh]" : "w-full sm:max-w-2xl",
+              "flex flex-col p-0",
+              isMobile
+                ? "mx-1 h-full rounded-t-4xl [--overlay-max-height:90dvh]"
+                : "w-full sm:max-w-2xl",
             )}
           >
             <SheetHeader className="border-b px-6 py-4">
@@ -1261,7 +1263,7 @@ const AccountPage = () => {
                 {t("account:update_holdings_desc", { name: account.name })}
               </SheetDescription>
             </SheetHeader>
-            <div className="flex-1 overflow-hidden px-6">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-6">
               <HoldingsEditMode
                 holdings={holdings}
                 account={account}

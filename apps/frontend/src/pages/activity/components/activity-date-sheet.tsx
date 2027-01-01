@@ -48,10 +48,12 @@ export function ActivityDateSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side={isMobile ? "bottom" : "inline-end"}
+        side={isMobile ? "bottom" : "center"}
         className={cn(
-          "flex h-full flex-col p-0",
-          isMobile ? "mx-1 rounded-t-4xl [--overlay-max-height:90dvh]" : "w-full sm:max-w-xl",
+          "flex flex-col p-0",
+          isMobile
+            ? "mx-1 h-full rounded-t-4xl [--overlay-max-height:90dvh]"
+            : "w-full sm:max-w-xl",
         )}
       >
         <SheetHeader className="border-b px-6 py-4">

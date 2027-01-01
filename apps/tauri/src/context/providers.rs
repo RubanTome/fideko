@@ -473,6 +473,28 @@ async fn build_context(
         .with_valuation_repository(valuation_repository.clone())
         .with_event_sink(domain_event_sink.clone()),
     );
+
+    let recurring_payments_service = Arc::new(
+        wealthfolio_spending::recurring::RecurringPaymentsService::new(
+            Arc::new(
+                wealthfolio_storage_sqlite::spending::recurring::RecurringPaymentsRepository::new(
+                    pool.clone(),
+                    writer.clone(),
+                ),
+            ),
+            Arc::new(
+                wealthfolio_spending::recurring::ActivityPaymentRecorder::new(
+                    activity_service.clone(),
+                    account_repository.clone(),
+                    cash_activity_service.clone(),
+                    people_repo.clone(),
+                ),
+            ),
+            account_repository.clone(),
+            spending_settings_service.clone(),
+            fx_service.clone(),
+        ),
+    );
     let final_cash_migration = run_final_cash_migration(
         settings_service.as_ref(),
         activity_repository.as_ref(),
@@ -902,6 +924,7 @@ async fn build_context(
             categorization_rules_service,
             events_service,
             people_service,
+            recurring_payments_service,
             budget_service,
             category_merge_service,
             spending_analytics_service,

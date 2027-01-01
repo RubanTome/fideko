@@ -731,7 +731,33 @@
       "cat_fees_bank": "Bank Fees",
       "cat_fees_atm": "ATM Fees",
       "cat_fees_interest": "Interest Charges",
-      "cat_fees_late": "Late Fees"
+      "cat_fees_late": "Late Fees",
+      "cat_taxes": "Taxes",
+      "cat_family": "Children & Family",
+      "cat_taxes_regional": "Regional & Local Taxes",
+      "cat_taxes_federal": "Federal Taxes",
+      "cat_taxes_preparation": "Tax Return Preparation",
+      "cat_family_allowance": "Pocket Money",
+      "cat_family_childcare": "Childcare",
+      "cat_housing_condo": "Condominium Fees",
+      "cat_housing_waste": "Waste Collection",
+      "cat_bills_tv_license": "TV & Radio License",
+      "cat_transport_registration": "Registration & Plates",
+      "cat_transport_tolls": "Tolls & Vignettes",
+      "cat_transport_tires": "Tires",
+      "cat_entertainment_lottery": "Lottery",
+      "cat_education_tuition": "Tuition & Courses",
+      "cat_education_supplies": "Books & Supplies",
+      "cat_education_driving": "Driving Lessons",
+      "cat_travel_transport": "Travel Transport",
+      "cat_travel_lodging": "Lodging",
+      "cat_travel_food": "Food While Traveling",
+      "cat_travel_activities": "Activities & Souvenirs",
+      "cat_gifts_presents": "Presents",
+      "cat_gifts_donations": "Donations",
+      "cat_fees_exchange": "Currency Exchange Fees",
+      "cat_fees_fines": "Fines",
+      "cat_fees_documents": "Official Documents"
     },
     "savings_categories": {
       "cat_savings": "Savings",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "Gifts Received",
       "cat_income_refunds": "Refunds",
       "cat_income_reimbursements": "Reimbursements",
-      "cat_income_tax_refund": "Tax Refund"
+      "cat_income_tax_refund": "Tax Refund",
+      "cat_income_family_benefit": "Family Allowances"
     }
   },
   "unknown": "Unknown"

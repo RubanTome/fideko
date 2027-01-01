@@ -580,16 +580,18 @@ export function AssetSnapshotHistory({
       {editingSnapshot && (
         <Sheet open={!!editingSnapshot} onOpenChange={() => handleEditClose()}>
           <SheetContent
-            side={isMobile ? "bottom" : "inline-end"}
+            side={isMobile ? "bottom" : "center"}
             className={cn(
-              "flex h-full flex-col p-0",
-              isMobile ? "mx-1 rounded-t-4xl [--overlay-max-height:90dvh]" : "w-full sm:max-w-2xl",
+              "flex flex-col p-0",
+              isMobile
+                ? "mx-1 h-full rounded-t-4xl [--overlay-max-height:90dvh]"
+                : "w-full sm:max-w-2xl",
             )}
           >
             <SheetHeader className="border-b px-6 py-4">
               <SheetTitle>{t("asset:accountHoldings.update_holdings")}</SheetTitle>
             </SheetHeader>
-            <div className="flex-1 overflow-hidden px-6">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-6">
               <HoldingsEditMode
                 holdings={editingSnapshot.holdings}
                 account={editingSnapshot.account}

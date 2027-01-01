@@ -45,6 +45,8 @@ const ROUTES: Array<string | ((seed: Seed) => string)> = [
   "/spending/insights",
   "/spending/transactions/new",
   "/spending/budget",
+  "/spending/recurring",
+  "/spending/year",
   "/settings",
   "/settings/general",
   "/settings/accounts",

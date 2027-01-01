@@ -192,11 +192,12 @@ export function ActivityDetailSheet({ activity, open, onOpenChange }: ActivityDe
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side={isMobile ? "bottom" : "inline-end"}
+        side={isMobile ? "bottom" : "center"}
         initialFocus={titleRef}
         className={cn(
-          "overflow-y-auto",
-          isMobile ? "mx-1 rounded-t-4xl [--overlay-max-height:90dvh]" : "w-full sm:max-w-lg",
+          isMobile
+            ? "mx-1 overflow-y-auto rounded-t-4xl [--overlay-max-height:90dvh]"
+            : "flex w-full flex-col overflow-hidden sm:max-w-lg",
         )}
       >
         <SheetHeader className="pb-4">
@@ -215,7 +216,12 @@ export function ActivityDetailSheet({ activity, open, onOpenChange }: ActivityDe
           </SheetTitle>
         </SheetHeader>
 
-        <div className="space-y-6 pb-6 md:pb-8">
+        <div
+          className={cn(
+            "space-y-6",
+            isMobile ? "pb-6" : "-mx-6 min-h-0 flex-1 overflow-y-auto px-6 pb-2",
+          )}
+        >
           {/* Header Summary */}
           <div className="bg-muted/50 rounded-xl p-4">
             <div className="flex items-start justify-between gap-3">

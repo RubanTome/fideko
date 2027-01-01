@@ -46,6 +46,14 @@ async fn create_account(
         .map_err(crate::error::ApiError::Forbidden)?;
     let core_new = payload.into();
     let created = state.account_service.create_account(core_new).await?;
+    // The account exists either way; it can still be tracked from the settings.
+    if let Err(e) = state
+        .spending_settings_service
+        .auto_include_account(&created.id, &created.account_type)
+        .await
+    {
+        tracing::warn!("New account not added to spending: {e}");
+    }
     // Domain events handle portfolio recalculation
     Ok(Json(Account::from(created)))
 }

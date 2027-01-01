@@ -731,7 +731,33 @@
       "cat_fees_bank": "銀行費用",
       "cat_fees_atm": "自動櫃員機費用",
       "cat_fees_interest": "利息費用",
-      "cat_fees_late": "滯納金"
+      "cat_fees_late": "滯納金",
+      "cat_taxes": "稅費",
+      "cat_family": "子女與家庭",
+      "cat_taxes_regional": "地方稅",
+      "cat_taxes_federal": "聯邦稅",
+      "cat_taxes_preparation": "報稅服務",
+      "cat_family_allowance": "零用錢",
+      "cat_family_childcare": "托兒",
+      "cat_housing_condo": "管理費",
+      "cat_housing_waste": "垃圾清運",
+      "cat_bills_tv_license": "廣播電視費",
+      "cat_transport_registration": "車輛登記與牌照",
+      "cat_transport_tolls": "過路費",
+      "cat_transport_tires": "輪胎",
+      "cat_entertainment_lottery": "彩券",
+      "cat_education_tuition": "學費與課程",
+      "cat_education_supplies": "書籍與用品",
+      "cat_education_driving": "駕駛課程",
+      "cat_travel_transport": "旅行交通",
+      "cat_travel_lodging": "住宿",
+      "cat_travel_food": "旅行餐飲",
+      "cat_travel_activities": "活動與紀念品",
+      "cat_gifts_presents": "禮物",
+      "cat_gifts_donations": "捐款",
+      "cat_fees_exchange": "貨幣兌換費",
+      "cat_fees_fines": "罰款",
+      "cat_fees_documents": "官方證件"
     },
     "savings_categories": {
       "cat_savings_emergency": "應急基金",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "收到的禮物",
       "cat_income_refunds": "退款",
       "cat_income_reimbursements": "報銷",
-      "cat_income_tax_refund": "退稅"
+      "cat_income_tax_refund": "退稅",
+      "cat_income_family_benefit": "家庭津貼"
     }
   },
   "unknown": "未知"

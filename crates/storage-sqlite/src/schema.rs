@@ -631,6 +631,26 @@ diesel::table! {
 }
 
 diesel::table! {
+    spending_recurring_payments (id) {
+        id -> Text,
+        name -> Text,
+        account_id -> Text,
+        is_income -> Integer,
+        amount -> Text,
+        taxonomy_id -> Nullable<Text>,
+        category_id -> Nullable<Text>,
+        person_ids -> Text,
+        interval_months -> Integer,
+        anchor_date -> Text,
+        next_due_date -> Nullable<Text>,
+        end_date -> Nullable<Text>,
+        auto_record -> Integer,
+        created_at -> Text,
+        updated_at -> Text,
+    }
+}
+
+diesel::table! {
     spending_people (id) {
         id -> Text,
         name -> Text,
@@ -915,6 +935,7 @@ diesel::joinable!(spending_activity_splits -> activities (activity_id));
 diesel::joinable!(spending_activity_splits -> taxonomies (taxonomy_id));
 diesel::joinable!(spending_activity_people -> activities (activity_id));
 diesel::joinable!(spending_activity_people -> spending_people (person_id));
+diesel::joinable!(spending_recurring_payments -> accounts (account_id));
 diesel::joinable!(spending_events -> spending_event_types (event_type_id));
 diesel::joinable!(spending_categorization_rules -> accounts (account_id));
 diesel::joinable!(spending_categorization_rules -> taxonomies (taxonomy_id));
@@ -971,6 +992,7 @@ diesel::allow_tables_to_appear_in_same_query!(
     spending_activity_events,
     spending_activity_people,
     spending_people,
+    spending_recurring_payments,
     spending_activity_splits,
     spending_event_types,
     spending_events,

@@ -9,7 +9,7 @@ export function LoanSheetContent({ className, ...props }: ComponentProps<typeof 
   return (
     <SheetContent
       {...props}
-      side={isMobile ? "bottom" : "inline-end"}
+      side={isMobile ? "bottom" : "center"}
       className={cn(
         "flex w-full flex-col gap-0 overflow-hidden",
         isMobile ? "rounded-t-4xl [--overlay-max-height:90dvh] pb-6" : "sm:max-w-[39.0625rem]",

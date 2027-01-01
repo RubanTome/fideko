@@ -731,7 +731,33 @@
       "cat_fees_bank": "银行费用",
       "cat_fees_atm": "自动柜员机费用",
       "cat_fees_interest": "利息费用",
-      "cat_fees_late": "滞纳金"
+      "cat_fees_late": "滞纳金",
+      "cat_taxes": "税费",
+      "cat_family": "子女与家庭",
+      "cat_taxes_regional": "地方税",
+      "cat_taxes_federal": "联邦税",
+      "cat_taxes_preparation": "报税服务",
+      "cat_family_allowance": "零花钱",
+      "cat_family_childcare": "托儿",
+      "cat_housing_condo": "物业费",
+      "cat_housing_waste": "垃圾清运",
+      "cat_bills_tv_license": "广播电视费",
+      "cat_transport_registration": "车辆登记与牌照",
+      "cat_transport_tolls": "过路费",
+      "cat_transport_tires": "轮胎",
+      "cat_entertainment_lottery": "彩票",
+      "cat_education_tuition": "学费与课程",
+      "cat_education_supplies": "书籍与用品",
+      "cat_education_driving": "驾驶课程",
+      "cat_travel_transport": "旅行交通",
+      "cat_travel_lodging": "住宿",
+      "cat_travel_food": "旅行餐饮",
+      "cat_travel_activities": "活动与纪念品",
+      "cat_gifts_presents": "礼物",
+      "cat_gifts_donations": "捐赠",
+      "cat_fees_exchange": "货币兑换费",
+      "cat_fees_fines": "罚款",
+      "cat_fees_documents": "官方证件"
     },
     "savings_categories": {
       "cat_savings_emergency": "应急基金",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "收到的礼物",
       "cat_income_refunds": "退款",
       "cat_income_reimbursements": "报销",
-      "cat_income_tax_refund": "退税"
+      "cat_income_tax_refund": "退税",
+      "cat_income_family_benefit": "家庭津贴"
     }
   },
   "unknown": "未知"

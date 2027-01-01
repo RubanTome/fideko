@@ -557,6 +557,7 @@ pub fn sync_entity_from_remote(entity: &str) -> Option<SyncEntity> {
         "spending_event_type" => Some(SyncEntity::SpendingEventType),
         "spending_person" => Some(SyncEntity::SpendingPerson),
         "spending_activity_person" => Some(SyncEntity::SpendingActivityPerson),
+        "spending_recurring_payment" => Some(SyncEntity::SpendingRecurringPayment),
         "budget_group" => Some(SyncEntity::BudgetGroup),
         "budget_group_assignment" => Some(SyncEntity::BudgetGroupAssignment),
         "budget_target" => Some(SyncEntity::BudgetTarget),

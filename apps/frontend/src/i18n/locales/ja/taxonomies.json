@@ -731,7 +731,33 @@
       "cat_transport_rideshare": "ライドシェア＆タクシー",
       "cat_transport_maintenance": "車の整備",
       "cat_transport_insurance": "自動車保険",
-      "cat_shopping_clothing": "衣類"
+      "cat_shopping_clothing": "衣類",
+      "cat_taxes": "税金",
+      "cat_family": "子どもと家族",
+      "cat_taxes_regional": "地方税",
+      "cat_taxes_federal": "国税",
+      "cat_taxes_preparation": "確定申告",
+      "cat_family_allowance": "お小遣い",
+      "cat_family_childcare": "保育",
+      "cat_housing_condo": "管理費",
+      "cat_housing_waste": "ごみ収集",
+      "cat_bills_tv_license": "テレビ・ラジオ受信料",
+      "cat_transport_registration": "車両登録とナンバー",
+      "cat_transport_tolls": "通行料",
+      "cat_transport_tires": "タイヤ",
+      "cat_entertainment_lottery": "宝くじ",
+      "cat_education_tuition": "学費と講座",
+      "cat_education_supplies": "書籍と学用品",
+      "cat_education_driving": "運転教習",
+      "cat_travel_transport": "旅行の交通費",
+      "cat_travel_lodging": "宿泊",
+      "cat_travel_food": "旅行中の食事",
+      "cat_travel_activities": "アクティビティとお土産",
+      "cat_gifts_presents": "プレゼント",
+      "cat_gifts_donations": "寄付",
+      "cat_fees_exchange": "両替手数料",
+      "cat_fees_fines": "罰金",
+      "cat_fees_documents": "公的書類"
     },
     "savings_categories": {
       "cat_savings_emergency": "緊急予備資金",
@@ -759,7 +785,8 @@
       "cat_income_gifts": "受け取ったギフト",
       "cat_income_refunds": "払い戻し",
       "cat_income_reimbursements": "償還",
-      "cat_income_tax_refund": "税金の還付"
+      "cat_income_tax_refund": "税金の還付",
+      "cat_income_family_benefit": "家族手当"
     }
   },
   "unknown": "不明"

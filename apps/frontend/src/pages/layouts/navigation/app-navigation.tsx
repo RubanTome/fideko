@@ -56,6 +56,20 @@ function buildStaticNavigation(t: TFunction): NavigationProps {
         keywords: ["budget", "limits", "categories"],
       },
       {
+        icon: <Icons.Calendar className="size-6" />,
+        title: t("spending:recurring.menu"),
+        href: "/spending/recurring",
+        section: "daily",
+        keywords: ["subscriptions", "bills", "recurring", "salary", "rent"],
+      },
+      {
+        icon: <Icons.FileText className="size-6" />,
+        title: t("spending:year.title"),
+        href: "/spending/year",
+        section: "daily",
+        keywords: ["year", "annual", "months", "table"],
+      },
+      {
         icon: <Icons.Wallet className="size-6" />,
         title: t("dashboard:tabs.net_worth"),
         href: "/net-worth",

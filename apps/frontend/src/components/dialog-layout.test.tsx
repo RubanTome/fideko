@@ -95,19 +95,19 @@ describe("dialog overflow containment", () => {
   });
 
   // globals.css restores max-w-* below 1024 px for these attributes only.
-  it("marks side sheets for the max-width opt-out and leaves bottom sheets out", () => {
-    const sideSheet = render(
+  it("marks centered sheets for the max-width opt-out and leaves bottom sheets out", () => {
+    const centeredSheet = render(
       <Sheet open>
         <SheetContent>
-          <SheetTitle>Side sheet</SheetTitle>
-          <SheetDescription>Opens from the inline end by default</SheetDescription>
+          <SheetTitle>Centered sheet</SheetTitle>
+          <SheetDescription>Opens in the middle by default</SheetDescription>
         </SheetContent>
       </Sheet>,
     );
 
     expect(screen.getByRole("dialog")).toHaveAttribute("data-slot", "sheet-content");
-    expect(screen.getByRole("dialog")).toHaveAttribute("data-side", "inline-end");
-    sideSheet.unmount();
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-side", "center");
+    centeredSheet.unmount();
 
     render(
       <Dialog open useIsMobile={() => true}>

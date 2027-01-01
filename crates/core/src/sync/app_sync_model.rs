@@ -58,6 +58,8 @@ pub const APP_SYNC_TABLES: &[&str] = &[
     "spending_people",
     // Spending activity↔person tags. Depends on: activities, spending_people
     "spending_activity_people",
+    // Depends on: accounts
+    "spending_recurring_payments",
     // Depends on: budget_groups, taxonomy_categories
     "budget_group_assignments",
     "budget_targets",
@@ -93,7 +95,8 @@ pub const APP_SYNC_TABLES: &[&str] = &[
 /// Version 7 requires atomic merge receipts with budget origins, preserving
 /// independently merged amounts when overlapping operations are replayed.
 /// Version 8 includes the people of spending activities.
-pub const SNAPSHOT_SCHEMA_VERSION: i32 = 8;
+/// Version 9 includes recurring payments.
+pub const SNAPSHOT_SCHEMA_VERSION: i32 = 9;
 
 /// A remote snapshot is reusable only when it covers the required event cursor
 /// and contains at least the schema required by the local client.
@@ -153,6 +156,7 @@ pub enum SyncEntity {
     SpendingEventType,
     SpendingPerson,
     SpendingActivityPerson,
+    SpendingRecurringPayment,
     BudgetGroup,
     BudgetGroupAssignment,
     BudgetTarget,
@@ -233,6 +237,7 @@ impl SyncEntity {
             | SyncEntity::SpendingEvent
             | SyncEntity::SpendingEventType
             | SyncEntity::SpendingPerson
+            | SyncEntity::SpendingRecurringPayment
             | SyncEntity::BudgetGroup => false,
         }
     }
@@ -501,6 +506,7 @@ mod tests {
             SyncEntity::SpendingEventType,
             SyncEntity::SpendingPerson,
             SyncEntity::SpendingActivityPerson,
+            SyncEntity::SpendingRecurringPayment,
             SyncEntity::BudgetGroup,
             SyncEntity::BudgetGroupAssignment,
             SyncEntity::BudgetTarget,
@@ -549,6 +555,7 @@ mod tests {
             "\"spending_event_type\"",
             "\"spending_person\"",
             "\"spending_activity_person\"",
+            "\"spending_recurring_payment\"",
             "\"budget_group\"",
             "\"budget_group_assignment\"",
             "\"budget_target\"",
